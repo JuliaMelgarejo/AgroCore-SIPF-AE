@@ -166,7 +166,6 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
             <>
               <Button variant="outline" className={accion} onClick={() => setDialogo("exportar")}><Download aria-hidden="true" />Exportar</Button>
               {editable && <Button variant="outline" className={accion} onClick={() => setDialogo("finalizar")}><FlagTriangleRight aria-hidden="true" />Finalizar</Button>}
-              {!c.congelada && <Button variant="outline" className={accion} onClick={() => setDialogo("eliminar")}><Trash2 aria-hidden="true" />Eliminar</Button>}
             </>
           }
         >
@@ -201,6 +200,17 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
         <ErrorEstado titulo="No pudimos cargar esta campaña" texto="Los datos confirmados no se modificaron. Volvé a intentar." alReintentar={() => cambiar({ modo: "normal" })} />
       ) : (
         children
+      )}
+
+      {/* La acción irreversible va aparte, al final, lejos de las acciones habituales (CUU37). */}
+      {!c.congelada && modo !== "cargando" && modo !== "error" && (
+        <section aria-labelledby="t-eliminar" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-divisor pt-5">
+          <div className="max-w-[60ch]">
+            <h2 id="t-eliminar" className="text-base">Eliminar campaña</h2>
+            <p className="text-sm text-texto-secundario">Deja de estar disponible junto con sus predicciones y escenarios. No se puede deshacer.</p>
+          </div>
+          <Button variant="outline" className="border-error-texto text-error-texto hover:bg-error-fondo hover:text-error-texto" onClick={() => setDialogo("eliminar")}><Trash2 aria-hidden="true" />Eliminar campaña</Button>
+        </section>
       )}
 
       <DialogoExportar campania={c} abierto={dialogo === "exportar"} alCerrar={cerrar} />
