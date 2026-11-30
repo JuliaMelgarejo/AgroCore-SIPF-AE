@@ -6,7 +6,8 @@ import Image from "next/image";
 import { InsigniaCampania, Insignia } from "@/components/comunes/insignias";
 import { Limite } from "@/components/comunes/estados";
 import { Button } from "@/components/ui/button";
-import { AVISOS_DEMO, CICLO_DEMO, PRECIO_SOJA_DEMO, SEGUIMIENTOS_DEMO } from "@/datos/demo";
+import { useDatos } from "@/components/comunes/datos";
+import { AVISOS_DEMO, CICLO_DEMO, PRECIO_SOJA_DEMO } from "@/datos/demo";
 import { numero, quintalesAUsd, usd } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { campaniasDeLote, establecimientoPorId, estaOfrecido, lotePorId, proximoPaso, type CampaniaVista, type Seleccion } from "./modelo";
@@ -111,6 +112,7 @@ function RangoMargen({ margen, color }: { margen: { p10: number; p50: number; p9
 
 export function FichaCampania({ campania: c, conSeguimiento, alVolver }: { campania: CampaniaVista; conSeguimiento: boolean; alVolver: () => void }) {
   const paso = proximoPaso(c);
+  const { datos } = useDatos();
   const { resumen } = c;
   const unicos = (v: string[]) => [...new Set(v)].join(" · ");
   const indiferencias = resumen.lotes.flatMap((l) => (l.prediccion && l.rindeIndiferencia !== null ? [l.rindeIndiferencia] : []));
@@ -118,7 +120,7 @@ export function FichaCampania({ campania: c, conSeguimiento, alVolver }: { campa
   const alquilado = resumen.lotes.find((l) => l.planificacion.supuestos?.costoAlquiler);
   const seguimientos = conSeguimiento && c.estado === "En curso" && !c.congelada
     ? resumen.lotes.flatMap((l) => {
-        const s = SEGUIMIENTOS_DEMO.find((x) => x.planificacionId === l.planificacion.id);
+        const s = datos.seguimientos.find((x) => x.planificacionId === l.planificacion.id);
         return s ? [{ dato: lotePorId(l.planificacion.loteId).nombre, valor: `${s.etapa} · lluvia ${s.lluviaMm} de ${s.lluviaNormalMm} mm`, origen: "NASA POWER" }] : [];
       })
     : [];

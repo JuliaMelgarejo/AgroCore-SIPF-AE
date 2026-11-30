@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU05: alta de campaña en tres pasos. */
+import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { useSesion } from "@/components/comunes/sesion";
 import { establecimientoPorId, plural } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
 import { CICLOS, CULTIVARES, DENSIDAD, ESPECIES, type Especie } from "@/datos/catalogo-demo";
-import { CICLO_DEMO, LOTES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import { CICLO_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { aTextoFecha } from "@/dominio/fechas";
 import { politicaPlan } from "@/dominio/politica-plan";
@@ -36,7 +37,7 @@ export function AltaCampania() {
   const [error, setError] = useState("");
 
   const bloqueo = servicioRegistrarCampania.bloqueo(plan, datos, ciclo);
-  const agricolas = LOTES_DEMO.filter((l) => l.aptitud === "Agrícola");
+  const agricolas = repositorioBaseProductiva.lotes().filter((l) => l.aptitud === "Agrícola");
   const elegidos = agricolas.filter((l) => lotes[l.id]);
   const nombreFinal = nombre.trim() || `${especie} ${ciclo}`;
   const cupos = politicaPlan.cupos(plan, datos.campanias, ciclo, PRIORIDAD_CUPO_DEMO);
@@ -53,7 +54,7 @@ export function AltaCampania() {
       const copia = { ...previos };
       if (copia[id]) delete copia[id];
       else {
-        const lote = LOTES_DEMO.find((l) => l.id === id)!;
+        const lote = repositorioBaseProductiva.lotes().find((l) => l.id === id)!;
         copia[id] = { cultivar: CULTIVARES[especie as Especie][0], fecha: "", densidad: String(DENSIDAD[especie as Especie].sugerida), superficie: String(lote.superficieHa), antecesor: lote.antecesor };
       }
       return copia;

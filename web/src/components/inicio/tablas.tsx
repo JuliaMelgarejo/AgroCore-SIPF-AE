@@ -1,10 +1,11 @@
 "use client";
 
 /** Tablas en escritorio y tarjetas en móvil, con los mismos datos. */
+import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import Link from "next/link";
 import { InsigniaCampania } from "@/components/comunes/insignias";
 import { Button } from "@/components/ui/button";
-import { LOTES_DEMO } from "@/datos/demo";
+
 import { numero, usd } from "@/dominio/calculos";
 import { campaniasDeLote, establecimientoPorId, estaOfrecido, lotePorId, plural, type CampaniaVista, type Seleccion } from "./modelo";
 import { Punto } from "./paneles";
@@ -98,7 +99,7 @@ export function TablaLotes({ campanias, seleccion, establecimiento, vacio, alEle
       };
     });
   } else {
-    const lotes = LOTES_DEMO.filter((l) => establecimiento === "todos" || l.establecimientoId === establecimiento);
+    const lotes = repositorioBaseProductiva.lotes().filter((l) => establecimiento === "todos" || l.establecimientoId === establecimiento);
     titulo = establecimiento === "todos" ? "Todos los lotes" : `Lotes de ${establecimientoPorId(establecimiento).nombre}`;
     nota = `${plural(lotes.length, "lote", "lotes")} · ${numero(lotes.reduce((a, l) => a + l.superficieHa, 0))} ha`;
     columnas = ["Lote", "Establecimiento", "Superficie", "Aptitud", "Índice de Productividad", "Campaña", "Estado"];

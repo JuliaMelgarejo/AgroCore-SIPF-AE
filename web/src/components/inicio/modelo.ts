@@ -1,6 +1,7 @@
+import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 /** Lo que Inicio necesita saber de campañas, lotes y alertas. Solo presentación: las reglas vienen del dominio. */
 import type { DatosDemo } from "@/datos/estado";
-import { ALERTAS_DEMO, CICLO_DEMO, ESTABLECIMIENTO_OFRECIDO_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import { ALERTAS_DEMO, CICLO_DEMO, ESTABLECIMIENTO_OFRECIDO_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { politicaPlan, type CampaniaConPlan, type Capacidades } from "@/dominio/politica-plan";
 import type { Alerta } from "@/dominio/tipos";
 import { servicioConsultarResultados, type ResumenCampania } from "@/servicios/consultar-resultados";
@@ -18,8 +19,8 @@ const COLORES: Record<string, string> = {
   c1: "var(--campania-1)", c2: "var(--campania-2)", c3: "var(--campania-3)", c4: "var(--campania-4)", c5: "var(--campania-5)",
 };
 
-export const lotePorId = (id: string) => LOTES_DEMO.find((l) => l.id === id)!;
-export const establecimientoPorId = (id: string) => ESTABLECIMIENTOS_DEMO.find((e) => e.id === id)!;
+export const lotePorId = (id: string) => repositorioBaseProductiva.lote(id);
+export const establecimientoPorId = (id: string) => repositorioBaseProductiva.establecimiento(id);
 export const estaOfrecido = (loteId: string) => lotePorId(loteId).establecimientoId === ESTABLECIMIENTO_OFRECIDO_DEMO;
 
 export function armarCampanias(capacidades: Capacidades, datos: DatosDemo): CampaniaVista[] {
@@ -41,7 +42,7 @@ export const campaniasDeLote = (campanias: CampaniaVista[], loteId: string) =>
     .sort((a, b) => (PRIORIDAD_ESTADO[a.estado] ?? 2) - (PRIORIDAD_ESTADO[b.estado] ?? 2));
 
 export function loteDeAlerta(alerta: Alerta) {
-  return LOTES_DEMO.find((l) => l.nombre === alerta.lote && PLANIFICACIONES_DEMO.some((p) => p.loteId === l.id && p.campaniaId === alerta.campaniaId))?.id;
+  return repositorioBaseProductiva.lotes().find((l) => l.nombre === alerta.lote && PLANIFICACIONES_DEMO.some((p) => p.loteId === l.id && p.campaniaId === alerta.campaniaId))?.id;
 }
 
 /** Orden sugerido del recorrido CURS01. */

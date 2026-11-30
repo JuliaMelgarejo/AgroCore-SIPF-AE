@@ -1,10 +1,15 @@
 "use client";
 
+import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import { useEffect, useRef, useState } from "react";
 import { LngLatBounds, Map as MapaLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { AVISOS_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO } from "@/datos/demo";
+import { AVISOS_DEMO } from "@/datos/demo";
 import { centroide, limites, POLIGONOS_LOTES, UBICACION_AVISOS, type LngLat } from "@/datos/geo-demo";
+
+const anillo = (c: LngLat[]): LngLat[] => [...c, c[0]];
+/** Vértices de un lote; si no tiene contorno propio no se dibuja. */
+const puntosDeLote = (l: { contorno: LngLat[] | null }) => (l.contorno ? anillo(l.contorno) : []);
 import { campaniasDeLote, estaOfrecido, loteDeAlerta, type CampaniaVista, type Seleccion } from "./modelo";
 
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -30,7 +35,7 @@ function datosLotes({ campanias, seleccion, vacio }: PropsMapa) {
   const elegida = seleccion?.tipo === "campania" ? campanias.find((c) => c.id === seleccion.id) : undefined;
   return {
     type: "FeatureCollection" as const,
-    features: (vacio ? [] : LOTES_DEMO).map((l) => {
+    features: (vacio ? [] : repositorioBaseProductiva.lotes()).filter((l) => l.contorno).map((l) => {
       const propia = campaniasDeLote(campanias, l.id)[0];
       const resaltado = elegida?.lotes.includes(l.id);
       const color = resaltado ? elegida!.color : propia?.color;
@@ -45,7 +50,7 @@ function datosLotes({ campanias, seleccion, vacio }: PropsMapa) {
           borde: token(elegido || ofrecido ? "var(--ambar)" : "var(--superficie)"),
           grosor: elegido || resaltado ? 4 : 2,
         },
-        geometry: { type: "Polygon" as const, coordinates: [POLIGONOS_LOTES[l.id]] },
+        geometry: { type: "Polygon" as const, coordinates: [puntosDeLote(l)] },
       };
     }),
   };
@@ -125,8 +130,9 @@ export default function MapaSatelital({ estilo, alFallar, ...props }: PropsMapa 
   useEffect(() => {
     const m = mapa.current;
     if (!m || !listo) return;
-    const lotes = LOTES_DEMO.filter((l) => establecimiento === "todos" || l.establecimientoId === establecimiento);
-    const puntos: LngLat[] = lotes.flatMap((l) => POLIGONOS_LOTES[l.id]);
+    const lotes = repositorioBaseProductiva.lotes().filter((l) => establecimiento === "todos" || l.establecimientoId === establecimiento);
+    const contornos = repositorioBaseProductiva.establecimientos().filter((e) => establecimiento === "todos" || e.id === establecimiento).flatMap((e) => e.contorno ?? []);
+    const puntos: LngLat[] = [...lotes.flatMap(puntosDeLote), ...contornos];
     if (establecimiento === "todos" && verAlquiler) puntos.push(...Object.values(UBICACION_AVISOS).map((a) => a.punto));
     const [so, ne] = limites(puntos);
     const angosto = m.getContainer().clientWidth < 600;
@@ -150,9 +156,9 @@ export default function MapaSatelital({ estilo, alFallar, ...props }: PropsMapa 
     const conAlerta = new Set(verAlertas ? campanias.flatMap((c) => c.alertas.map(loteDeAlerta)) : []);
 
     if (!vacio && establecimiento === "todos") {
-      ESTABLECIMIENTOS_DEMO.forEach((e) => {
-        const lotes = LOTES_DEMO.filter((l) => l.establecimientoId === e.id);
-        const [so, ne] = limites(lotes.flatMap((l) => POLIGONOS_LOTES[l.id]));
+      repositorioBaseProductiva.establecimientos().forEach((e) => {
+        const lotes = repositorioBaseProductiva.lotes().filter((l) => l.establecimientoId === e.id);
+        const [so, ne] = limites(e.contorno ?? lotes.flatMap(puntosDeLote));
         const alerta = lotes.some((l) => conAlerta.has(l.id));
         poner(
           boton(`${pildora} border-superficie bg-bosque text-superficie`, `Ver el establecimiento ${e.nombre}${alerta ? ", con alertas" : ""}`,
@@ -165,7 +171,7 @@ export default function MapaSatelital({ estilo, alFallar, ...props }: PropsMapa 
     }
 
     if (!vacio && establecimiento !== "todos") {
-      LOTES_DEMO.filter((l) => l.establecimientoId === establecimiento).forEach((l) => {
+      repositorioBaseProductiva.lotes().filter((l) => l.establecimientoId === establecimiento && l.contorno).forEach((l) => {
         const campania = campaniasDeLote(campanias, l.id)[0];
         const elegido = seleccion?.tipo === "lote" && seleccion.id === l.id;
         poner(
@@ -173,7 +179,7 @@ export default function MapaSatelital({ estilo, alFallar, ...props }: PropsMapa 
             `Lote ${l.nombre}, ${l.superficieHa} hectáreas. ${campania ? campania.nombre : "Sin campaña"}${conAlerta.has(l.id) ? ". Con alerta" : ""}`,
             `${conAlerta.has(l.id) ? ALERTA : ""}<span>${escapar(l.nombre)}</span><span class="font-normal">${l.superficieHa} ha</span>`,
             () => ultimas.current.alElegir({ tipo: "lote", id: l.id })),
-          centroide(POLIGONOS_LOTES[l.id]),
+          centroide(puntosDeLote(l)),
         );
       });
     }

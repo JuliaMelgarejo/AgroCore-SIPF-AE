@@ -13,13 +13,38 @@ export interface Campania {
 }
 
 export interface Establecimiento {
+  contorno: [number, number][] | null;
   id: string;
   nombre: string;
   localidad: string;
   superficieHa: number;
 }
 
+export interface Ambiente {
+  id: string;
+  loteId: string;
+  nombre: string;
+  superficieHa: number;
+  contorno: [number, number][];
+}
+
+export interface Horizonte {
+  profundidad: string;
+  /** `null`: no informado. */
+  ph: number | null;
+  materiaOrganica: number | null;
+  fosforo: number | null;
+}
+
+export interface AnalisisSuelo {
+  loteId: string;
+  fecha: string;
+  laboratorio: string;
+  horizontes: Horizonte[];
+}
+
 export interface Lote {
+  contorno: [number, number][] | null;
   id: string;
   establecimientoId: string;
   nombre: string;
@@ -72,6 +97,8 @@ export interface Cosecha {
 }
 
 export interface Prediccion {
+  id: string;
+  modelo: string;
   nombre: string;
   fecha: string;
   planificacionId: string;
@@ -85,8 +112,45 @@ export interface Prediccion {
 export interface Seguimiento {
   planificacionId: string;
   etapa: string;
+  etapaDesde: string;
+  etapas: { nombre: string; fecha: string }[];
   lluviaMm: number;
   lluviaNormalMm: number;
+  rindeReestimadoKgHa: number;
+  precioMercado: number;
+  fuenteMercado: string;
+}
+
+export interface Escenario {
+  id: string;
+  campaniaId: string;
+  prediccionId: string;
+  nombre: string;
+  /** Parámetros que difieren de los supuestos y la planificación de la predicción base. */
+  cambios: Partial<Pick<SupuestoEconomico, "precio" | "gastoProporcional" | "costosDirectos" | "costoAlquiler">> & { densidad?: number; fechaSiembra?: string };
+}
+
+export interface Observacion {
+  planificacionId: string;
+  fecha: string;
+  tipo: "Lluvia" | "Etapa";
+  valor: string;
+}
+
+export interface Aplicacion {
+  planificacionId: string;
+  insumo: string;
+  fecha: string;
+  dosis: string;
+  costoUsdHa: number;
+}
+
+export interface RecomendacionExterna {
+  planificacionId: string;
+  fuente: string;
+  fecha: string;
+  valor: number;
+  unidad: "kg/ha" | "qq/ha" | "t/ha" | "% zonal";
 }
 
 export interface FuenteDatos {

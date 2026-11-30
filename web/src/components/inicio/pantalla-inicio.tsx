@@ -1,5 +1,6 @@
 "use client";
 
+import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChartNoAxesColumn, List, Map as IconoMapa, MapPin, Plus } from "lucide-react";
@@ -9,7 +10,7 @@ import { Cargando, ErrorEstado, Vacio } from "@/components/comunes/estados";
 import { useDatos } from "@/components/comunes/datos";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
-import { AVISOS_DEMO, CICLO_DEMO, CUENTA_DEMO, ESTABLECIMIENTOS_DEMO, FUENTES_DEMO } from "@/datos/demo";
+import { AVISOS_DEMO, CICLO_DEMO, CUENTA_DEMO, FUENTES_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { GraficoRindes } from "./grafico-rindes";
@@ -45,7 +46,7 @@ export function PantallaInicio() {
   const vacio = modo === "vacio";
   const verAlquiler = alquilerElegido ?? esPlano;
   const cantidadAlertas = campanias.reduce((a, c) => a + c.alertas.length, 0);
-  const totalHa = ESTABLECIMIENTOS_DEMO.reduce((a, e) => a + e.superficieHa, 0);
+  const totalHa = repositorioBaseProductiva.establecimientos().reduce((a, e) => a + e.superficieHa, 0);
 
   const elegir = (s: NonNullable<Seleccion>) => {
     setSeleccion(s);
@@ -133,7 +134,7 @@ export function PantallaInicio() {
             {!vacio && (
               <nav aria-label="Establecimientos" className="-mx-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
                 <ul className="flex min-w-max gap-2">
-                  {[{ id: "todos", nombre: "Todos los campos" }, ...ESTABLECIMIENTOS_DEMO].map((e) => (
+                  {[{ id: "todos", nombre: "Todos los campos" }, ...repositorioBaseProductiva.establecimientos()].map((e) => (
                     <li key={e.id}>
                       <button type="button" aria-current={establecimiento === e.id ? "true" : undefined} onClick={() => verEstablecimiento(e.id)} className={cn("min-h-11 cursor-pointer whitespace-nowrap rounded-full px-5 text-sm font-medium shadow-sm", establecimiento === e.id ? "bg-bosque text-superficie" : "bg-superficie hover:bg-superficie-hundida")}>
                         {e.nombre}

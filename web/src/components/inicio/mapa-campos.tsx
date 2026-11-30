@@ -86,11 +86,11 @@ export function MapaCampos({
           <path d="M-700 40 C 80 130 120 260 90 360 S -40 640 -200 900" fill="none" className="stroke-mapa-agua" strokeWidth="14" />
         </g>
 
-        {!vacio && ESTABLECIMIENTOS_DEMO.map((e) => (
+        {!vacio && ESTABLECIMIENTOS_DEMO.filter((e) => ESTABLECIMIENTOS_GEO[e.id]).map((e) => (
           <polygon key={e.id} points={aTexto(ESTABLECIMIENTOS_GEO[e.id].contorno)} fill="none" className="pointer-events-none stroke-bosque" strokeWidth="2" strokeDasharray="7 5" vectorEffect="non-scaling-stroke" opacity={lejos || establecimiento === e.id ? 0.9 : 0.35} />
         ))}
 
-        {!vacio && LOTES_DEMO.map((l) => {
+        {!vacio && LOTES_DEMO.filter((l) => LOTES_GEO[l.id]).map((l) => {
           const propias = campaniasDeLote(campanias, l.id);
           const resaltado = campaniaElegida?.lotes.includes(l.id);
           const elegido = seleccion?.tipo === "lote" && seleccion.id === l.id;

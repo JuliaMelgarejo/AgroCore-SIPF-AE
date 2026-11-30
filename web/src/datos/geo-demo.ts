@@ -31,6 +31,28 @@ export const POLIGONOS_LOTES: Record<string, LngLat[]> = {
   l8: E3([[50, 8], [85, 6], [92, 60], [52, 62]]),
 };
 
+/** Anillos sin repetir el primer vértice. */
+export const CONTORNOS_ESTABLECIMIENTOS: Record<string, LngLat[]> = {
+  e1: E1([[6, 6], [92, 4], [95, 62], [8, 66]]).slice(0, -1),
+  e2: E2([[10, 8], [90, 10], [88, 62], [12, 60]]).slice(0, -1),
+  e3: E3([[8, 10], [85, 6], [92, 60], [14, 64]]).slice(0, -1),
+};
+
+export const CONTORNOS_AMBIENTES: Record<string, LngLat[]> = {
+  loma: E1([[6, 6], [23, 5.5], [23.5, 20], [6.5, 20]]).slice(0, -1),
+  bajo: E1([[23, 5.5], [40, 5], [40.5, 20], [23.5, 20]]).slice(0, -1),
+};
+
+/** Dibujos de ejemplo del editor, solo para la demostración (en las unidades de cada establecimiento). */
+export const DIBUJOS_DEMO: Record<string, { valido: LngLat[]; invalido: LngLat[] }> = {
+  "lote:e1": { valido: E1([[62, 36], [91, 35], [93, 60], [63, 62]]).slice(0, -1), invalido: E1([[55, 38], [90, 36], [70, 66], [99, 60]]).slice(0, -1) },
+  "ambiente:l1": { valido: E1([[8, 22], [38, 22], [39, 33], [9, 33]]).slice(0, -1), invalido: E1([[10, 10], [35, 25], [12, 32], [38, 12]]).slice(0, -1) },
+  establecimiento: {
+    valido: ([[-61.255, -33.12], [-61.238, -33.12], [-61.238, -33.134], [-61.255, -33.134]] as LngLat[]),
+    invalido: E1([[30, 10], [110, 8], [112, 60], [35, 62]]).slice(0, -1),
+  },
+};
+
 export const UBICACION_AVISOS: Record<string, { punto: LngLat; rotulo: string }> = {
   a1: { punto: [-62.038, -33.325], rotulo: "Chañar Ladeado" },
   a2: { punto: [-61.79, -33.092], rotulo: "Arteaga" },

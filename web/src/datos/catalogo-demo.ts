@@ -45,3 +45,28 @@ export const ADVERSIDADES = ["Sequía", "Golpe de calor", "Helada", "Granizo", "
 export const CANDIDATOS_DEMO = [
   { campaniaId: "c1", avisoId: "a1", nombre: "Campo agrícola en Chañar Ladeado", margenTotal: 27698, margenHa: 161, lotesEnRiesgo: 2, lotes: 3, fecha: "21/10/2026" },
 ];
+
+/** Versiones de modelo habilitadas (RN20). Ficticias; `null` si no hay una para el ámbito. */
+export const MODELOS: Record<Especie, { version: string; precision: string } | null> = {
+  Soja: { version: "Soja · núcleo sur de Santa Fe · v3.2", precision: "84,1 %" },
+  "Maíz": { version: "Maíz · núcleo sur de Santa Fe · v2.4", precision: "81,7 %" },
+  Trigo: { version: "Trigo · núcleo sur de Santa Fe · v1.8", precision: "81,2 %" },
+  Girasol: null,
+};
+
+/** Valores P10, P50 y P90 de demostración cuando el lote no tiene una predicción previa. */
+export const RINDE_DEMO: Record<Especie, [number, number, number]> = {
+  Soja: [2900, 3550, 4150],
+  "Maíz": [7300, 8600, 9800],
+  Trigo: [2900, 3500, 4100],
+  Girasol: [1900, 2400, 2900],
+};
+
+export const ESCALA_FENOLOGICA: Record<Especie, string[]> = {
+  Soja: ["VE", "V3", "R1", "R3", "R5", "R7", "R8"],
+  "Maíz": ["VE", "V4", "V8", "V9", "V12", "VT", "R1", "R3", "R6"],
+  Trigo: ["Macollaje", "Encañazón", "Espigazón", "Antesis", "Llenado de grano", "Madurez", "Cosecha"],
+  Girasol: ["VE", "V6", "R1", "R5", "R9"],
+};
+
+export const INSUMOS = ["Glifosato 62 %", "Atrazina 90 %", "Urea", "Fosfato monoamónico", "Fosfato diamónico", "Fungicida triazol + estrobilurina"];

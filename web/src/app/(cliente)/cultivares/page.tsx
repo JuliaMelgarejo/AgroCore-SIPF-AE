@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PantallaPendiente } from "@/components/comunes/pantalla-pendiente";
+import { PantallaCultivares } from "@/components/cultivares/pantalla-cultivares";
 
 export const metadata: Metadata = { title: "Cultivares" };
 
 export default function Pagina() {
-  return <PantallaPendiente titulo="Cultivares" casos="CUU12" archivo="Cultivares.dc.html" />;
+  return <PantallaCultivares />;
 }

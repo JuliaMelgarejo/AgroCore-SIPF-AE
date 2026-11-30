@@ -1,5 +1,6 @@
 /** Datos ficticios tomados de docs/prototipo/Main.dc.html. */
-import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento } from "@/dominio/tipos";
+import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo } from "@/dominio/tipos";
+import { CONTORNOS_AMBIENTES, CONTORNOS_ESTABLECIMIENTOS, POLIGONOS_LOTES } from "./geo-demo";
 
 export const HOY_DEMO = "22/10/2026";
 export const CICLO_DEMO = "2026/27";
@@ -29,20 +30,20 @@ export const CONSULTA_PENDIENTE_DEMO = {
 };
 
 export const ESTABLECIMIENTOS_DEMO: Establecimiento[] = [
-  { id: "e1", nombre: "La Esperanza", localidad: "Casilda, Santa Fe", superficieHa: 368 },
-  { id: "e2", nombre: "San José", localidad: "Firmat, Santa Fe", superficieHa: 236 },
-  { id: "e3", nombre: "El Tala", localidad: "Arequito, Santa Fe", superficieHa: 182 },
+  { id: "e1", contorno: CONTORNOS_ESTABLECIMIENTOS.e1, nombre: "La Esperanza", localidad: "Casilda, Santa Fe", superficieHa: 368 },
+  { id: "e2", contorno: CONTORNOS_ESTABLECIMIENTOS.e2, nombre: "San José", localidad: "Firmat, Santa Fe", superficieHa: 236 },
+  { id: "e3", contorno: CONTORNOS_ESTABLECIMIENTOS.e3, nombre: "El Tala", localidad: "Arequito, Santa Fe", superficieHa: 182 },
 ];
 
 export const LOTES_DEMO: Lote[] = [
-  { id: "l1", establecimientoId: "e1", nombre: "El Bajo", superficieHa: 96, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 72, origenIndice: "INTA", ambientes: 2, analisisSuelo: 1 },
-  { id: "l2", establecimientoId: "e1", nombre: "Molino", superficieHa: 118, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 68, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
-  { id: "l3", establecimientoId: "e1", nombre: "Ruta 33", superficieHa: 84, aptitud: "Agrícola", antecesor: "Trigo / Soja de segunda", indiceProductividad: 61, origenIndice: "Declarado", ambientes: 0, analisisSuelo: 0 },
-  { id: "l4", establecimientoId: "e1", nombre: "Monte", superficieHa: 62, aptitud: "Ganadera", antecesor: "Pastura", indiceProductividad: null, origenIndice: null, ambientes: 0, analisisSuelo: 0 },
-  { id: "l5", establecimientoId: "e2", nombre: "Norte", superficieHa: 120, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 75, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
-  { id: "l6", establecimientoId: "e2", nombre: "Sur", superficieHa: 110, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 70, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
-  { id: "l7", establecimientoId: "e3", nombre: "Lote A", superficieHa: 92, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 77, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
-  { id: "l8", establecimientoId: "e3", nombre: "Lote B", superficieHa: 78, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 71, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
+  { id: "l1", contorno: POLIGONOS_LOTES.l1.slice(0, -1), establecimientoId: "e1", nombre: "El Bajo", superficieHa: 96, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 72, origenIndice: "INTA", ambientes: 2, analisisSuelo: 1 },
+  { id: "l2", contorno: POLIGONOS_LOTES.l2.slice(0, -1), establecimientoId: "e1", nombre: "Molino", superficieHa: 118, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 68, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
+  { id: "l3", contorno: POLIGONOS_LOTES.l3.slice(0, -1), establecimientoId: "e1", nombre: "Ruta 33", superficieHa: 84, aptitud: "Agrícola", antecesor: "Trigo / Soja de segunda", indiceProductividad: 61, origenIndice: "Declarado", ambientes: 0, analisisSuelo: 0 },
+  { id: "l4", contorno: POLIGONOS_LOTES.l4.slice(0, -1), establecimientoId: "e1", nombre: "Monte", superficieHa: 62, aptitud: "Ganadera", antecesor: "Pastura", indiceProductividad: null, origenIndice: null, ambientes: 0, analisisSuelo: 0 },
+  { id: "l5", contorno: POLIGONOS_LOTES.l5.slice(0, -1), establecimientoId: "e2", nombre: "Norte", superficieHa: 120, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 75, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
+  { id: "l6", contorno: POLIGONOS_LOTES.l6.slice(0, -1), establecimientoId: "e2", nombre: "Sur", superficieHa: 110, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 70, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
+  { id: "l7", contorno: POLIGONOS_LOTES.l7.slice(0, -1), establecimientoId: "e3", nombre: "Lote A", superficieHa: 92, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 77, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
+  { id: "l8", contorno: POLIGONOS_LOTES.l8.slice(0, -1), establecimientoId: "e3", nombre: "Lote B", superficieHa: 78, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 71, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
 ];
 
 export const PLANIFICACIONES_DEMO: Planificacion[] = [
@@ -57,19 +58,19 @@ export const PLANIFICACIONES_DEMO: Planificacion[] = [
 ];
 
 export const PREDICCIONES_DEMO: Prediccion[] = [
-  { nombre: "Base noviembre", fecha: "20/10/2026", planificacionId: "p1", version: 2, p10: 2900, p50: 3600, p90: 4200 },
-  { nombre: "Siembra temprana", fecha: "25/09/2026", planificacionId: "p1", version: 1, p10: 3000, p50: 3700, p90: 4300 },
-  { nombre: "Base", fecha: "20/10/2026", planificacionId: "p2", version: 1, p10: 2800, p50: 3450, p90: 4050 },
-  { nombre: "Al sembrar", fecha: "18/09/2026", planificacionId: "p3", version: 1, p10: 7100, p50: 8400, p90: 9600 },
-  { nombre: "Al sembrar", fecha: "20/09/2026", planificacionId: "p4", version: 1, p10: 7600, p50: 8900, p90: 10100 },
-  { nombre: "Inicio", fecha: "05/06/2026", planificacionId: "p5", version: 1, p10: 2900, p50: 3500, p90: 4100 },
-  { nombre: "Base", fecha: "30/10/2025", planificacionId: "p7", version: 1, p10: 3000, p50: 3600, p90: 4150 },
+  { id: "pr1", modelo: "Soja · núcleo sur de Santa Fe · v3.2", nombre: "Base noviembre", fecha: "20/10/2026", planificacionId: "p1", version: 2, p10: 2900, p50: 3600, p90: 4200 },
+  { id: "pr2", modelo: "Soja · núcleo sur de Santa Fe · v3.2", nombre: "Siembra temprana", fecha: "25/09/2026", planificacionId: "p1", version: 1, p10: 3000, p50: 3700, p90: 4300 },
+  { id: "pr3", modelo: "Soja · núcleo sur de Santa Fe · v3.2", nombre: "Base", fecha: "20/10/2026", planificacionId: "p2", version: 1, p10: 2800, p50: 3450, p90: 4050 },
+  { id: "pr4", modelo: "Maíz · núcleo sur de Santa Fe · v2.4", nombre: "Al sembrar", fecha: "18/09/2026", planificacionId: "p3", version: 1, p10: 7100, p50: 8400, p90: 9600 },
+  { id: "pr5", modelo: "Maíz · núcleo sur de Santa Fe · v2.4", nombre: "Al sembrar", fecha: "20/09/2026", planificacionId: "p4", version: 1, p10: 7600, p50: 8900, p90: 10100 },
+  { id: "pr6", modelo: "Trigo · núcleo sur de Santa Fe · v1.8", nombre: "Inicio", fecha: "05/06/2026", planificacionId: "p5", version: 1, p10: 2900, p50: 3500, p90: 4100 },
+  { id: "pr7", modelo: "Soja · núcleo sur de Santa Fe · v3.1", nombre: "Base", fecha: "30/10/2025", planificacionId: "p7", version: 1, p10: 3000, p50: 3600, p90: 4150 },
 ];
 
 export const SEGUIMIENTOS_DEMO: Seguimiento[] = [
-  { planificacionId: "p3", etapa: "V8", lluviaMm: 86, lluviaNormalMm: 142 },
-  { planificacionId: "p4", etapa: "V9", lluviaMm: 112, lluviaNormalMm: 140 },
-  { planificacionId: "p5", etapa: "Llenado de grano", lluviaMm: 168, lluviaNormalMm: 190 },
+  { planificacionId: "p3", etapa: "V8", etapaDesde: "20/10/2026", etapas: [{ nombre: "VE", fecha: "25/09" }, { nombre: "V4", fecha: "08/10" }, { nombre: "V8", fecha: "20/10" }, { nombre: "VT", fecha: "≈ 28/11" }, { nombre: "R1", fecha: "≈ 03/12" }, { nombre: "R6", fecha: "≈ 10/02" }], lluviaMm: 86, lluviaNormalMm: 142, rindeReestimadoKgHa: 8100, precioMercado: 157, fuenteMercado: "Pizarra maíz · BCR · 19/10" },
+  { planificacionId: "p4", etapa: "V9", etapaDesde: "21/10/2026", etapas: [{ nombre: "VE", fecha: "27/09" }, { nombre: "V4", fecha: "10/10" }, { nombre: "V9", fecha: "21/10" }, { nombre: "VT", fecha: "≈ 30/11" }, { nombre: "R1", fecha: "≈ 05/12" }, { nombre: "R6", fecha: "≈ 12/02" }], lluviaMm: 112, lluviaNormalMm: 140, rindeReestimadoKgHa: 8300, precioMercado: 157, fuenteMercado: "Pizarra maíz · BCR · 19/10" },
+  { planificacionId: "p5", etapa: "Llenado de grano", etapaDesde: "15/10/2026", etapas: [{ nombre: "Macollaje", fecha: "15/07" }, { nombre: "Encañazón", fecha: "25/08" }, { nombre: "Espigazón", fecha: "28/09" }, { nombre: "Antesis", fecha: "05/10" }, { nombre: "Llenado de grano", fecha: "15/10" }, { nombre: "Madurez", fecha: "≈ 20/11" }, { nombre: "Cosecha", fecha: "≈ 10/12" }], lluviaMm: 168, lluviaNormalMm: 190, rindeReestimadoKgHa: 3300, precioMercado: 205, fuenteMercado: "Pizarra trigo · BCR · 19/10" },
 ];
 
 export const FUENTES_DEMO: FuenteDatos[] = [
@@ -91,3 +92,29 @@ export const AVISOS_DEMO: AvisoAlquiler[] = [
 
 /** Establecimiento propio con un aviso publicado. */
 export const ESTABLECIMIENTO_OFRECIDO_DEMO = "e3";
+
+export const ESCENARIOS_DEMO: Escenario[] = [
+  { id: "es1", campaniaId: "c1", prediccionId: "pr1", nombre: "Precio bajo", cambios: { precio: 270 } },
+  { id: "es2", campaniaId: "c1", prediccionId: "pr3", nombre: "Densidad alta", cambios: { densidad: 360000 } },
+  { id: "es3", campaniaId: "c2", prediccionId: "pr5", nombre: "Precio de cosecha", cambios: { precio: 160 } },
+];
+
+export const APLICACIONES_DEMO: Aplicacion[] = [
+  { planificacionId: "p3", insumo: "Atrazina 90 %", fecha: "20/09/2026", dosis: "1,5 kg/ha", costoUsdHa: 9 },
+  { planificacionId: "p3", insumo: "Urea", fecha: "15/10/2026", dosis: "150 kg/ha", costoUsdHa: 98 },
+  { planificacionId: "p5", insumo: "Fosfato diamónico", fecha: "05/06/2026", dosis: "80 kg/ha", costoUsdHa: 62 },
+];
+
+export const OBSERVACIONES_DEMO: Observacion[] = [
+  { planificacionId: "p3", fecha: "16/10/2026", tipo: "Lluvia", valor: "12 mm" },
+  { planificacionId: "p5", fecha: "05/10/2026", tipo: "Etapa", valor: "Antesis" },
+];
+
+export const AMBIENTES_DEMO: Ambiente[] = [
+  { id: "am1", loteId: "l1", nombre: "Loma", superficieHa: 22, contorno: CONTORNOS_AMBIENTES.loma },
+  { id: "am2", loteId: "l1", nombre: "Bajo", superficieHa: 21, contorno: CONTORNOS_AMBIENTES.bajo },
+];
+
+export const ANALISIS_DEMO: AnalisisSuelo[] = [
+  { loteId: "l1", fecha: "15/08/2026", laboratorio: "Laboratorio de ejemplo", horizontes: [{ profundidad: "0-20", ph: 6.1, materiaOrganica: 3.4, fosforo: null }, { profundidad: "20-40", ph: 6.4, materiaOrganica: 2.1, fosforo: null }] },
+];

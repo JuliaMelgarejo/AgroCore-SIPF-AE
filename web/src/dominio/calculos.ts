@@ -13,6 +13,11 @@ export function rindeIndiferencia(s: SupuestoEconomico): number {
   return ((s.costosDirectos + s.costoAlquiler) / (s.precio * (1 - s.gastoProporcional) - s.gastoPorTonelada)) * 1000;
 }
 
+/** RN16: precio (USD/t) con el que el margen bruto es cero para ese rendimiento. */
+export function precioIndiferencia(rindeKgHa: number, s: SupuestoEconomico): number {
+  return ((s.costosDirectos + s.costoAlquiler) / (rindeKgHa / 1000) + s.gastoPorTonelada) / (1 - s.gastoProporcional);
+}
+
 /** RN13: quintales de soja por hectárea a USD/ha (1 qq = 100 kg). */
 export function quintalesAUsd(quintales: number, precioSojaUsdT: number): number {
   return (quintales / 10) * precioSojaUsdT;

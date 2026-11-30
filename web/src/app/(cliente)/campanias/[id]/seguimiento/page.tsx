@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PantallaPendiente } from "@/components/comunes/pantalla-pendiente";
+import { PestaniaCampania } from "@/components/campanias/pestania-campania";
 
 export const metadata: Metadata = { title: "Seguimiento" };
 
-export default function Pagina() {
-  return <PantallaPendiente titulo="Seguimiento" casos="CUU14, CUU34 y CUU35" archivo="Seguimiento.dc.html" nivel="h2" />;
+export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <PestaniaCampania id={id} pestania="seguimiento" />;
 }
