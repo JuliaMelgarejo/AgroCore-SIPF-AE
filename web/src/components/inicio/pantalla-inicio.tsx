@@ -10,7 +10,7 @@ import { Cargando, ErrorEstado, Vacio } from "@/components/comunes/estados";
 import { useDatos } from "@/components/comunes/datos";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
-import { AVISOS_DEMO, CICLO_DEMO, FUENTES_DEMO } from "@/datos/demo";
+import { AVISOS_DEMO, CICLO_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { GraficoRindes } from "./grafico-rindes";
@@ -240,8 +240,8 @@ export function PantallaInicio() {
       )}
 
       <p className="text-[13px] text-texto-secundario">
-        Datos actualizados: {FUENTES_DEMO.map((f) => `${f.nombre} ${f.ultimoDato.slice(0, 5)}${f.pendiente ? " (pendiente)" : ""}`).join(" · ")}.
-        {FUENTES_DEMO.some((f) => f.pendiente) && " Las fuentes pendientes usan su último dato válido."}
+        Datos actualizados: {datos.fuentes.filter((f) => f.enSeguimiento).map((f) => `${f.nombre} ${f.ultimoDato.slice(0, 5)}${f.pendiente ? " (pendiente)" : ""}`).join(" · ")}.
+        {datos.fuentes.some((f) => f.enSeguimiento && f.pendiente) && " Las fuentes pendientes usan su último dato válido."}
       </p>
 
       <GraficoRindes abierto={grafico} alCerrar={() => setGrafico(false)} campanias={campanias} inicial={elegida?.id} />

@@ -1,7 +1,8 @@
 /** CUU28: una predicción sin guardar para el plan Plano (RN02). El modelo y el suelo son simulados. */
-import { MODELOS, type Especie } from "@/datos/catalogo-demo";
+import type { Especie } from "@/datos/catalogo-demo";
 import type { DatosDemo } from "@/datos/estado";
 import { margenBruto, rindeIndiferencia } from "@/dominio/calculos";
+import { etiquetaModelo, modeloHabilitado } from "@/dominio/modelos";
 import type { NombrePlan, SupuestoEconomico } from "@/dominio/tipos";
 
 /** Los campos numéricos llegan como texto del formulario. */
@@ -12,7 +13,7 @@ export interface FormularioRapida {
 }
 
 export interface ResultadoRapida {
-  especie: Especie; cultivar: string; fecha: string; indiceProductividad: number;
+  especie: Especie; cultivar: string; fecha: string; indiceProductividad: number; modelo: string;
   rindes: [number, number, number];
   margenes: [number, number, number];
   indiferencia: number;
@@ -42,13 +43,13 @@ export class ServicioPrediccionRapida {
   }
 
   /** CUU28 2b: carencias que impiden calcular, sin consumir la predicción. */
-  faltantes(f: FormularioRapida): string[] {
+  faltantes(datos: DatosDemo, f: FormularioRapida): string[] {
     const out: string[] = [];
     const lat = numero(f.latitud);
     const lon = numero(f.longitud);
     if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) out.push("Marcá la ubicación del lote en el mapa o escribí sus coordenadas.");
     if (!f.especie) out.push("Elegí la especie.");
-    else if (!MODELOS[f.especie]) out.push(`No hay una versión de modelo habilitada para ${f.especie.toLowerCase()}. Elegí otra especie.`);
+    else if (!modeloHabilitado(datos.modelos, f.especie)) out.push(`No hay una versión de modelo habilitada para ${f.especie.toLowerCase()}. Elegí otra especie.`);
     else if (!f.cultivar) out.push("Elegí el cultivar.");
     if (!f.fecha) out.push("Ingresá la fecha de siembra.");
     if (!(numero(f.densidad) > 0)) out.push("Ingresá una densidad mayor a cero.");
@@ -65,7 +66,7 @@ export class ServicioPrediccionRapida {
   /** Solo un resultado válido consume la predicción (CUU28 2c). El resultado no se guarda en `datos`. */
   calcular(datos: DatosDemo, plan: NombrePlan, f: FormularioRapida, simularFallo: boolean): { ok: true; datos: DatosDemo; resultado: ResultadoRapida } | { ok: false; error: string } {
     if (!this.puedeUsar(datos, plan)) return { ok: false, error: "La predicción rápida no está disponible para esta cuenta." };
-    if (this.faltantes(f).length > 0) return { ok: false, error: "Faltan datos para calcular." };
+    if (this.faltantes(datos, f).length > 0) return { ok: false, error: "Faltan datos para calcular." };
     if (simularFallo) return { ok: false, error: "No obtuvimos un resultado válido: faltan datos climáticos de la zona para el período. Tu predicción rápida sigue disponible." };
     const especie = f.especie as Especie;
     const ip = indiceDelPunto(numero(f.latitud), numero(f.longitud));
@@ -79,6 +80,7 @@ export class ServicioPrediccionRapida {
       datos: { ...datos, prediccionRapidaUsada: true },
       resultado: {
         especie, cultivar: f.cultivar, fecha: f.fecha, indiceProductividad: ip, rindes,
+        modelo: etiquetaModelo(modeloHabilitado(datos.modelos, especie)!),
         margenes: rindes.map((r) => margenBruto(r, supuestos)) as [number, number, number],
         indiferencia: rindeIndiferencia(supuestos),
         supuestos,

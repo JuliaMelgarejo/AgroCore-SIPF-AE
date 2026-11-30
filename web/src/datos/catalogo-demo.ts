@@ -42,14 +42,6 @@ export const REFERENCIAS_PRECIO: Record<Especie, ReferenciaPrecio[]> = {
 
 export const ADVERSIDADES = ["Sequía", "Golpe de calor", "Helada", "Granizo", "Plagas o enfermedades"];
 
-/** Versiones de modelo habilitadas (RN20). Ficticias; `null` si no hay una para el ámbito. */
-export const MODELOS: Record<Especie, { version: string; precision: string } | null> = {
-  Soja: { version: "Soja · núcleo sur de Santa Fe · v3.2", precision: "84,1 %" },
-  "Maíz": { version: "Maíz · núcleo sur de Santa Fe · v2.4", precision: "81,7 %" },
-  Trigo: { version: "Trigo · núcleo sur de Santa Fe · v1.8", precision: "81,2 %" },
-  Girasol: null,
-};
-
 /** Valores P10, P50 y P90 de demostración cuando el lote no tiene una predicción previa. */
 export const RINDE_DEMO: Record<Especie, [number, number, number]> = {
   Soja: [2900, 3550, 4150],

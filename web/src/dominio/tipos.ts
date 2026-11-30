@@ -192,9 +192,52 @@ export interface RecomendacionExterna {
 }
 
 export interface FuenteDatos {
+  id: string;
   nombre: string;
+  datos: string;
+  frecuencia: string;
+  /** Fecha dd/mm/aaaa o, en las fuentes versionadas, la versión. */
   ultimoDato: string;
+  actualizado: string;
   pendiente: boolean;
+  nota: string;
+  /** La usa el seguimiento diario de las campañas. */
+  enSeguimiento: boolean;
+  /** Último período pedido. */
+  desde: string;
+  hasta: string;
+}
+
+export interface EvaluacionModelo {
+  fecha: string;
+  /** RN20: 100 % menos el error porcentual absoluto medio del P50. */
+  precision: number;
+  errorMedio: string;
+  /** Porcentaje de rindes reales entre P10 y P90. */
+  cobertura: string;
+  poblacion: string;
+  periodo: string;
+}
+
+export interface VersionModelo {
+  id: string;
+  especie: string;
+  version: string;
+  ambito: string;
+  estado: "Habilitada" | "Anterior" | "Candidata" | "Evaluada sin habilitar" | "Datos incompatibles";
+  precision: number | null;
+  desde: string;
+  detalle: string;
+  evaluacion: EvaluacionModelo | null;
+}
+
+export interface EjecucionSeguimiento {
+  fecha: string;
+  planificaciones: number;
+  alertas: string;
+  pendientes: string;
+  resultado: string;
+  completa: boolean;
 }
 
 export interface LoteAviso {

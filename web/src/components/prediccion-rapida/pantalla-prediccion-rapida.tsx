@@ -65,7 +65,7 @@ export function PantallaPrediccionRapida() {
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
-    const pendientes = servicioPrediccionRapida.faltantes(f);
+    const pendientes = servicioPrediccionRapida.faltantes(datos, f);
     setFaltas(pendientes);
     setFallo("");
     if (pendientes.length === 0) setConfirmando(true);

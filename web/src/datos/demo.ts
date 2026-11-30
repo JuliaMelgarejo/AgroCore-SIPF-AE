@@ -1,5 +1,5 @@
 /** Datos ficticios tomados de docs/prototipo/Main.dc.html. */
-import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta } from "@/dominio/tipos";
+import type { Alerta, AvisoAlquiler, Campania, Establecimiento, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta } from "@/dominio/tipos";
 import { CONTORNOS_AMBIENTES, CONTORNOS_ESTABLECIMIENTOS, POLIGONOS_LOTES } from "./geo-demo";
 
 export const HOY_DEMO = "22/10/2026";
@@ -80,13 +80,6 @@ export const SEGUIMIENTOS_DEMO: Seguimiento[] = [
   { planificacionId: "p3", etapa: "V8", etapaDesde: "20/10/2026", etapas: [{ nombre: "VE", fecha: "25/09" }, { nombre: "V4", fecha: "08/10" }, { nombre: "V8", fecha: "20/10" }, { nombre: "VT", fecha: "≈ 28/11" }, { nombre: "R1", fecha: "≈ 03/12" }, { nombre: "R6", fecha: "≈ 10/02" }], lluviaMm: 86, lluviaNormalMm: 142, rindeReestimadoKgHa: 8100, precioMercado: 157, fuenteMercado: "Pizarra maíz · BCR · 19/10" },
   { planificacionId: "p4", etapa: "V9", etapaDesde: "21/10/2026", etapas: [{ nombre: "VE", fecha: "27/09" }, { nombre: "V4", fecha: "10/10" }, { nombre: "V9", fecha: "21/10" }, { nombre: "VT", fecha: "≈ 30/11" }, { nombre: "R1", fecha: "≈ 05/12" }, { nombre: "R6", fecha: "≈ 12/02" }], lluviaMm: 112, lluviaNormalMm: 140, rindeReestimadoKgHa: 8300, precioMercado: 157, fuenteMercado: "Pizarra maíz · BCR · 19/10" },
   { planificacionId: "p5", etapa: "Llenado de grano", etapaDesde: "15/10/2026", etapas: [{ nombre: "Macollaje", fecha: "15/07" }, { nombre: "Encañazón", fecha: "25/08" }, { nombre: "Espigazón", fecha: "28/09" }, { nombre: "Antesis", fecha: "05/10" }, { nombre: "Llenado de grano", fecha: "15/10" }, { nombre: "Madurez", fecha: "≈ 20/11" }, { nombre: "Cosecha", fecha: "≈ 10/12" }], lluviaMm: 168, lluviaNormalMm: 190, rindeReestimadoKgHa: 3300, precioMercado: 205, fuenteMercado: "Pizarra trigo · BCR · 19/10" },
-];
-
-export const FUENTES_DEMO: FuenteDatos[] = [
-  { nombre: "NASA POWER", ultimoDato: "21/10/2026", pendiente: false },
-  { nombre: "OpenWeather", ultimoDato: "22/10/2026", pendiente: false },
-  { nombre: "BCR", ultimoDato: "19/10/2026", pendiente: false },
-  { nombre: "A3 Mercados", ultimoDato: "12/10/2026", pendiente: true },
 ];
 
 /** Futuro de soja de la demo (USD/t), para el equivalente de los alquileres en quintales (RN13). */

@@ -1,5 +1,4 @@
 /** Resultado de CUU28. Vive solo en pantalla: no se guarda ni se exporta (RN02). */
-import { MODELOS } from "@/datos/catalogo-demo";
 import { HOY_DEMO } from "@/datos/demo";
 import { tarjetaClase, Mensaje } from "@/components/comunes/formulario";
 import { numero, usd } from "@/dominio/calculos";
@@ -66,7 +65,7 @@ export function ResultadoPrediccion({ r }: { r: ResultadoRapida }) {
             <li>Supuestos: precio USD {numero(r.supuestos.precio)}/t, gastos de comercialización {(r.supuestos.gastoProporcional * 100).toLocaleString("es-AR")} % más USD {numero(r.supuestos.gastoPorTonelada)}/t, costos directos {usd(r.supuestos.costosDirectos)}/ha y alquiler {usd(r.supuestos.costoAlquiler)}/ha.</li>
             <li>Suelo: Índice de Productividad {r.indiceProductividad} de las cartas del INTA para el punto marcado.</li>
             <li>Clima: serie observada de NASA POWER y pronóstico de OpenWeather a la fecha.</li>
-            <li>Modelo: {MODELOS[r.especie]?.version}.</li>
+            <li>Modelo: {r.modelo}.</li>
             <li>No incluye ambientes ni análisis de suelo del lote: para usarlos hay que registrar el lote con un plan pago.</li>
             <li>En esta demostración, el rinde y el suelo son valores simulados.</li>
           </ul>

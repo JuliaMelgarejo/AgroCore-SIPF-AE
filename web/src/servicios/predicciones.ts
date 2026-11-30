@@ -1,7 +1,8 @@
 /** CUU16 (predicción), CUU26 (recomendación externa) y CUU27 (escenarios). El modelo es simulado. */
-import { MODELOS, RINDE_DEMO, type Especie } from "@/datos/catalogo-demo";
+import { RINDE_DEMO, type Especie } from "@/datos/catalogo-demo";
 import { HOY_DEMO } from "@/datos/demo";
 import type { DatosDemo } from "@/datos/estado";
+import { etiquetaModelo, modeloHabilitado } from "@/dominio/modelos";
 import { PLANES } from "@/dominio/politica-plan";
 import type { Escenario, NombrePlan, Planificacion, Prediccion, RecomendacionExterna, SupuestoEconomico } from "@/dominio/tipos";
 import type { Resultado } from "./resultado";
@@ -12,7 +13,7 @@ export class ServicioGenerarPrediccion {
   /** Motivo por el que faltan entradas (CUU16 2b), o `null`. */
   faltantes(datos: DatosDemo, p: Planificacion): string | null {
     if (!p.supuestos) return "Faltan los supuestos económicos del lote.";
-    if (!MODELOS[especieDe(datos, p)]) return "No hay una versión de modelo habilitada para esta especie y ámbito.";
+    if (!modeloHabilitado(datos.modelos, especieDe(datos, p))) return "No hay una versión de modelo habilitada para esta especie y ámbito.";
     return null;
   }
 
@@ -27,7 +28,7 @@ export class ServicioGenerarPrediccion {
     const [p10, p50, p90] = vigente ? [vigente.p10, vigente.p50, vigente.p90] : RINDE_DEMO[especie];
     const nueva: Prediccion = {
       id: `pr${datos.predicciones.length + 1}`, planificacionId: p.id, version: p.version, nombre: nombre.trim() || `Predicción ${HOY_DEMO.slice(0, 5)}`,
-      fecha: HOY_DEMO, modelo: MODELOS[especie]!.version, p10, p50, p90,
+      fecha: HOY_DEMO, modelo: etiquetaModelo(modeloHabilitado(datos.modelos, especie)!), p10, p50, p90,
     };
     // La más reciente queda primera: es la vigente de la versión.
     return { ok: true, datos: { ...datos, predicciones: [nueva, ...datos.predicciones] } };

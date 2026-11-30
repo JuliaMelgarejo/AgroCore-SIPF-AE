@@ -1,8 +1,11 @@
 /** Estado simulado en memoria: reemplaza al servidor y la base de datos. Se pierde al recargar. */
-import type { AvisoAlquiler, CandidatoAlquiler, ConsultaRecibida, MiAviso, Ambiente, AnalisisSuelo, Establecimiento, Lote, Aplicacion, Campania, Escenario, Observacion, Planificacion, Prediccion, RecomendacionExterna, Seguimiento, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta } from "@/dominio/tipos";
+import type { AvisoAlquiler, CandidatoAlquiler, ConsultaRecibida, MiAviso, Ambiente, AnalisisSuelo, Establecimiento, Lote, Aplicacion, Campania, Escenario, Observacion, Planificacion, Prediccion, RecomendacionExterna, Seguimiento, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta, FuenteDatos, VersionModelo } from "@/dominio/tipos";
 import { AVISOS_DEMO, CANDIDATOS_DEMO, CONSULTAS_DEMO, MIS_AVISOS_DEMO, AMBIENTES_DEMO, ANALISIS_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, APLICACIONES_DEMO, CAMPANIAS_DEMO, ESCENARIOS_DEMO, OBSERVACIONES_DEMO, PLANIFICACIONES_DEMO, PREDICCIONES_DEMO, SEGUIMIENTOS_DEMO, CUENTA_DEMO, USUARIOS_DEMO, CREDENCIALES_DEMO, SUSCRIPCION_DEMO } from "./demo";
+import { FUENTES_INICIALES, MODELOS_INICIALES } from "./consola-demo";
 
 export interface DatosDemo {
+  fuentes: FuenteDatos[];
+  modelos: VersionModelo[];
   cuenta: TitularCuenta;
   usuarios: UsuarioCuenta[];
   credenciales: CredencialApi[];
@@ -28,6 +31,8 @@ export interface DatosDemo {
 }
 
 export const DATOS_INICIALES: DatosDemo = {
+  fuentes: FUENTES_INICIALES,
+  modelos: MODELOS_INICIALES,
   cuenta: CUENTA_DEMO,
   usuarios: USUARIOS_DEMO,
   credenciales: CREDENCIALES_DEMO,

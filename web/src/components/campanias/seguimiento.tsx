@@ -12,7 +12,7 @@ import { useSesion } from "@/components/comunes/sesion";
 import { lotePorId, type CampaniaVista } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
 import { ESCALA_FENOLOGICA, INSUMOS, type Especie } from "@/datos/catalogo-demo";
-import { FUENTES_DEMO, HOY_DEMO } from "@/datos/demo";
+import { HOY_DEMO } from "@/datos/demo";
 import { margenBruto, numero, precioIndiferencia, usd } from "@/dominio/calculos";
 import { aIso } from "@/dominio/fechas";
 import type { Planificacion, Seguimiento } from "@/dominio/tipos";
@@ -237,7 +237,7 @@ export function PestaniaSeguimiento({ campania, editable }: { campania: Campania
         <section aria-labelledby="t-fuentes" className={cn(tarjetaClase, "flex flex-col gap-2")}>
           <h3 id="t-fuentes" className="text-lg text-titulo">Último dato de cada fuente</h3>
           <ul className="divide-y divide-divisor">
-            {FUENTES_DEMO.map((f) => (
+            {datos.fuentes.filter((f) => f.enSeguimiento).map((f) => (
               <li key={f.nombre} className="flex justify-between gap-3 py-2.5 text-sm">
                 <span>{f.nombre}</span>
                 <span className={cn(f.pendiente && "font-semibold text-advertencia-texto")}>{f.ultimoDato}{f.pendiente ? " · sin respuesta" : ""}</span>

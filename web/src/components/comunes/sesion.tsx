@@ -41,7 +41,7 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
     const { plan, rol } = estado;
     const capacidades = politicaPlan.capacidades(plan, rol);
     const campanias = politicaPlan.aplicarCupo(datos.campanias, plan, PRIORIDAD_CUPO_DEMO);
-    const nombre = rol === "miembro" ? CUENTA_DEMO.miembro : datos.cuenta.titular;
+    const nombre = rol === "datos" ? "Lucía Benítez" : rol === "modelos" ? "Tomás Ibarra" : rol === "miembro" ? CUENTA_DEMO.miembro : datos.cuenta.titular;
     const notificaciones: Notificacion[] = capacidades.tieneSeguimiento
       ? ALERTAS_DEMO.filter((a) => campanias.some((c) => c.id === a.campaniaId && c.activa)).map((a) => ({
           id: a.id,
@@ -63,7 +63,7 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
       usuario: {
         nombre,
         iniciales: nombre.split(" ").map((p) => p[0]).join(""),
-        rolTexto: rol === "miembro" ? "Miembro de la cuenta" : "Titular de la cuenta",
+        rolTexto: rol === "datos" ? "Administración de datos" : rol === "modelos" ? "Responsable de modelos" : rol === "miembro" ? "Miembro de la cuenta" : "Titular de la cuenta",
       },
       notificaciones,
       cambiar: (cambios) => setEstado((previo) => ({ ...previo, ...cambios })),

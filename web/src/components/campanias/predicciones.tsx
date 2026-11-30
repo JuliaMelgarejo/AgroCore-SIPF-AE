@@ -12,7 +12,7 @@ import { Insignia } from "@/components/comunes/insignias";
 import { useSesion } from "@/components/comunes/sesion";
 import { lotePorId, type CampaniaVista } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
-import { MODELOS, type Especie } from "@/datos/catalogo-demo";
+import { etiquetaModelo, modeloHabilitado, porcentaje } from "@/dominio/modelos";
 import { HOY_DEMO } from "@/datos/demo";
 import { margenBruto, numero, rindeIndiferencia, usd } from "@/dominio/calculos";
 import { aIso } from "@/dominio/fechas";
@@ -115,7 +115,7 @@ function Nueva({ campania, alCerrar }: { campania: CampaniaVista; alCerrar: () =
   const [paso, setPaso] = useState<"datos" | "calculando" | "listo">("datos");
   const [error, setError] = useState("");
   const p = planes.find((x) => x.id === elegida)!;
-  const modelo = MODELOS[campania.especie as Especie];
+  const modelo = modeloHabilitado(datos.modelos, campania.especie);
   const falta = servicioGenerarPrediccion.faltantes(datos, p);
   const chequeo: [string, string, boolean][] = [
     ["Ubicación y suelo del lote", lotePorId(p.loteId).nombre, true],
@@ -123,7 +123,7 @@ function Nueva({ campania, alCerrar }: { campania: CampaniaVista; alCerrar: () =
     ["Fecha y densidad de siembra", `${p.fechaSiembra ?? p.fechaPrevista} · ${numero(p.densidad)} ${p.unidadDensidad}`, true],
     ["Antecesor", p.antecesor, true],
     ["Supuestos económicos", p.supuestos ? `USD ${p.supuestos.precio}/t · costos USD ${p.supuestos.costosDirectos}/ha` : "Sin definir", !!p.supuestos],
-    ["Versión de modelo habilitada", modelo ? `${modelo.version} (precisión ${modelo.precision})` : "Sin versión para el ámbito", !!modelo],
+    ["Versión de modelo habilitada", modelo ? `${etiquetaModelo(modelo)} (precisión ${porcentaje(modelo.precision!)})` : "Sin versión para el ámbito", !!modelo],
   ];
 
   const calcular = () => {
