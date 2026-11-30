@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PantallaPendiente } from "@/components/comunes/pantalla-pendiente";
+import { AltaCampania } from "@/components/campanias/alta-campania";
 
 export const metadata: Metadata = { title: "Nueva campaña" };
 
 export default function Pagina() {
-  return <PantallaPendiente titulo="Nueva campaña" casos="CUU05" archivo="Campanas.dc.html" />;
+  return <AltaCampania />;
 }

@@ -17,4 +17,6 @@ El botón «Demo» cambia plan, rol y estado de los datos. En producción solo a
 - `src/datos/`: datos de ejemplo.
 - Tokens de diseño: `src/app/globals.css`.
 
-Hechos: tokens, layout, estados comunes e Inicio (con mapa ilustrativo). El resto de las pantallas muestra un marcador «en construcción».
+Hechos: layout, estados comunes, Inicio (con mapa satelital), alta de campaña y las pestañas Resumen, Planificación, Supuestos y Cosecha. El resto muestra un marcador «en construcción».
+
+Para el mapa satelital, creá `.env.local` con `NEXT_PUBLIC_MAPTILER_KEY=` seguido de tu clave de MapTiler. Sin clave se usa un mapa ilustrativo. Fotos y licencias: `public/fotos/CREDITOS.md`.

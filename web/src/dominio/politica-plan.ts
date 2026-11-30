@@ -50,7 +50,29 @@ export interface CampaniaConPlan extends Campania {
   congelada: boolean;
 }
 
+export interface BloqueoAlta {
+  titulo: string;
+  texto: string;
+}
+
 export class PoliticaPlan {
+  /** RN03 y RN04: motivo por el que no se puede registrar una campaña en el ciclo, o `null`. */
+  bloqueoAlta(nombrePlan: NombrePlan, campanias: Campania[], cicloAgricola: string, prioridad: string[]): BloqueoAlta | null {
+    const plan = PLANES[nombrePlan];
+    if (nombrePlan === "Plano") {
+      return { titulo: "Las campañas requieren un plan pago", texto: "En el plan Plano podés hacer una predicción rápida y usar el mercado de alquileres. Para registrar campañas, contratá Básico, Profesional o Empresarial." };
+    }
+    const activas = this.aplicarCupo(campanias, nombrePlan, prioridad).filter((c) => c.activa).length;
+    if (plan.limiteCampaniasActivas !== null && activas >= plan.limiteCampaniasActivas) {
+      return { titulo: `Alcanzaste las ${plan.limiteCampaniasActivas} campañas activas del plan ${nombrePlan}`, texto: "Finalizá o eliminá una campaña activa para liberar cupo, o pasá a Profesional, que no tiene límite de campañas activas (RN03)." };
+    }
+    const altas = campanias.filter((c) => c.cicloAgricola === cicloAgricola).length;
+    if (plan.limiteAltasPorCiclo !== null && altas >= plan.limiteAltasPorCiclo) {
+      return { titulo: `Alcanzaste las ${plan.limiteAltasPorCiclo} altas del ciclo ${cicloAgricola}`, texto: `El plan ${nombrePlan} permite ${plan.limiteAltasPorCiclo} altas por ciclo agrícola. Eliminar una campaña no devuelve el alta (RN04 y RN23).` };
+    }
+    return null;
+  }
+
   capacidades(nombrePlan: NombrePlan, rol: Rol): Capacidades {
     const plan = PLANES[nombrePlan];
     const pago = nombrePlan !== "Plano";

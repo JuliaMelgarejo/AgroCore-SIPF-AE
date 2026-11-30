@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import { ALERTAS_DEMO, CAMPANIAS_DEMO, CICLO_DEMO, CONSULTA_PENDIENTE_DEMO, CUENTA_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import { useDatos } from "@/components/comunes/datos";
+import { ALERTAS_DEMO, CICLO_DEMO, CONSULTA_PENDIENTE_DEMO, CUENTA_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { politicaPlan, type Capacidades, type Cupo } from "@/dominio/politica-plan";
 import type { ModoDatos, NombrePlan, Rol } from "@/dominio/tipos";
 
@@ -34,10 +35,12 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
     modo: "normal",
   });
 
+  const { datos } = useDatos();
+
   const sesion = useMemo<Sesion>(() => {
     const { plan, rol } = estado;
     const capacidades = politicaPlan.capacidades(plan, rol);
-    const campanias = politicaPlan.aplicarCupo(CAMPANIAS_DEMO, plan, PRIORIDAD_CUPO_DEMO);
+    const campanias = politicaPlan.aplicarCupo(datos.campanias, plan, PRIORIDAD_CUPO_DEMO);
     const nombre = rol === "miembro" ? CUENTA_DEMO.miembro : CUENTA_DEMO.titular;
     const notificaciones: Notificacion[] = capacidades.tieneSeguimiento
       ? ALERTAS_DEMO.filter((a) => campanias.some((c) => c.id === a.campaniaId && c.activa)).map((a) => ({
@@ -53,7 +56,7 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
     return {
       ...estado,
       capacidades,
-      cupos: politicaPlan.cupos(plan, CAMPANIAS_DEMO, CICLO_DEMO, PRIORIDAD_CUPO_DEMO),
+      cupos: politicaPlan.cupos(plan, datos.campanias, CICLO_DEMO, PRIORIDAD_CUPO_DEMO),
       usuario: {
         nombre,
         iniciales: nombre.split(" ").map((p) => p[0]).join(""),
@@ -62,7 +65,7 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
       notificaciones,
       cambiar: (cambios) => setEstado((previo) => ({ ...previo, ...cambios })),
     };
-  }, [estado]);
+  }, [estado, datos]);
 
   return <Contexto.Provider value={sesion}>{children}</Contexto.Provider>;
 }

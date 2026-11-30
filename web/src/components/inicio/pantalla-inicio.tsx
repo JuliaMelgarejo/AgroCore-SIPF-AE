@@ -1,19 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChartNoAxesColumn, List, Map as IconoMapa, MapPin, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { EncabezadoFoto } from "@/components/comunes/encabezado-foto";
 import { Cargando, ErrorEstado, Vacio } from "@/components/comunes/estados";
+import { useDatos } from "@/components/comunes/datos";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
 import { AVISOS_DEMO, CICLO_DEMO, CUENTA_DEMO, ESTABLECIMIENTOS_DEMO, FUENTES_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { GraficoRindes } from "./grafico-rindes";
-import { MapaCampos } from "./mapa-campos";
-import { armarCampanias, loteDeAlerta, lotePorId, plural, type Seleccion } from "./modelo";
-import { CapaAlquileres, FichaAviso, FichaCampania, FichaLote, FiltroCampanias, filtrarCampanias, ListaCampanias } from "./paneles";
+import { Mapa } from "./mapa";
+import { TarjetasCampania } from "./tarjetas-campania";
+import { armarCampanias, loteDeAlerta, lotePorId, type Seleccion } from "./modelo";
+import { CapaAlquileres, FichaAviso, FichaCampania, FichaLote, FiltroCampanias, filtrarCampanias, ListaAlertas } from "./paneles";
 import { TablaCampanias, TablaLotes } from "./tablas";
 
 function BotonCapa({ activa, alCambiar, color, children }: { activa: boolean; alCambiar: () => void; color: string; children: React.ReactNode }) {
@@ -35,8 +38,10 @@ export function PantallaInicio() {
   const [verAlertas, setVerAlertas] = useState(true);
   const [alquilerElegido, setAlquiler] = useState<boolean | null>(null);
   const [grafico, setGrafico] = useState(false);
+  const zonaMapa = useRef<HTMLDivElement>(null);
 
-  const campanias = useMemo(() => armarCampanias(capacidades), [capacidades]);
+  const { datos } = useDatos();
+  const campanias = useMemo(() => armarCampanias(capacidades, datos), [capacidades, datos]);
   const vacio = modo === "vacio";
   const verAlquiler = alquilerElegido ?? esPlano;
   const cantidadAlertas = campanias.reduce((a, c) => a + c.alertas.length, 0);
@@ -58,29 +63,51 @@ export function PantallaInicio() {
     }
   };
 
+  const verEstablecimiento = (id: string) => {
+    setEstablecimiento(id);
+    setSeleccion(null);
+  };
+
   const elegida = seleccion?.tipo === "campania" ? campanias.find((c) => c.id === seleccion.id) : undefined;
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3 md:pr-16">
-        <div>
-          <h1 className="text-[28px] leading-tight text-titulo">Mis campos</h1>
-          <p className="text-texto-secundario">
-            {vacio ? "Registrá tu primer campo para empezar" : `${CUENTA_DEMO.titular} · ${plural(ESTABLECIMIENTOS_DEMO.length, "establecimiento", "establecimientos")} · ${numero(totalHa)} ha · ciclo ${CICLO_DEMO}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Cómo ver las campañas" className="flex rounded-lg border border-borde-control bg-superficie p-0.5">
-            {([["mapa", IconoMapa, "Mapa"], ["lista", List, "Lista"]] as const).map(([v, Icono, texto]) => (
-              <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={cn("flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm", vista === v ? "bg-ambar font-semibold" : "hover:bg-superficie-hundida")}>
-                <Icono aria-hidden="true" className="size-4.5" />
-                {texto}
-              </button>
+      <EncabezadoFoto
+        foto="/fotos/soja.jpg"
+        titulo="Mis"
+        resaltado="campos"
+        texto={vacio ? "Registrá tu primer campo para empezar" : `${CUENTA_DEMO.titular} · ciclo ${CICLO_DEMO}`}
+        acciones={
+          <>
+            <div role="group" aria-label="Cómo ver las campañas" className="flex rounded-full bg-superficie p-1 text-texto">
+              {([["mapa", IconoMapa, "Mapa"], ["lista", List, "Lista"]] as const).map(([v, Icono, texto]) => (
+                <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={cn("flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium", vista === v ? "bg-bosque text-superficie" : "hover:bg-superficie-hundida")}>
+                  <Icono aria-hidden="true" className="size-4.5" />
+                  {texto}
+                </button>
+              ))}
+            </div>
+            <Button asChild size="lg" className="rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90">
+              <Link href="/campanias/nueva"><Plus aria-hidden="true" />Nueva campaña</Link>
+            </Button>
+          </>
+        }
+      >
+        {!vacio && (
+          <dl className="grid grid-cols-3 gap-x-6 md:gap-x-10">
+            {([
+              [numero(totalHa), "hectáreas"],
+              [String(campanias.filter((c) => c.activa).length), "campañas activas"],
+              [String(cantidadAlertas), "alertas hoy"],
+            ] as const).map(([valor, etiqueta]) => (
+              <div key={etiqueta} className="flex flex-col-reverse">
+                <dt className="text-xs text-rocio md:text-sm">{etiqueta}</dt>
+                <dd className="text-3xl font-bold tabular-nums text-superficie md:text-4xl">{valor}</dd>
+              </div>
             ))}
-          </div>
-          <Button asChild><Link href="/campanias/nueva"><Plus aria-hidden="true" />Nueva campaña</Link></Button>
-        </div>
-      </header>
+          </dl>
+        )}
+      </EncabezadoFoto>
 
       {esPlano && (
         <section className="sobre-oscuro flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-bosque px-5 py-4 text-superficie">
@@ -102,82 +129,94 @@ export function PantallaInicio() {
 
       {(modo === "normal" || vacio) && vista === "mapa" && (
         <>
-          {!vacio && (
-            <nav aria-label="Establecimientos" className="-mb-2 overflow-x-auto border-b border-divisor [scrollbar-width:none]">
-              <ul className="flex min-w-max gap-1">
-                {[{ id: "todos", nombre: "Todos los campos" }, ...ESTABLECIMIENTOS_DEMO].map((e) => (
-                  <li key={e.id}>
-                    <button type="button" aria-current={establecimiento === e.id ? "true" : undefined} onClick={() => { setEstablecimiento(e.id); setSeleccion(null); }} className={cn("min-h-11 cursor-pointer whitespace-nowrap border-b-[3px] px-3.5 font-heading text-sm", establecimiento === e.id ? "border-ambar font-semibold" : "border-transparent font-medium text-texto-secundario hover:text-texto")}>
-                      {e.nombre}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          <div ref={zonaMapa} className="flex scroll-mt-4 flex-col gap-4">
+            {!vacio && (
+              <nav aria-label="Establecimientos" className="-mx-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+                <ul className="flex min-w-max gap-2">
+                  {[{ id: "todos", nombre: "Todos los campos" }, ...ESTABLECIMIENTOS_DEMO].map((e) => (
+                    <li key={e.id}>
+                      <button type="button" aria-current={establecimiento === e.id ? "true" : undefined} onClick={() => verEstablecimiento(e.id)} className={cn("min-h-11 cursor-pointer whitespace-nowrap rounded-full px-5 text-sm font-medium shadow-sm", establecimiento === e.id ? "bg-bosque text-superficie" : "bg-superficie hover:bg-superficie-hundida")}>
+                        {e.nombre}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
-          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <section aria-label="Mapa de campos y campañas" className="flex flex-col gap-2 xl:sticky xl:top-4">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-divisor sm:aspect-[1000/660]">
-                <MapaCampos campanias={campanias} establecimiento={establecimiento} seleccion={seleccion} verAlertas={verAlertas} verAlquiler={verAlquiler} vacio={vacio} alElegir={elegir} />
+            <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <section aria-label="Mapa de campos y campañas" className="relative h-[70dvh] min-h-[460px] overflow-hidden rounded-3xl bg-bosque shadow-md xl:h-[640px]">
+                <Mapa campanias={campanias} establecimiento={establecimiento} seleccion={seleccion} verAlertas={verAlertas} verAlquiler={verAlquiler} vacio={vacio} alElegir={elegir} alElegirEstablecimiento={verEstablecimiento} />
                 {!vacio && (
-                  <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
-                    <div className="pointer-events-auto">
-                      {establecimiento !== "todos" && (
-                        <Button variant="outline" className="shadow-md" onClick={() => { setEstablecimiento("todos"); setSeleccion(null); }}>
-                          <ArrowLeft aria-hidden="true" />Todos los campos
-                        </Button>
-                      )}
+                  <>
+                    <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
+                      <div className="pointer-events-auto">
+                        {establecimiento !== "todos" && (
+                          <Button variant="outline" className="rounded-full shadow-lg" onClick={() => verEstablecimiento("todos")}>
+                            <ArrowLeft aria-hidden="true" />Todos los campos
+                          </Button>
+                        )}
+                      </div>
+                      <div role="group" aria-label="Capas del mapa" className="pointer-events-auto ml-auto flex flex-wrap justify-end gap-2">
+                        <BotonCapa activa={verAlertas} alCambiar={() => setVerAlertas(!verAlertas)} color="bg-error-texto">Alertas ({cantidadAlertas})</BotonCapa>
+                        <BotonCapa activa={verAlquiler} alCambiar={() => { setAlquiler(!verAlquiler); if (!verAlquiler) setEstablecimiento("todos"); if (seleccion?.tipo === "aviso") setSeleccion(null); }} color="bg-ambar">En alquiler ({AVISOS_DEMO.length})</BotonCapa>
+                      </div>
                     </div>
-                    <div role="group" aria-label="Capas del mapa" className="pointer-events-auto ml-auto flex flex-wrap justify-end gap-2">
-                      <BotonCapa activa={verAlertas} alCambiar={() => setVerAlertas(!verAlertas)} color="bg-error-texto">Alertas ({cantidadAlertas})</BotonCapa>
-                      <BotonCapa activa={verAlquiler} alCambiar={() => { setAlquiler(!verAlquiler); if (!verAlquiler) setEstablecimiento("todos"); if (seleccion?.tipo === "aviso") setSeleccion(null); }} color="bg-ambar">En alquiler ({AVISOS_DEMO.length})</BotonCapa>
-                    </div>
-                  </div>
-                )}
-                {!vacio && (
-                  <button type="button" onClick={() => setGrafico(true)} className="absolute bottom-3 left-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-bosque px-3.5 text-sm font-semibold text-superficie shadow-md hover:bg-bosque-suave">
-                    <ChartNoAxesColumn aria-hidden="true" className="size-4.5" />
-                    Rinde P10–P90
-                  </button>
+                    <button type="button" onClick={() => setGrafico(true)} className="absolute bottom-10 left-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-superficie px-4 text-sm font-semibold shadow-lg hover:bg-superficie-hundida">
+                      <ChartNoAxesColumn aria-hidden="true" className="size-4.5" />
+                      Rinde P10–P90
+                    </button>
+                  </>
                 )}
                 {vacio && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-bosque/35 p-4">
+                  <div className="absolute inset-0 flex items-center justify-center bg-bosque/45 p-4">
                     <Vacio Icono={MapPin} titulo="Todavía no registraste campos" texto="Dibujá tu primer establecimiento con sus lotes para planificar campañas y verlas en este mapa.">
                       <Button asChild><Link href="/campos">Registrar un campo</Link></Button>
                       <Button variant="outline" onClick={() => setAlquiler(true)}>Ver campos en alquiler</Button>
                     </Vacio>
                   </div>
                 )}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-                {!vacio && campanias.filter((c) => (c.activa || c.congelada) && c.cicloAgricola === CICLO_DEMO).map((c) => (
-                  <span key={c.id} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className="size-3 rounded-sm ring-1 ring-texto/25" style={{ background: c.color }} />
-                    {c.nombre.replace(` ${CICLO_DEMO}`, "")}
-                  </span>
-                ))}
-                {!vacio && <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-sm border-2 border-dashed border-trigo" />Tu campo en alquiler</span>}
-                <span className="ml-auto text-texto-secundario">Mapa ilustrativo · datos de ejemplo</span>
-              </div>
-              {verAlquiler && establecimiento !== "todos" && <p className="text-[13px] text-texto-secundario">Volvé a «Todos los campos» para ver los avisos de la zona.</p>}
-            </section>
+              </section>
 
-            <aside aria-label="Detalle" className="flex min-w-0 flex-col gap-4" aria-live="polite">
-              {elegida ? (
-                <FichaCampania campania={elegida} conSeguimiento={capacidades.tieneSeguimiento} alVolver={() => setSeleccion(null)} />
-              ) : seleccion?.tipo === "lote" ? (
-                <FichaLote loteId={seleccion.id} campanias={campanias} alElegir={elegir} alVolver={() => setSeleccion(null)} />
-              ) : seleccion?.tipo === "aviso" ? (
-                <FichaAviso avisoId={seleccion.id} alVolver={() => setSeleccion(null)} />
-              ) : (
-                <>
-                  {verAlquiler && <CapaAlquileres alElegir={elegir} />}
-                  <ListaCampanias campanias={campanias} filtro={filtro} alFiltrar={setFiltro} alElegir={elegir} verAlertas={verAlertas} vacio={vacio} />
-                </>
-              )}
-            </aside>
+              <aside aria-label="Detalle" aria-live="polite" className="flex min-w-0 flex-col gap-4 xl:max-h-[640px] xl:overflow-y-auto">
+                {elegida ? (
+                  <FichaCampania campania={elegida} conSeguimiento={capacidades.tieneSeguimiento} alVolver={() => setSeleccion(null)} />
+                ) : seleccion?.tipo === "lote" ? (
+                  <FichaLote loteId={seleccion.id} campanias={campanias} alElegir={elegir} alVolver={() => setSeleccion(null)} />
+                ) : seleccion?.tipo === "aviso" ? (
+                  <FichaAviso avisoId={seleccion.id} alVolver={() => setSeleccion(null)} />
+                ) : verAlquiler ? (
+                  <CapaAlquileres alElegir={elegir} />
+                ) : (
+                  <ListaAlertas campanias={vacio || !verAlertas ? [] : campanias} alElegir={elegir} />
+                )}
+              </aside>
+            </div>
+            {!vacio && <p className="text-xs text-texto-secundario">Ubicaciones y límites de ejemplo: no corresponden a parcelas reales.</p>}
           </div>
+
+          <section aria-labelledby="t-campanias" className="flex flex-col gap-4 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="t-campanias" className="text-3xl font-medium text-titulo">
+                Tus <strong className="font-bold">campañas</strong>
+              </h2>
+              {!vacio && <FiltroCampanias filtro={filtro} alFiltrar={setFiltro} />}
+            </div>
+            {vacio ? (
+              <Vacio titulo="Todavía no hay campañas" texto="Una campaña reúne un cultivo de una especie en un ciclo, sobre uno o más lotes.">
+                <Button asChild><Link href="/campanias/nueva">Registrar la primera</Link></Button>
+              </Vacio>
+            ) : (
+              <TarjetasCampania
+                campanias={filtrarCampanias(campanias, filtro)}
+                elegida={elegida?.id}
+                alElegir={(id) => {
+                  elegir({ tipo: "campania", id });
+                  zonaMapa.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+                }}
+              />
+            )}
+          </section>
 
           <TablaLotes campanias={campanias} seleccion={seleccion} establecimiento={establecimiento} vacio={vacio} alElegir={elegir} />
         </>

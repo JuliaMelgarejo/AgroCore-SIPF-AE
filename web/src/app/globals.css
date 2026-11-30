@@ -4,21 +4,21 @@
 
 /* Tokens de AgroCore (CLAUDE.md, «Diseño visual»). Los valores hex viven solo en este archivo. */
 :root {
-  --bosque: #133019;
-  --bosque-suave: #1f4426;
-  --bosque-borde: #2f5a36;
-  --rocio: #d9e4d5;
-  --accion: #2e6b37;
-  --titulo: #24502b;
-  --ambar: #f2b53a;
+  --bosque: #10332f;
+  --bosque-suave: #1b4742;
+  --bosque-borde: #3c6b64;
+  --rocio: #dcebe7;
+  --accion: #14544a;
+  --titulo: #10332f;
+  --ambar: #e6cf9c;
   --trigo: #d9a441;
   --corteza: #3a2a1c;
 
-  --fondo: #f6f7f3;
+  --fondo: #f7f7f3;
   --superficie: #ffffff;
-  --superficie-hundida: #eef1ea;
-  --texto: #1c2419;
-  --texto-secundario: #5b6357;
+  --superficie-hundida: #f0f1eb;
+  --texto: #212529;
+  --texto-secundario: #555d55;
   --borde-control: #bac1b2;
   --divisor: #e2e6dc;
 
@@ -121,8 +121,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-sans: var(--fuente-texto), Calibri, Arial, sans-serif;
-  --font-heading: var(--fuente-titulos), var(--fuente-texto), Arial, sans-serif;
+  --font-sans: var(--fuente-titulos), Arial, sans-serif;
+  --font-heading: var(--fuente-titulos), Arial, sans-serif;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -135,7 +135,7 @@
 
 @theme {
   --container-contenido: 1240px;
-  --spacing-barra: 248px;
+  --spacing-barra: 104px;
 }
 
 @layer base {
@@ -148,7 +148,7 @@
   body {
     @apply bg-fondo text-texto;
     font-size: 15px;
-    line-height: 1.45;
+    line-height: 1.55;
   }
   h1, h2, h3 {
     @apply font-heading font-semibold;

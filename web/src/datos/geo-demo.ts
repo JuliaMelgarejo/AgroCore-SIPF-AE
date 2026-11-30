@@ -1,0 +1,50 @@
+/**
+ * Ubicaciones y límites FICTICIOS cerca de Casilda, Firmat y Arequito. No siguen parcelas reales.
+ * Con la API, los polígonos salen de PostGIS (CUU38).
+ */
+export type LngLat = [number, number];
+
+const METROS_POR_GRADO_LAT = 110_900;
+const METROS_POR_GRADO_LNG = 93_300; // a 33° de latitud sur
+
+/** Convierte vértices en metros (x al este, y al sur) desde un origen. */
+function poligono(origen: LngLat, metrosPorUnidad: number, vertices: [number, number][]): LngLat[] {
+  const anillo = vertices.map(([x, y]): LngLat => [
+    origen[0] + (x * metrosPorUnidad) / METROS_POR_GRADO_LNG,
+    origen[1] - (y * metrosPorUnidad) / METROS_POR_GRADO_LAT,
+  ]);
+  return [...anillo, anillo[0]];
+}
+
+const E1 = (v: [number, number][]) => poligono([-61.2345, -33.0905], 30, v);
+const E2 = (v: [number, number][]) => poligono([-61.534, -33.4215], 24, v);
+const E3 = (v: [number, number][]) => poligono([-61.4285, -33.1085], 20, v);
+
+export const POLIGONOS_LOTES: Record<string, LngLat[]> = {
+  l1: E1([[6, 6], [40, 5], [41, 34], [7, 35]]),
+  l2: E1([[40, 5], [92, 4], [93, 33], [41, 34]]),
+  l3: E1([[7, 35], [41, 34], [42, 65], [8, 66]]),
+  l4: E1([[41, 34], [60, 34], [61, 64], [42, 65]]),
+  l5: E2([[10, 8], [90, 10], [89, 36], [11, 34]]),
+  l6: E2([[11, 34], [89, 36], [88, 62], [12, 60]]),
+  l7: E3([[8, 10], [50, 8], [52, 62], [14, 64]]),
+  l8: E3([[50, 8], [85, 6], [92, 60], [52, 62]]),
+};
+
+export const UBICACION_AVISOS: Record<string, { punto: LngLat; rotulo: string }> = {
+  a1: { punto: [-62.038, -33.325], rotulo: "Chañar Ladeado" },
+  a2: { punto: [-61.79, -33.092], rotulo: "Arteaga" },
+  a3: { punto: [-61.185, -33.377], rotulo: "Bigand" },
+  a4: { punto: [-61.28, -33.235], rotulo: "Los Molinos" },
+};
+
+export function limites(puntos: LngLat[]): [LngLat, LngLat] {
+  const x = puntos.map((p) => p[0]);
+  const y = puntos.map((p) => p[1]);
+  return [[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]];
+}
+
+export const centroide = (anillo: LngLat[]): LngLat => {
+  const v = anillo.slice(0, -1);
+  return [v.reduce((a, p) => a + p[0], 0) / v.length, v.reduce((a, p) => a + p[1], 0) / v.length];
+};

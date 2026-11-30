@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Plus, Search, TriangleAlert } from "lucide-react";
+import Image from "next/image";
 import { InsigniaCampania, Insignia } from "@/components/comunes/insignias";
-import { Limite, Vacio } from "@/components/comunes/estados";
+import { Limite } from "@/components/comunes/estados";
 import { Button } from "@/components/ui/button";
 import { AVISOS_DEMO, CICLO_DEMO, PRECIO_SOJA_DEMO, SEGUIMIENTOS_DEMO } from "@/datos/demo";
 import { numero, quintalesAUsd, usd } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
-import { campaniasDeLote, establecimientoPorId, estaOfrecido, lotePorId, plural, proximoPaso, type CampaniaVista, type Seleccion } from "./modelo";
+import { campaniasDeLote, establecimientoPorId, estaOfrecido, lotePorId, proximoPaso, type CampaniaVista, type Seleccion } from "./modelo";
 
 type Elegir = (s: NonNullable<Seleccion>) => void;
-const tarjeta = "rounded-2xl border border-divisor bg-superficie";
+const tarjeta = "rounded-3xl bg-superficie shadow-md";
 
 export const Punto = ({ color, className }: { color: string; className?: string }) => (
   <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-full ring-1 ring-texto/25", className)} style={{ background: color }} />
@@ -42,80 +43,32 @@ function Filas({ filas }: { filas: { dato: string; valor: React.ReactNode; orige
   );
 }
 
-export function ListaCampanias({
-  campanias, filtro, alFiltrar, alElegir, verAlertas, vacio,
-}: {
-  campanias: CampaniaVista[]; filtro: "activas" | "todas"; alFiltrar: (f: "activas" | "todas") => void; alElegir: Elegir; verAlertas: boolean; vacio: boolean;
-}) {
-  const alertas = verAlertas ? campanias.flatMap((c) => c.alertas.map((a) => ({ ...a, campania: c.nombre }))) : [];
-  const visibles = vacio ? [] : filtrarCampanias(campanias, filtro);
-
+/** Alertas del día en el panel del mapa. */
+export function ListaAlertas({ campanias, alElegir }: { campanias: CampaniaVista[]; alElegir: Elegir }) {
+  const alertas = campanias.flatMap((c) => c.alertas.map((a) => ({ ...a, campania: c.nombre })));
   return (
-    <>
-      {!vacio && alertas.length > 0 && (
-        <section aria-labelledby="t-alertas" className="flex flex-col gap-1 rounded-2xl bg-error-fondo p-2">
-          <h2 id="t-alertas" className="flex items-center gap-2 px-2 py-1.5 text-[15px] text-error-texto">
-            <TriangleAlert aria-hidden="true" className="size-4.5" />
-            {plural(alertas.length, "alerta activa", "alertas activas")}
-          </h2>
-          <ul className="flex flex-col gap-1">
-            {alertas.map((a) => (
-              <li key={a.id}>
-                <button type="button" onClick={() => alElegir({ tipo: "campania", id: a.campaniaId })} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl bg-superficie px-3 py-2 text-left hover:bg-superficie-hundida">
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-semibold">{a.tipo} · {a.lote}</span>
-                    <span className="text-[13px] text-texto-secundario">{a.campania} · {a.fecha}</span>
-                  </span>
-                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-texto-secundario" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="t-campanias" className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="t-campanias" className="text-lg text-titulo">Campañas {filtro === "activas" ? CICLO_DEMO : ""}</h2>
-          {!vacio && <FiltroCampanias filtro={filtro} alFiltrar={alFiltrar} />}
-        </div>
-        {visibles.length === 0 ? (
-          <Vacio titulo="Todavía no hay campañas" texto="Una campaña reúne un cultivo de una especie en un ciclo, sobre uno o más lotes.">
-            <Button asChild><Link href="/campanias/nueva">Registrar la primera</Link></Button>
-          </Vacio>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {visibles.map((c) => (
-              <li key={c.id}>
-                <button type="button" onClick={() => alElegir({ tipo: "campania", id: c.id })} className={cn(tarjeta, "flex w-full cursor-pointer items-start gap-3 p-3.5 text-left transition-[border-color,box-shadow] hover:border-borde-control hover:shadow-sm")}>
-                  <Punto color={c.color} className="mt-1.5" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-heading text-[15px] font-semibold leading-snug">{c.nombre}</span>
-                    <span className="text-[13px] text-texto-secundario">
-                      {plural(c.lotes.length, "lote", "lotes")} · {numero(c.resumen.superficieHa)} ha · {c.establecimientos.join(" y ")}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      <InsigniaCampania estado={c.estado} congelada={c.congelada} />
-                      {c.alertas.length > 0 && <Insignia tono="error">{plural(c.alertas.length, "alerta", "alertas")}</Insignia>}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end text-right">
-                    {c.resumen.margen ? (
-                      <>
-                        <span className={cn("font-heading text-[17px] font-semibold tabular-nums", c.resumen.margen.p50 < 0 && "text-error-texto")}>{usd(c.resumen.margen.p50)}</span>
-                        <span className="text-xs text-texto-secundario">margen/ha P50{c.resumen.lotesConResultado < c.resumen.lotes.length ? " · parcial" : ""}</span>
-                      </>
-                    ) : (
-                      <span className="text-[13px] text-texto-secundario">Sin predicción</span>
-                    )}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </>
+    <section aria-labelledby="t-alertas" className={cn(tarjeta, "flex flex-1 flex-col gap-3 p-5")}>
+      <h2 id="t-alertas" className="text-xl font-medium text-titulo">
+        Para <strong className="font-bold">revisar</strong>
+      </h2>
+      {alertas.length === 0 && <p className="text-sm text-texto-secundario">No hay alertas para mostrar. Elegí un campo, un lote o una campaña para ver su detalle.</p>}
+      <ul className="flex flex-col gap-2.5">
+        {alertas.map((a) => (
+          <li key={a.id}>
+            <button type="button" onClick={() => alElegir({ tipo: "campania", id: a.campaniaId })} className="flex w-full cursor-pointer items-start gap-3 rounded-2xl bg-error-fondo p-3.5 text-left transition-shadow hover:shadow-md">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-superficie text-error-texto">
+                <TriangleAlert aria-hidden="true" className="size-4.5" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-semibold leading-snug">{a.tipo} · {a.lote}</span>
+                <span className="text-[13px] leading-snug">{a.detalle}</span>
+                <span className="text-xs text-texto-secundario">{a.campania} · {a.fecha}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -283,20 +236,23 @@ export function CapaAlquileres({ alElegir }: { alElegir: Elegir }) {
   return (
     <section aria-labelledby="t-alquileres" className={cn(tarjeta, "flex flex-col gap-2.5 p-4")}>
       <h2 id="t-alquileres" className="text-base text-titulo">Campos en alquiler en la zona</h2>
-      <ul className="flex flex-col gap-1.5">
-        {AVISOS_DEMO.map((a) => (
+      <ul className="flex flex-col gap-3">
+        {AVISOS_DEMO.map((a, i) => (
           <li key={a.id}>
-            <button type="button" onClick={() => alElegir({ tipo: "aviso", id: a.id })} className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-divisor p-2.5 text-left hover:bg-superficie-hundida">
-              <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                <span className="font-semibold">{a.titulo}</span>
-                <span className="text-[13px] text-texto-secundario">{a.superficieUtilHa} ha · {a.precio} {a.unidad}</span>
+            <button type="button" onClick={() => alElegir({ tipo: "aviso", id: a.id })} className="group relative isolate flex min-h-40 w-full cursor-pointer flex-col justify-end overflow-hidden rounded-2xl bg-bosque p-3.5 text-left text-superficie">
+              <Image src={["/fotos/soja.jpg", "/fotos/maiz.jpg", "/fotos/cosecha.jpg", "/fotos/trigo-atardecer.jpg"][i % 4]} alt="" fill sizes="360px" className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-bosque via-bosque/70 to-transparent" />
+              <span className="text-sm font-semibold leading-snug">{a.titulo}</span>
+              <span className="text-[13px]">{a.superficieUtilHa} ha</span>
+              <span className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-ambar">{a.precio} {a.unidad}</span>
                 {a.consulta && <EstadoConsulta consulta={a.consulta} />}
               </span>
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-texto-secundario" />
             </button>
           </li>
         ))}
       </ul>
+      <p className="text-xs text-texto-secundario">Fotos ilustrativas.</p>
       <div className="flex flex-wrap gap-2">
         <Button asChild><Link href="/avisos"><Plus aria-hidden="true" />Publicar mi campo</Link></Button>
         <Button asChild variant="outline"><Link href="/alquileres"><Search aria-hidden="true" />Buscar con filtros</Link></Button>

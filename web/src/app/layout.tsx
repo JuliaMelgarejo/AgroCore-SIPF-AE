@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Poppins, Source_Sans_3 } from "next/font/google";
+import { Poppins } from "next/font/google";
+import { ProveedorDatos } from "@/components/comunes/datos";
 import { ProveedorSesion } from "@/components/comunes/sesion";
 import { BarraDemo } from "@/components/layout/barra-demo";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const titulos = Poppins({ subsets: ["latin"], weight: ["500", "600"], variable: "--fuente-titulos" });
-const texto = Source_Sans_3({ subsets: ["latin"], variable: "--fuente-texto" });
+const titulos = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--fuente-titulos" });
 
 export const metadata: Metadata = {
   title: { default: "AgroCore · SIPF-AE", template: "%s · AgroCore" },
@@ -15,13 +15,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" className={`${titulos.variable} ${texto.variable} h-full antialiased`}>
+    <html lang="es-AR" className={`${titulos.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <ProveedorSesion>
-          <BarraDemo />
-          {children}
-          <Toaster />
-        </ProveedorSesion>
+        <ProveedorDatos>
+          <ProveedorSesion>
+            <BarraDemo />
+            {children}
+            <Toaster />
+          </ProveedorSesion>
+        </ProveedorDatos>
       </body>
     </html>
   );

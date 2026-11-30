@@ -41,7 +41,7 @@ export interface SupuestoEconomico {
   gastoPorTonelada: number;
   costosDirectos: number;
   costoAlquiler: number;
-  fuentePrecio: "A3 Mercados" | "BCR";
+  fuentePrecio: "A3 Mercados" | "BCR" | "Informado";
 }
 
 export interface Planificacion {
@@ -52,11 +52,28 @@ export interface Planificacion {
   fechaPrevista: string;
   fechaSiembra: string | null;
   superficieHa: number;
+  densidad: number;
+  unidadDensidad: "pl/ha" | "pl/m²";
+  antecesor: string;
+  fechaCosechaPrevista: string | null;
+  cosecha: Cosecha | null;
   version: number;
   supuestos: SupuestoEconomico | null;
 }
 
+export interface Cosecha {
+  fecha: string;
+  superficieHa: number;
+  /** kg/ha expresados a la humedad base de la especie (RN17). */
+  rindeBaseKgHa: number;
+  humedad: number;
+  final: boolean;
+  adversidades: string[];
+}
+
 export interface Prediccion {
+  nombre: string;
+  fecha: string;
   planificacionId: string;
   version: number;
   /** Rendimientos en kg/ha (RN13: no mezclar unidades). */

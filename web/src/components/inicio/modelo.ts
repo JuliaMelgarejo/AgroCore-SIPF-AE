@@ -1,5 +1,6 @@
 /** Lo que Inicio necesita saber de campañas, lotes y alertas. Solo presentación: las reglas vienen del dominio. */
-import { ALERTAS_DEMO, CAMPANIAS_DEMO, CICLO_DEMO, ESTABLECIMIENTO_OFRECIDO_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import type { DatosDemo } from "@/datos/estado";
+import { ALERTAS_DEMO, CICLO_DEMO, ESTABLECIMIENTO_OFRECIDO_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { politicaPlan, type CampaniaConPlan, type Capacidades } from "@/dominio/politica-plan";
 import type { Alerta } from "@/dominio/tipos";
 import { servicioConsultarResultados, type ResumenCampania } from "@/servicios/consultar-resultados";
@@ -21,11 +22,11 @@ export const lotePorId = (id: string) => LOTES_DEMO.find((l) => l.id === id)!;
 export const establecimientoPorId = (id: string) => ESTABLECIMIENTOS_DEMO.find((e) => e.id === id)!;
 export const estaOfrecido = (loteId: string) => lotePorId(loteId).establecimientoId === ESTABLECIMIENTO_OFRECIDO_DEMO;
 
-export function armarCampanias(capacidades: Capacidades): CampaniaVista[] {
-  return politicaPlan.aplicarCupo(CAMPANIAS_DEMO, capacidades.plan.nombre, PRIORIDAD_CUPO_DEMO).map((c) => ({
+export function armarCampanias(capacidades: Capacidades, datos: DatosDemo): CampaniaVista[] {
+  return politicaPlan.aplicarCupo(datos.campanias, capacidades.plan.nombre, PRIORIDAD_CUPO_DEMO).map((c, i) => ({
     ...c,
-    color: c.congelada ? "var(--campania-5)" : COLORES[c.id],
-    resumen: servicioConsultarResultados.resumen(c.id),
+    color: c.congelada ? "var(--campania-5)" : (COLORES[c.id] ?? `var(--campania-${(i % 4) + 1})`),
+    resumen: servicioConsultarResultados.resumen(c.id, datos),
     alertas: capacidades.tieneSeguimiento && c.activa ? ALERTAS_DEMO.filter((a) => a.campaniaId === c.id) : [],
     establecimientos: [...new Set(c.lotes.map((l) => establecimientoPorId(lotePorId(l).establecimientoId).nombre))],
   }));

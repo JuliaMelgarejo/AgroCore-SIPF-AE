@@ -46,24 +46,24 @@ export const LOTES_DEMO: Lote[] = [
 ];
 
 export const PLANIFICACIONES_DEMO: Planificacion[] = [
-  { id: "p1", campaniaId: "c1", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "05/11/2026", fechaSiembra: null, superficieHa: 96, version: 2, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
-  { id: "p2", campaniaId: "c1", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "10/11/2026", fechaSiembra: null, superficieHa: 118, version: 1, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 430, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
-  { id: "p3", campaniaId: "c2", loteId: "l3", cultivar: "Litoral 125", fechaPrevista: "18/09/2026", fechaSiembra: "18/09/2026", superficieHa: 84, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
-  { id: "p4", campaniaId: "c2", loteId: "l5", cultivar: "Litoral 125", fechaPrevista: "20/09/2026", fechaSiembra: "20/09/2026", superficieHa: 120, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 380, fuentePrecio: "A3 Mercados" } },
-  { id: "p5", campaniaId: "c3", loteId: "l6", cultivar: "Austral 7", fechaPrevista: "05/06/2026", fechaSiembra: "05/06/2026", superficieHa: 110, version: 1, supuestos: { precio: 205, gastoProporcional: 0.09, gastoPorTonelada: 12, costosDirectos: 360, costoAlquiler: 0, fuentePrecio: "BCR" } },
-  { id: "p6", campaniaId: "c4", loteId: "l6", cultivar: "Pampa 62 STS (GM VI)", fechaPrevista: "15/12/2026", fechaSiembra: null, superficieHa: 110, version: 1, supuestos: null },
-  { id: "p7", campaniaId: "c5", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "02/11/2025", fechaSiembra: "02/11/2025", superficieHa: 96, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 410, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
-  { id: "p8", campaniaId: "c5", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "08/11/2025", fechaSiembra: "08/11/2025", superficieHa: 118, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p1", campaniaId: "c1", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "05/11/2026", fechaSiembra: null, superficieHa: 96, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: null, version: 2, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p2", campaniaId: "c1", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "10/11/2026", fechaSiembra: null, superficieHa: 118, densidad: 300000, unidadDensidad: "pl/ha", antecesor: "Soja", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 430, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p3", campaniaId: "c2", loteId: "l3", cultivar: "Litoral 125", fechaPrevista: "18/09/2026", fechaSiembra: "18/09/2026", superficieHa: 84, densidad: 75000, unidadDensidad: "pl/ha", antecesor: "Trigo / Soja de segunda", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p4", campaniaId: "c2", loteId: "l5", cultivar: "Litoral 125", fechaPrevista: "20/09/2026", fechaSiembra: "20/09/2026", superficieHa: 120, densidad: 78000, unidadDensidad: "pl/ha", antecesor: "Soja", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 380, fuentePrecio: "A3 Mercados" } },
+  { id: "p5", campaniaId: "c3", loteId: "l6", cultivar: "Austral 7", fechaPrevista: "05/06/2026", fechaSiembra: "05/06/2026", superficieHa: 110, densidad: 280, unidadDensidad: "pl/m²", antecesor: "Maíz", fechaCosechaPrevista: "10/12/2026", cosecha: null, version: 1, supuestos: { precio: 205, gastoProporcional: 0.09, gastoPorTonelada: 12, costosDirectos: 360, costoAlquiler: 0, fuentePrecio: "BCR" } },
+  { id: "p6", campaniaId: "c4", loteId: "l6", cultivar: "Pampa 62 STS (GM VI)", fechaPrevista: "15/12/2026", fechaSiembra: null, superficieHa: 110, densidad: 360000, unidadDensidad: "pl/ha", antecesor: "Trigo", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: null },
+  { id: "p7", campaniaId: "c5", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "02/11/2025", fechaSiembra: "02/11/2025", superficieHa: 96, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: { fecha: "18/04/2026", superficieHa: 96, rindeBaseKgHa: 3420, humedad: 13.5, final: true, adversidades: [] }, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 410, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p8", campaniaId: "c5", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "08/11/2025", fechaSiembra: "08/11/2025", superficieHa: 118, densidad: 300000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: { fecha: "24/04/2026", superficieHa: 118, rindeBaseKgHa: 3150, humedad: 13.5, final: true, adversidades: [] }, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
 ];
 
 export const PREDICCIONES_DEMO: Prediccion[] = [
-  { planificacionId: "p1", version: 2, p10: 2900, p50: 3600, p90: 4200 },
-  { planificacionId: "p1", version: 1, p10: 3000, p50: 3700, p90: 4300 },
-  { planificacionId: "p2", version: 1, p10: 2800, p50: 3450, p90: 4050 },
-  { planificacionId: "p3", version: 1, p10: 7100, p50: 8400, p90: 9600 },
-  { planificacionId: "p4", version: 1, p10: 7600, p50: 8900, p90: 10100 },
-  { planificacionId: "p5", version: 1, p10: 2900, p50: 3500, p90: 4100 },
-  { planificacionId: "p7", version: 1, p10: 3000, p50: 3600, p90: 4150 },
+  { nombre: "Base noviembre", fecha: "20/10/2026", planificacionId: "p1", version: 2, p10: 2900, p50: 3600, p90: 4200 },
+  { nombre: "Siembra temprana", fecha: "25/09/2026", planificacionId: "p1", version: 1, p10: 3000, p50: 3700, p90: 4300 },
+  { nombre: "Base", fecha: "20/10/2026", planificacionId: "p2", version: 1, p10: 2800, p50: 3450, p90: 4050 },
+  { nombre: "Al sembrar", fecha: "18/09/2026", planificacionId: "p3", version: 1, p10: 7100, p50: 8400, p90: 9600 },
+  { nombre: "Al sembrar", fecha: "20/09/2026", planificacionId: "p4", version: 1, p10: 7600, p50: 8900, p90: 10100 },
+  { nombre: "Inicio", fecha: "05/06/2026", planificacionId: "p5", version: 1, p10: 2900, p50: 3500, p90: 4100 },
+  { nombre: "Base", fecha: "30/10/2025", planificacionId: "p7", version: 1, p10: 3000, p50: 3600, p90: 4150 },
 ];
 
 export const SEGUIMIENTOS_DEMO: Seguimiento[] = [

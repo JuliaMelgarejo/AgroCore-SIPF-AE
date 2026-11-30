@@ -1,5 +1,5 @@
 /** CUU06: resultados de una campaña, ponderados por la superficie de cada planificación. */
-import { PLANIFICACIONES_DEMO, PREDICCIONES_DEMO } from "@/datos/demo";
+import type { DatosDemo } from "@/datos/estado";
 import { margenBruto, rindeIndiferencia } from "@/dominio/calculos";
 import type { Planificacion, Prediccion } from "@/dominio/tipos";
 
@@ -20,9 +20,9 @@ export interface ResumenCampania {
 }
 
 export class ServicioConsultarResultados {
-  resumen(campaniaId: string): ResumenCampania {
-    const lotes = PLANIFICACIONES_DEMO.filter((p) => p.campaniaId === campaniaId).map((planificacion): ResultadoLote => {
-      const prediccion = PREDICCIONES_DEMO.find((x) => x.planificacionId === planificacion.id && x.version === planificacion.version) ?? null;
+  resumen(campaniaId: string, datos: DatosDemo): ResumenCampania {
+    const lotes = datos.planificaciones.filter((p) => p.campaniaId === campaniaId).map((planificacion): ResultadoLote => {
+      const prediccion = datos.predicciones.find((x) => x.planificacionId === planificacion.id && x.version === planificacion.version) ?? null;
       const s = planificacion.supuestos;
       return {
         planificacion,
