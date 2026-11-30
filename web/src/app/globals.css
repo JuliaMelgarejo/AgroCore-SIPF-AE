@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Tokens de AgroCore (CLAUDE.md, «Diseño visual»). Los hex viven solo acá. */
+/* Tokens de AgroCore (CLAUDE.md, «Diseño visual»). Los valores hex viven solo en este archivo. */
 :root {
   --bosque: #133019;
   --bosque-suave: #1f4426;
@@ -36,6 +36,15 @@
   --campania-3: #d9783f;
   --campania-4: #3fb5a9;
   --campania-5: #b9c2b3;
+
+  /* Mapa ilustrativo */
+  --mapa-base: #dfe5d5;
+  --mapa-parcela-1: #e8ecdf;
+  --mapa-parcela-2: #d6dfc8;
+  --mapa-parcela-3: #e6e2cf;
+  --mapa-parcela-4: #d0dbc4;
+  --mapa-camino: #fbfaf4;
+  --mapa-agua: #bcd3dc;
 
   /* Variables que consumen los componentes de shadcn/ui */
   --background: var(--fondo);
@@ -84,6 +93,9 @@
   --color-error-texto: var(--error-texto);
   --color-info-fondo: var(--info-fondo);
   --color-info-texto: var(--info-texto);
+  --color-mapa-base: var(--mapa-base);
+  --color-mapa-camino: var(--mapa-camino);
+  --color-mapa-agua: var(--mapa-agua);
   --color-campania-1: var(--campania-1);
   --color-campania-2: var(--campania-2);
   --color-campania-3: var(--campania-3);
