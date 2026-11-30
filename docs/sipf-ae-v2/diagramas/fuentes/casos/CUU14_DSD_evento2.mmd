@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarAplicacion
+    participant sv as sv:«Service»<br/>ServicioRegistrarAplicacion
+    participant pl as pl:Planificacion
+    participant ap as ap:AplicacionInsumo
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarAplicacion()
+    c->>+sv: confirmarAplicacion()
+    sv->>+pl: agregarAplicacion(ins : Insumo, fecha :<br/>Date, dosis : Real, unidad : String,<br/>costoUsdHa : Real)
+    pl->>ap: create(ins : Insumo, fecha : Date, dosis<br/>: Real, unidad : String, costoUsdHa :<br/>Real)
+    pl-->>-sv:  
+    sv->>plDao: save(pl : Planificacion)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

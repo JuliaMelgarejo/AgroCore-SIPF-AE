@@ -1,0 +1,71 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarCampania {
+      +ingresarCampania(nombre : String, cicloAgricola : String, idEspecie : Integer) Boolean
+      +agregarLote(idLote : Integer, idCultivar : Integer, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String) Boolean
+      +confirmarCampania() String
+    }
+    class ServicioRegistrarCampania {
+      <<Service>>
+      -nuevaCampania : Campania
+      +ingresarCampania(nombre : String, cicloAgricola : String, idEspecie : Integer) Boolean
+      +agregarLote(idLote : Integer, idCultivar : Integer, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String) Boolean
+      +confirmarCampania() String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +admiteNuevaCampania(cicloAgricola : String) Boolean
+      +registrarAltaCampania(cicloAgricola : String)
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -limiteAltasPorCiclo : Integer
+      -limiteCampaniasActivas : Integer
+      +getLimiteCampaniasActivas() Integer
+      +getLimiteAltasPorCiclo() Integer
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, cicloAgricola : String, idEspecie : Integer, cuenta : Cuenta)
+      +agregarPlanificacion(lt : Lote, cv : Cultivar, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String)
+    }
+    class LoteDao {
+      <<Repository>>
+      +getOne(idLote : Integer) Lote
+    }
+    class CultivarDao {
+      <<Repository>>
+      +getOne(idCultivar : Integer) Cultivar
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +admitePlanificacion(fechaSiembra : Date) Boolean
+    }
+    class Cultivar {
+      -idCultivar : Integer = QQ@Id @GeneratedValueQQ
+      +esDeEspecie(idEspecie : Integer) Boolean
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +create(lt : Lote, cv : Cultivar, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String)
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +save(nuevaCampania : Campania)
+    }
+    ControladorRegistrarCampania "1" --> "1" ServicioRegistrarCampania : -servicio
+    ServicioRegistrarCampania "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioRegistrarCampania "*" --> "0..1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioRegistrarCampania "*" --> "0..1" Campania : -nuevaCampania
+    ServicioRegistrarCampania "*" --> "0..1" LoteDao : -lDao
+    ServicioRegistrarCampania "*" --> "0..1" CultivarDao : -cvDao
+    ServicioRegistrarCampania "*" --> "0..1" Lote : -lt
+    ServicioRegistrarCampania "*" --> "0..1" Cultivar : -cv
+    Campania "*" --> "0..1" Planificacion : -pl
+    ServicioRegistrarCampania "*" --> "0..1" CampaniaDao : -caDao

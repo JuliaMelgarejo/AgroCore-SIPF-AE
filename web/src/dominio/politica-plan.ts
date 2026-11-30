@@ -1,0 +1,110 @@
+/**
+ * Única fuente de las reglas de plan (RN03 a RN09, RN12, RN22 y RN23).
+ * La interfaz recibe `Capacidades` y `EstadoCupos` y solo los refleja.
+ * `null` en un límite significa «sin límite».
+ */
+import type { Campania, NombrePlan, Rol } from "./tipos";
+
+export type Formato = "PDF" | "CSV" | "JSON";
+
+export interface Plan {
+  nombre: NombrePlan;
+  precioMensualUsd: number;
+  limiteCampaniasActivas: number | null;
+  limiteAltasPorCiclo: number | null;
+  limiteEscenariosPorCampania: number | null;
+  maxUsuarios: number;
+  formatosHabilitados: Formato[];
+}
+
+export const PLANES: Record<NombrePlan, Plan> = {
+  Plano: { nombre: "Plano", precioMensualUsd: 0, limiteCampaniasActivas: 0, limiteAltasPorCiclo: 0, limiteEscenariosPorCampania: 0, maxUsuarios: 1, formatosHabilitados: [] },
+  "Básico": { nombre: "Básico", precioMensualUsd: 25, limiteCampaniasActivas: 2, limiteAltasPorCiclo: 4, limiteEscenariosPorCampania: 1, maxUsuarios: 1, formatosHabilitados: [] },
+  Profesional: { nombre: "Profesional", precioMensualUsd: 60, limiteCampaniasActivas: null, limiteAltasPorCiclo: null, limiteEscenariosPorCampania: 5, maxUsuarios: 1, formatosHabilitados: ["PDF"] },
+  Empresarial: { nombre: "Empresarial", precioMensualUsd: 150, limiteCampaniasActivas: null, limiteAltasPorCiclo: null, limiteEscenariosPorCampania: null, maxUsuarios: 5, formatosHabilitados: ["PDF", "CSV", "JSON"] },
+};
+
+export interface Capacidades {
+  plan: Plan;
+  rol: Rol;
+  gestionaCampanias: boolean;
+  comparaEscenarios: boolean;
+  tieneSeguimiento: boolean;
+  gestionaMiembros: boolean;
+  gestionaCredencialesApi: boolean;
+  gestionaSuscripcion: boolean;
+  tienePrediccionRapida: boolean;
+  puedeIngresar: boolean;
+  esPersonalInterno: boolean;
+}
+
+export interface Cupo {
+  etiqueta: string;
+  usado: number;
+  /** `null`: sin límite, no corresponde mostrar un medidor. */
+  limite: number | null;
+}
+
+export interface CampaniaConPlan extends Campania {
+  activa: boolean;
+  congelada: boolean;
+}
+
+export class PoliticaPlan {
+  capacidades(nombrePlan: NombrePlan, rol: Rol): Capacidades {
+    const plan = PLANES[nombrePlan];
+    const pago = nombrePlan !== "Plano";
+    const empresarial = nombrePlan === "Empresarial";
+    const interno = rol === "datos" || rol === "modelos";
+    const titular = rol === "titular";
+    return {
+      plan,
+      rol,
+      gestionaCampanias: pago,
+      comparaEscenarios: nombrePlan === "Profesional" || empresarial, // RN06
+      tieneSeguimiento: pago, // RN12
+      gestionaMiembros: empresarial && titular, // RN08
+      gestionaCredencialesApi: empresarial && titular, // RN09
+      gestionaSuscripcion: titular,
+      tienePrediccionRapida: !pago, // RN02
+      puedeIngresar: interno || rol !== "miembro" || empresarial, // CUU01 2e
+      esPersonalInterno: interno,
+    };
+  }
+
+  /**
+   * Marca las campañas activas que superan el cupo (RN03, RN22).
+   * `prioridad` es el orden en que se conservan activas.
+   * TODO(CUU03): en el producto real el titular elige cuáles siguen activas (RN10).
+   */
+  aplicarCupo(campanias: Campania[], nombrePlan: NombrePlan, prioridad: string[]): CampaniaConPlan[] {
+    const limite = PLANES[nombrePlan].limiteCampaniasActivas;
+    const esActiva = (c: Campania) => c.estado === "En planificación" || c.estado === "En curso";
+    const orden = (id: string) => {
+      const i = prioridad.indexOf(id);
+      return i < 0 ? prioridad.length : i;
+    };
+    const candidatas = campanias.filter(esActiva).sort((a, b) => orden(a.id) - orden(b.id));
+    const habilitadas = new Set(candidatas.slice(0, limite ?? candidatas.length).map((c) => c.id));
+    return campanias
+      .filter((c) => c.estado !== "Eliminada")
+      .map((c) => {
+        const congelada = esActiva(c) && !habilitadas.has(c.id);
+        return { ...c, congelada, activa: esActiva(c) && !congelada };
+      });
+  }
+
+  cupos(nombrePlan: NombrePlan, campanias: Campania[], cicloAgricola: string, prioridad: string[]): Cupo[] {
+    const plan = PLANES[nombrePlan];
+    // RN04 y RN23: las eliminadas y finalizadas siguen contando como alta del ciclo.
+    const altas = campanias.filter((c) => c.cicloAgricola === cicloAgricola).length;
+    const activas = this.aplicarCupo(campanias, nombrePlan, prioridad).filter((c) => c.activa).length;
+    const cupos: Cupo[] = [{ etiqueta: "Campañas activas", usado: activas, limite: plan.limiteCampaniasActivas }];
+    if (plan.limiteAltasPorCiclo !== null) {
+      cupos.push({ etiqueta: `Altas del ciclo ${cicloAgricola}`, usado: altas, limite: plan.limiteAltasPorCiclo });
+    }
+    return cupos;
+  }
+}
+
+export const politicaPlan = new PoliticaPlan();

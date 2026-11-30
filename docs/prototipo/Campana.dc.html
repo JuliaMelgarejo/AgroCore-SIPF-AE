@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campaña</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 20px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <dc-import name="CampanaCabecera" app="{{ app }}" tab="{{ tab }}" hint-size="100%,190px"></dc-import>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando la campaña…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar esta campaña" texto="Reintentá en unos segundos. Los datos confirmados no se modificaron." alReintentar="{{ reintentar }}" hint-size="100%,190px"></dc-import></sc-if>
+
+  <!-- RESUMEN -->
+  <sc-if value="{{ tResumen }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <section aria-label="Indicadores" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <span style="font-size: 13px; color: #5B6357">{{ k.etiqueta }}</span>
+            <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 600">{{ k.valor }}</span>
+            <span style="font-size: 12px; color: #5B6357">{{ k.nota }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="t-lotes" style="display: flex; flex-direction: column; gap: 10px">
+          <h2 id="t-lotes" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Lotes de la campaña</h2>
+          <sc-for list="{{ lotesRes }}" as="l" hint-placeholder-count="2">
+            <article style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">{{ l.nombre }}</h3><span style="font-size: 14px; color: #5B6357">{{ l.sup }} ha</span></div>
+              <span style="font-size: 14px">{{ l.cultivar }} · {{ l.siembra }}</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: #2F3A2D">
+                <span><strong>P50:</strong> {{ l.p50 }}</span><span><strong>Margen bruto P50:</strong> {{ l.mb }}</span>
+              </div>
+              <sc-if value="{{ l.historica }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #7A5A0C">Hay predicciones de una versión anterior de la planificación (históricas).</span></sc-if>
+            </article>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="t-pasos" style="display: flex; flex-direction: column; gap: 10px">
+          <h2 id="t-pasos" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Estado de la campaña</h2>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="5">
+              <li style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E6DC">
+                <span aria-hidden="true" style="{{ c.marca }}">{{ c.simbolo }}</span>
+                <span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-weight: 600">{{ c.titulo }}</span><span style="font-size: 13px; color: #5B6357">{{ c.detalle }}</span></span>
+                <sc-if value="{{ c.hayAccion }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.accion }}" style="font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 12px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer; white-space: nowrap">{{ c.accionTexto }}</button></sc-if>
+              </li>
+            </sc-for>
+          </ol>
+          <sc-if value="{{ hayCandidatos }}" hint-placeholder-val="{{ false }}">
+            <h2 style="margin: 8px 0 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Campos candidatos a alquilar</h2>
+            <sc-for list="{{ candidatos }}" as="k" hint-placeholder-count="1">
+              <article style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A5230">Evaluado el {{ k.fecha }} · CUU20</span>
+                <h3 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">{{ k.nombre }}</h3>
+                <span style="font-size: 14px">Margen bruto total P50: <strong>{{ k.total }}</strong> · {{ k.ha }} por ha útil</span>
+                <span style="font-size: 13px; color: #7A5A0C">{{ k.riesgo }}</span>
+                <button type="button" onClick="{{ k.ver }}" style="font: inherit; align-self: flex-start; font-weight: 600; min-height: 40px; padding: 0 12px; border: 1px solid #7A5230; border-radius: 10px; background: transparent; color: #7A5230; cursor: pointer">Ver evaluación</button>
+              </article>
+            </sc-for>
+          </sc-if>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PLANIFICACIÓN -->
+  <sc-if value="{{ tPlanificacion }}" hint-placeholder-val="{{ false }}">
+    <section aria-labelledby="t-plan" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+        <h2 id="t-plan" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Planificación por lote</h2>
+        <span style="font-size: 13px; color: #5B6357">CUU13 · cada cambio guarda una versión nueva; las predicciones anteriores conservan sus entradas.</span>
+      </div>
+      <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 860px">
+          <thead><tr style="text-align: left; color: #5B6357; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em">
+            <th scope="col" style="padding: 12px 16px">Lote</th><th scope="col" style="padding: 12px 10px">Cultivar</th><th scope="col" style="padding: 12px 10px">Siembra</th><th scope="col" style="padding: 12px 10px; text-align: right">Densidad</th><th scope="col" style="padding: 12px 10px; text-align: right">Superficie</th><th scope="col" style="padding: 12px 10px">Antecesor</th><th scope="col" style="padding: 12px 10px">Versión</th><th scope="col" style="padding: 12px 16px"><span style="position: absolute; left: -9999px">Acciones</span></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{ planes }}" as="p" hint-placeholder-count="2">
+              <tr style="border-top: 1px solid #E2E6DC">
+                <td style="padding: 12px 16px; font-weight: 600">{{ p.lote }}</td>
+                <td style="padding: 12px 10px">{{ p.cultivar }}</td>
+                <td style="padding: 12px 10px"><span style="display: flex; flex-direction: column"><span>{{ p.fecha }}</span><span style="{{ p.estiloSiembra }}">{{ p.estadoSiembra }}</span></span></td>
+                <td style="padding: 12px 10px; text-align: right; font-variant-numeric: tabular-nums">{{ p.densidad }}</td>
+                <td style="padding: 12px 10px; text-align: right">{{ p.sup }} ha</td>
+                <td style="padding: 12px 10px">{{ p.antecesor }}</td>
+                <td style="padding: 12px 10px">v{{ p.version }}</td>
+                <td style="padding: 8px 16px"><span style="display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap">
+                  <sc-if value="{{ p.editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p.editar }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Modificar</button></sc-if>
+                  <sc-if value="{{ p.puedeSembrar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p.sembrar }}" style="font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar siembra</button></sc-if>
+                  <sc-if value="{{ p.soloLectura }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6357">Solo lectura</span></sc-if>
+                </span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- SUPUESTOS ECONÓMICOS -->
+  <sc-if value="{{ tEconomia }}" hint-placeholder-val="{{ false }}">
+    <section aria-labelledby="t-eco" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+        <h2 id="t-eco" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Supuestos económicos</h2>
+        <span style="font-size: 13px; color: #5B6357">CUU15 · se usan en las próximas predicciones de la planificación elegida.</span>
+      </div>
+      <div role="tablist" aria-label="Planificación" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ selPlanes }}" as="sp" hint-placeholder-count="2">
+          <button type="button" role="tab" aria-selected="{{ sp.sel }}" onClick="{{ sp.elegir }}" style="{{ sp.estilo }}">{{ sp.texto }}</button>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start">
+        <form onSubmit="{{ guardarSup }}" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <sc-if value="{{ supVacios }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">Esta planificación todavía no tiene supuestos: sin ellos no se pueden generar predicciones (CUU16 2b).</p></sc-if>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Precio de venta (USD/t)</span><input type="number" value="{{ fP }}" onChange="{{ onP }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos de comercialización (%)</span><input type="number" value="{{ fGp }}" onChange="{{ onGp }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos por tonelada (USD/t)</span><input type="number" value="{{ fGt }}" onChange="{{ onGt }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Costos directos (USD/ha)</span><input type="number" value="{{ fCD }}" onChange="{{ onCD }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+          <fieldset style="border: 1px solid #E2E6DC; border-radius: 12px; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <legend style="font-size: 14px; font-weight: 700; padding: 0 4px">Alquiler</legend>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Valor</span><input type="number" value="{{ fCA }}" onChange="{{ onCA }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Unidad</span>
+                <select value="{{ fUnidad }}" onChange="{{ onUnidad }}" disabled="{{ soloLectura }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="usd">USD/ha</option><option value="qq">qq de soja/ha</option></select>
+              </label>
+            </div>
+            <span style="font-size: 13px; color: #5B6357">{{ conversion }}</span>
+          </fieldset>
+          <sc-if value="{{ errorSup }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ errorSupTexto }}</p></sc-if>
+          <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="submit" style="font: inherit; font-weight: 600; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Guardar supuestos</button></sc-if>
+        </form>
+        <aside style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700">Referencias de precio · {{ especieSup }}</h3>
+            <sc-for list="{{ referencias }}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #F6F7F3">
+                <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ r.valor }}</span><span style="font-size: 13px; color: #5B6357">{{ r.fuente }}</span></span>
+                <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.usar }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Usar</button></sc-if>
+              </div>
+            </sc-for>
+            <span style="font-size: 12px; color: #5B6357">A3 Mercados no respondió en la última actualización: se muestra el último dato válido (CUU33 2a).</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #133019; color: #FFFFFF">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B53A">Vista previa con la predicción vigente</span>
+            <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">{{ previewMb }}</span>
+            <span style="font-size: 14px; color: #D9E4D5">{{ previewDetalle }}</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- COSECHA E HISTORIAL -->
+  <sc-if value="{{ tCosecha }}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; align-items: start">
+      <section aria-labelledby="t-cos" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 id="t-cos" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Registrar cosecha</h2>
+        <span style="font-size: 13px; color: #5B6357">CUU21 · el rendimiento se expresa a la humedad base de la especie (RN17).</span>
+        <sc-if value="{{ sinSembrados }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px; border-radius: 10px; background: #F6F7F3; color: #5B6357">Ningún lote de esta campaña tiene la siembra registrada todavía.</p></sc-if>
+        <sc-if value="{{ puedeCosechar }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Lote</span>
+              <select value="{{ cLote }}" onChange="{{ onCLote }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ sembrados }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fecha</span><input type="date" value="{{ cFecha }}" onChange="{{ onCFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Superficie cosechada (ha)</span><input type="number" value="{{ cSup }}" onChange="{{ onCSup }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Rendimiento (kg/ha)</span><input type="number" value="{{ cRinde }}" onChange="{{ onCRinde }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Humedad del grano (%)</span><input type="number" value="{{ cHum }}" onChange="{{ onCHum }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Tipo</span>
+              <select value="{{ cTipo }}" onChange="{{ onCTipo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="final">Final</option><option value="parcial">Parcial</option></select>
+            </label>
+          </div>
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px">
+            <legend style="font-size: 14px; font-weight: 700; margin-bottom: 6px">Adversidades observadas</legend>
+            <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2E6B37"> Sequía</label>
+            <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2E6B37"> Golpe de calor</label>
+            <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2E6B37"> Helada</label>
+            <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2E6B37"> Granizo</label>
+            <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2E6B37"> Plagas o enfermedades</label>
+          </fieldset>
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #E1F0DC">
+            <span style="font-size: 13px; color: #24502B; font-weight: 700">Rendimiento a humedad base</span>
+            <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ rindeBase }}</span>
+            <span style="font-size: 13px; color: #2F3A2D">{{ formulaBase }}</span>
+          </div>
+          <sc-if value="{{ errorCos }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ errorCosTexto }}</p></sc-if>
+          <sc-if value="{{ avisoUltimo }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #DCE6EE; color: #3E5C76; font-size: 14px">Registraste la cosecha final del último lote. Podés finalizar la campaña con el botón «Finalizar» (CUU21 4a).</p></sc-if>
+          <button type="button" onClick="{{ guardarCosecha }}" style="font: inherit; font-weight: 600; align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Confirmar cosecha</button>
+        </sc-if>
+      </section>
+
+      <section aria-labelledby="t-hist" style="display: flex; flex-direction: column; gap: 12px">
+        <h2 id="t-hist" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Historial productivo y contraste</h2>
+        <span style="font-size: 13px; color: #5B6357">CUU22 · compara la cosecha final (a humedad base) con la predicción elegida.</span>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; max-width: 320px"><span>Lote</span>
+          <select value="{{ hLote }}" onChange="{{ onHLote }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ lotesHist }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select>
+        </label>
+        <sc-for list="{{ historial }}" as="h" hint-placeholder-count="2">
+          <article style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><h3 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">{{ h.campana }}</h3><span style="font-size: 13px; color: #5B6357">{{ h.cultivar }}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 14px">
+              <span style="display: flex; flex-direction: column"><span style="color: #5B6357; font-size: 12px">Predicción P50</span><strong>{{ h.p50 }}</strong></span>
+              <span style="display: flex; flex-direction: column"><span style="color: #5B6357; font-size: 12px">Cosecha final</span><strong>{{ h.cosecha }}</strong></span>
+              <span style="display: flex; flex-direction: column"><span style="color: #5B6357; font-size: 12px">Desvío</span><strong style="{{ h.estiloDesvio }}">{{ h.desvio }}</strong></span>
+            </div>
+            <span style="font-size: 13px; color: #5B6357">{{ h.nota }}</span>
+          </article>
+        </sc-for>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalPlan }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-mp" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 620px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow: auto">
+        <h2 id="t-mp" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ tituloModal }}</h2>
+        <sc-if value="{{ esSiembra }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5B6357">CUU13 3a · Al registrar la primera siembra, la campaña pasa a En curso y empieza el seguimiento diario.</p></sc-if>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px">
+          <sc-if value="{{ esEdicion }}" hint-placeholder-val="{{ true }}">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Cultivar</span><select value="{{ eCultivar }}" onChange="{{ onECultivar }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcCultivar }}" as="o" hint-placeholder-count="3"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
+          </sc-if>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>{{ etiquetaFecha }}</span><input type="date" value="{{ eFecha }}" onChange="{{ onEFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Densidad ({{ eUDens }})</span><input type="number" value="{{ eDens }}" onChange="{{ onEDens }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>{{ etiquetaSup }}</span><input type="number" value="{{ eSup }}" onChange="{{ onESup }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        </div>
+        <sc-if value="{{ hayAfectadas }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">{{ textoAfectadas }}</p></sc-if>
+        <sc-if value="{{ errorModal }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ errorModalTexto }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">{{ textoCancelar }}</button>
+          <button type="button" onClick="{{ confirmarModal }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ textoConfirmar }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1100}}'>
+const CULTIVARES = { 'Soja': ['Pampa 46 (GM IV corto)', 'Pampa 52 (GM V)', 'Pampa 62 STS (GM VI)'], 'Maíz': ['Litoral 125', 'Litoral 118'], 'Trigo': ['Austral 7', 'Austral 9'], 'Girasol': ['Sol 220'] };
+const HB = { 'Soja': 13.5, 'Maíz': 14.5, 'Trigo': 14, 'Girasol': 11 };
+const REF = { 'Soja': [['Futuro soja mayo 2027 · USD 300/t', 'A3 Mercados · 12/10/2026 (último dato válido)', 300], ['Pizarra soja · USD 298/t', 'Bolsa de Comercio de Rosario · 19/10/2026', 298]], 'Maíz': [['Futuro maíz abril 2027 · USD 175/t', 'A3 Mercados · 12/10/2026 (último dato válido)', 175], ['Pizarra maíz · USD 157/t', 'Bolsa de Comercio de Rosario · 19/10/2026', 157]], 'Trigo': [['Futuro trigo diciembre 2026 · USD 210/t', 'A3 Mercados · 12/10/2026 (último dato válido)', 210], ['Pizarra trigo · USD 205/t', 'Bolsa de Comercio de Rosario · 19/10/2026', 205]] };
+function mb(R, s) { const t = R / 1000; return t * s.P * (1 - s.gp) - t * s.gt - s.CD - s.CA; }
+function rind(s) { return (s.CD + s.CA) / (s.P * (1 - s.gp) - s.gt) * 1000; }
+function usd(n) { return (n < 0 ? '−' : '') + 'USD ' + Math.round(Math.abs(n)).toLocaleString('es-AR'); }
+function kg(n) { return Math.round(n).toLocaleString('es-AR') + ' kg/ha'; }
+function iso(t) { if (!t) return ''; const p = t.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; }
+function dmy(v) { if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: { id: 'c1', tab: 'resumen' },
+    caps: { pago: true, titular: true, maxEscenarios: 5, formatos: ['PDF'] },
+    datos: {
+      hoy: '22/10/2026',
+      lotes: [{ id: 'l1', nombre: 'El Bajo', sup: 96 }, { id: 'l2', nombre: 'Molino', sup: 118 }],
+      campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'] }, { id: 'c5', nombre: 'Soja de primera 2025/26', especie: 'Soja', ciclo: '2025/26', estado: 'Finalizada', lotes: ['l1', 'l2'] }],
+      planificaciones: [
+        { id: 'p1', campana: 'c1', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '05/11/2026', densidad: 320000, uDens: 'pl/ha', sup: 96, antecesor: 'Maíz', version: 2, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0 } },
+        { id: 'p2', campana: 'c1', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '10/11/2026', densidad: 300000, uDens: 'pl/ha', sup: 118, antecesor: 'Soja', version: 1, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 430, CA: 0 } },
+        { id: 'p7', campana: 'c5', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '02/11/2025', densidad: 320000, uDens: 'pl/ha', sup: 96, antecesor: 'Maíz', version: 1, siembra: '02/11/2025', sup_: { P: 290, gp: 0.08, gt: 12, CD: 410, CA: 0 }, cosecha: { fecha: '18/04/2026', rinde: 3420, humedad: 13.5, final: true } }
+      ],
+      predicciones: [
+        { id: 'pr1', plan: 'p1', nombre: 'Base noviembre', p10: 2900, p50: 3600, p90: 4200, version: 2 },
+        { id: 'pr2', plan: 'p1', nombre: 'Siembra temprana', p10: 3000, p50: 3700, p90: 4300, version: 1 },
+        { id: 'pr3', plan: 'p2', nombre: 'Base', p10: 2800, p50: 3450, p90: 4050, version: 1 },
+        { id: 'pr7', plan: 'p7', nombre: 'Base', p10: 3000, p50: 3600, p90: 4150, version: 1 }
+      ],
+      escenarios: [{ id: 'es1', campana: 'c1' }, { id: 'es2', campana: 'c1' }],
+      alertas: [],
+      candidatos: [{ campana: 'c1', aviso: 'a1', nombre: 'Campo agrícola en Chañar Ladeado', mbTotal: 27698, mbHa: 161, riesgo: 2, fecha: '21/10/2026' }]
+    },
+    vista: { campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { planSel: '', form: null, errSup: '', modal: null, cos: null, errCos: '', avisoUltimo: false, hLote: '' };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = app.datos;
+    const tab = (app.params && app.params.tab) || 'resumen';
+    const id = (app.params && app.params.id) || 'c1';
+    const cv = app.vista.campanas.find(x => x.id === id) || app.vista.campanas[0];
+    const especie = cv.especie;
+    const editable = cv.activa && !cv.congelada;
+    const lote = lid => d.lotes.find(l => l.id === lid) || { nombre: lid, sup: 0 };
+    const planes = d.planificaciones.filter(p => p.campana === cv.id);
+    const predsDe = pid => d.predicciones.filter(x => x.plan === pid);
+    const vigente = p => predsDe(p.id).filter(x => x.version === p.version)[0];
+
+    // RESUMEN
+    const ha = planes.reduce((t, p) => t + p.sup, 0);
+    const nPred = planes.reduce((t, p) => t + predsDe(p.id).length, 0);
+    const nEsc = (d.escenarios || []).filter(e => e.campana === cv.id).length;
+    let mbPond = 0, haPond = 0;
+    planes.forEach(p => { const v = vigente(p); if (v && p.sup_) { mbPond += mb(v.p50, p.sup_) * p.sup; haPond += p.sup; } });
+    const alertas = (d.alertas || []).filter(a => a.campana === cv.id).length;
+    const kpis = [
+      { etiqueta: 'Superficie', valor: ha + ' ha', nota: planes.length + (planes.length === 1 ? ' lote' : ' lotes') },
+      { etiqueta: 'Predicciones guardadas', valor: String(nPred), nota: 'incluye históricas' },
+      { etiqueta: 'Escenarios simulados', valor: nEsc + (app.caps.maxEscenarios === Infinity ? '' : ' de ' + app.caps.maxEscenarios), nota: 'cupo del plan ' + app.plan },
+      { etiqueta: 'Margen bruto P50', valor: haPond ? usd(mbPond / haPond) : '—', nota: haPond ? 'por ha, promedio ponderado' : 'sin predicciones vigentes' },
+      { etiqueta: 'Alertas activas', valor: String(alertas), nota: cv.estado === 'En curso' ? 'seguimiento diario' : 'empiezan con la siembra' }
+    ];
+    const lotesRes = planes.map(p => {
+      const v = vigente(p);
+      return { nombre: lote(p.lote).nombre, sup: p.sup, cultivar: p.cultivar, siembra: p.siembra ? 'sembrado el ' + p.siembra : 'siembra prevista ' + p.fecha,
+        p50: v ? kg(v.p50) : 'sin predicción', mb: v && p.sup_ ? usd(mb(v.p50, p.sup_)) + '/ha' : '—',
+        historica: predsDe(p.id).some(x => x.version < p.version) };
+    });
+    const conSup = planes.every(p => p.sup_);
+    const conPred = planes.every(p => vigente(p));
+    const sembrado = planes.some(p => p.siembra);
+    const cosechado = planes.length > 0 && planes.every(p => p.cosecha && p.cosecha.final);
+    const marca = ok => 'flex: 0 0 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; ' + (ok ? 'background: #2E6B37; color: #FFFFFF' : 'background: #E7EBE3; color: #5B6357');
+    const paso = (ok, titulo, detalle, accionTexto, accion) => ({ titulo, detalle, marca: marca(ok), simbolo: ok ? '✓' : '·', hayAccion: !ok && editable && !!accionTexto, accionTexto: accionTexto || '', accion: accion || (() => {}) });
+    const checklist = [
+      paso(true, 'Lotes planificados', planes.length + ' lotes con cultivar, fecha y densidad.'),
+      paso(conSup, 'Supuestos económicos', conSup ? 'Definidos para todas las planificaciones.' : 'Falta definirlos en al menos un lote.', 'Definir', () => app.go('campana', { id: cv.id, tab: 'economia' })),
+      paso(conPred, 'Predicción vigente por lote', conPred ? 'Cada lote tiene una predicción de su versión actual.' : 'Generá una predicción para los lotes sin resultado vigente.', 'Predecir', () => app.go('predicciones', { id: cv.id, tab: 'predicciones' })),
+      paso(sembrado, 'Siembra registrada', sembrado ? 'Seguimiento diario activo.' : 'Al registrar la siembra empieza el seguimiento.', 'Registrar', () => app.go('campana', { id: cv.id, tab: 'planificacion' })),
+      paso(cosechado, 'Cosecha final', cosechado ? 'Todos los lotes cosechados.' : 'Se registra al cosechar cada lote.')
+    ];
+    const candidatos = (d.candidatos || []).filter(k => k.campana === cv.id).map(k => ({ nombre: k.nombre, fecha: k.fecha, total: usd(k.mbTotal), ha: usd(k.mbHa), riesgo: k.riesgo ? k.riesgo + ' de 3 lotes con P10 por debajo del rendimiento de indiferencia.' : 'Sin lotes en riesgo.', ver: () => app.go('evaluar', { aviso: k.aviso, campana: cv.id, ver: true }) }));
+
+    // PLANIFICACIÓN
+    const planesTabla = planes.map(p => ({
+      lote: lote(p.lote).nombre, cultivar: p.cultivar, fecha: p.siembra || p.fecha,
+      estadoSiembra: p.siembra ? 'Sembrado' : 'Prevista', estiloSiembra: 'font-size: 12px; color: ' + (p.siembra ? '#24502B' : '#7A5A0C'),
+      densidad: Number(p.densidad).toLocaleString('es-AR') + ' ' + p.uDens, sup: p.sup, antecesor: p.antecesor, version: p.version,
+      editable, puedeSembrar: editable && !p.siembra, soloLectura: !editable,
+      editar: () => this.setState({ modal: { tipo: 'editar', plan: p.id, cultivar: p.cultivar, fecha: iso(p.fecha), dens: p.densidad, sup: p.sup }, }),
+      sembrar: () => this.setState({ modal: { tipo: 'siembra', plan: p.id, cultivar: p.cultivar, fecha: '2026-10-22', dens: p.densidad, sup: p.sup } })
+    }));
+    const m = s.modal;
+    const pm = m ? planes.find(p => p.id === m.plan) : null;
+    let errorModal = '';
+    if (m && pm) {
+      const loteSup = lote(pm.lote).sup;
+      if (!m.fecha) errorModal = 'Indicá la fecha.';
+      else if (m.tipo === 'siembra' && m.fecha > '2026-10-22') errorModal = 'La fecha de siembra no puede ser futura.';
+      else if (+m.sup > loteSup) errorModal = 'La superficie no puede superar los ' + loteSup + ' ha del lote.';
+      else if (pm.lote === 'l6' && cv.id === 'c4' && m.fecha < '2026-12-11') errorModal = 'Se superpone con el trigo del lote Sur (cosecha prevista 10/12/2026). RN19, CUU13 4a.';
+    }
+    const cambioAfecta = m && pm && m.tipo === 'editar' && (m.cultivar !== pm.cultivar || m.fecha !== iso(pm.fecha) || +m.dens !== pm.densidad || +m.sup !== pm.sup);
+    const afectadas = pm ? predsDe(pm.id).filter(x => x.version === pm.version).length : 0;
+    const setM = c => this.setState({ modal: Object.assign({}, s.modal, c) });
+
+    // ECONOMÍA
+    const pSel = planes.find(p => p.id === s.planSel) || planes[0];
+    const base = pSel && pSel.sup_ ? pSel.sup_ : null;
+    const f = s.form && s.form.plan === (pSel && pSel.id) ? s.form : { plan: pSel && pSel.id, P: base ? base.P : '', gp: base ? Math.round(base.gp * 100) : '', gt: base ? base.gt : '', CD: base ? base.CD : '', CA: base ? base.CA : 0, unidad: 'usd' };
+    const setF = c => this.setState({ form: Object.assign({}, f, c), errSup: '' });
+    const precioSoja = 300;
+    const caUsd = f.unidad === 'qq' ? (+f.CA) / 10 * precioSoja : +f.CA;
+    const conversion = f.unidad === 'qq' ? (f.CA + ' qq/ha × 100 kg = ' + ((+f.CA) / 10).toLocaleString('es-AR') + ' t/ha × USD ' + precioSoja + '/t (futuro soja de la posición de pago, A3 Mercados) = USD ' + Math.round(caUsd).toLocaleString('es-AR') + '/ha · RN13') : (+f.CA === 0 ? 'Lote propio: sin costo de alquiler.' : 'Se usa el valor informado en USD/ha.');
+    const supF = { P: +f.P, gp: (+f.gp) / 100, gt: +f.gt, CD: +f.CD, CA: caUsd };
+    const vSel = pSel ? vigente(pSel) : null;
+    const valido = f.P > 0 && f.gp !== '' && f.gt !== '' && f.CD !== '';
+    const previewMb = vSel && valido ? usd(mb(vSel.p50, supF)) + '/ha' : '—';
+    const previewDetalle = vSel ? (valido ? 'Margen bruto con P50 ' + kg(vSel.p50) + '. Rendimiento de indiferencia: ' + kg(rind(supF)) + ' (RN14 y RN15).' : 'Completá los supuestos para ver el margen.') : 'Esta planificación todavía no tiene predicción vigente.';
+    const referencias = (REF[especie] || []).map(r => ({ valor: r[0], fuente: r[1], usar: () => setF({ P: r[2] }) }));
+
+    // COSECHA
+    const sembrados = planes.filter(p => p.siembra);
+    const c = s.cos || { plan: sembrados[0] ? sembrados[0].id : '', fecha: '', sup: sembrados[0] ? sembrados[0].sup : '', rinde: '', hum: '', tipo: 'final' };
+    const setC = x => this.setState({ cos: Object.assign({}, c, x), errCos: '' });
+    const hb = HB[especie] || 14;
+    const rb = c.rinde && c.hum !== '' ? (+c.rinde) * (100 - (+c.hum)) / (100 - hb) : null;
+    const pc = planes.find(p => p.id === c.plan);
+
+    // HISTORIAL
+    const lotesCamp = planes.map(p => p.lote);
+    const hLote = s.hLote || lotesCamp[0];
+    const todasCamp = d.campanas || [];
+    const historial = d.planificaciones.filter(p => p.lote === hLote).map(p => {
+      const camp = todasCamp.find(k => k.id === p.campana) || {};
+      const v = predsDe(p.id).filter(x => x.version === p.version)[0];
+      const fin = p.cosecha && p.cosecha.final;
+      const desv = v && fin ? (p.cosecha.rinde - v.p50) / v.p50 * 100 : null;
+      return { campana: camp.nombre || p.campana, cultivar: p.cultivar, p50: v ? kg(v.p50) : 'sin predicción', cosecha: fin ? kg(p.cosecha.rinde) : 'sin cosecha final',
+        desvio: desv === null ? '—' : (desv > 0 ? '+' : '−') + Math.abs(desv).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' %',
+        estiloDesvio: 'color: ' + (desv === null ? '#5B6357' : Math.abs(desv) <= 10 ? '#24502B' : '#A4442A'),
+        nota: desv === null ? 'No se calcula desvío: falta la cosecha final o una predicción comparable (CUU22 4a).' : 'Ambos valores a humedad base, mismo lote y campaña. Predicción «' + v.nombre + '».' };
+    });
+
+    const textoAfect = afectadas === 1 ? 'La predicción vigente de este lote quedará como histórica y conservará sus entradas (CUU13 4).' : afectadas + ' predicciones vigentes quedarán como históricas y conservarán sus entradas (CUU13 4).';
+
+    return {
+      app, tab,
+      cargando: app.modo === 'cargando', conError: app.modo === 'error', tres: 3,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      tResumen: app.modo !== 'cargando' && app.modo !== 'error' && tab === 'resumen',
+      tPlanificacion: app.modo !== 'cargando' && app.modo !== 'error' && tab === 'planificacion',
+      tEconomia: app.modo !== 'cargando' && app.modo !== 'error' && tab === 'economia',
+      tCosecha: app.modo !== 'cargando' && app.modo !== 'error' && tab === 'cosecha',
+      kpis, lotesRes, checklist, candidatos, hayCandidatos: candidatos.length > 0,
+      planes: planesTabla,
+      modalPlan: !!m, esSiembra: !!m && m.tipo === 'siembra', esEdicion: !!m && m.tipo === 'editar',
+      tituloModal: m ? (m.tipo === 'siembra' ? 'Registrar siembra · ' + lote(pm.lote).nombre : 'Modificar planificación · ' + lote(pm.lote).nombre) : '',
+      etiquetaFecha: m && m.tipo === 'siembra' ? 'Fecha real de siembra' : 'Fecha de siembra prevista',
+      etiquetaSup: m && m.tipo === 'siembra' ? 'Superficie sembrada (ha)' : 'Superficie a sembrar (ha)',
+      eCultivar: m ? m.cultivar : '', eFecha: m ? m.fecha : '', eDens: m ? m.dens : '', eSup: m ? m.sup : '', eUDens: pm ? pm.uDens : '',
+      opcCultivar: CULTIVARES[especie] || [],
+      onECultivar: e => setM({ cultivar: e.target.value }), onEFecha: e => setM({ fecha: e.target.value }), onEDens: e => setM({ dens: e.target.value }), onESup: e => setM({ sup: e.target.value }),
+      hayAfectadas: !!cambioAfecta && afectadas > 0, textoAfectadas: textoAfect,
+      errorModal: !!errorModal && !!m, errorModalTexto: errorModal,
+      textoCancelar: m && m.tipo === 'editar' ? 'Conservar la planificación anterior' : 'Cancelar',
+      textoConfirmar: m && m.tipo === 'editar' ? 'Guardar versión nueva' : 'Registrar siembra',
+      cerrarModal: () => this.setState({ modal: null }),
+      confirmarModal: () => {
+        if (errorModal) return;
+        const primera = m.tipo === 'siembra' && !planes.some(p => p.siembra);
+        app.mutar(dd => {
+          const p = dd.planificaciones.find(x => x.id === m.plan);
+          if (m.tipo === 'siembra') { p.siembra = dmy(m.fecha); p.fecha = dmy(m.fecha); p.sup = +m.sup; p.densidad = +m.dens; if (primera) { const k = dd.campanas.find(x => x.id === cv.id); if (k) k.estado = 'En curso'; } }
+          else if (cambioAfecta) { p.cultivar = m.cultivar; p.fecha = dmy(m.fecha); p.densidad = +m.dens; p.sup = +m.sup; p.version = p.version + 1; }
+          return dd;
+        });
+        this.setState({ modal: null });
+        app.aviso(m.tipo === 'siembra' ? (primera ? 'Siembra registrada: la campaña pasó a En curso y empezó el seguimiento.' : 'Siembra registrada.') : (cambioAfecta ? 'Se guardó la versión ' + (pm.version + 1) + ' de la planificación.' : 'Sin cambios para guardar.'));
+      },
+      selPlanes: planes.map(p => ({ texto: lote(p.lote).nombre, sel: pSel && p.id === pSel.id ? 'true' : 'false', elegir: () => this.setState({ planSel: p.id, form: null, errSup: '' }),
+        estilo: 'font: inherit; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; ' + (pSel && p.id === pSel.id ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      especieSup: especie, editable, soloLectura: !editable, supVacios: !base,
+      fP: f.P, fGp: f.gp, fGt: f.gt, fCD: f.CD, fCA: f.CA, fUnidad: f.unidad,
+      onP: e => setF({ P: e.target.value }), onGp: e => setF({ gp: e.target.value }), onGt: e => setF({ gt: e.target.value }), onCD: e => setF({ CD: e.target.value }), onCA: e => setF({ CA: e.target.value }), onUnidad: e => setF({ unidad: e.target.value }),
+      conversion, previewMb, previewDetalle, referencias,
+      errorSup: !!s.errSup, errorSupTexto: s.errSup,
+      guardarSup: e => {
+        e.preventDefault();
+        if (!(f.P > 0)) { this.setState({ errSup: 'El precio de venta debe ser mayor que cero (CUU15 4a).' }); return; }
+        if (f.gp === '' || +f.gp < 0 || +f.gp >= 100) { this.setState({ errSup: 'Los gastos de comercialización deben estar entre 0 y 100 %.' }); return; }
+        if (f.CD === '' || +f.CD < 0) { this.setState({ errSup: 'Indicá los costos directos en USD/ha.' }); return; }
+        app.mutar(dd => { const p = dd.planificaciones.find(x => x.id === pSel.id); p.sup_ = { P: +f.P, gp: (+f.gp) / 100, gt: +f.gt || 0, CD: +f.CD, CA: caUsd, fuente: 'Informado por el usuario · 22/10/2026' }; return dd; });
+        app.aviso('Supuestos guardados: se usarán en las próximas predicciones de ' + lote(pSel.lote).nombre + '.');
+      },
+      sinSembrados: sembrados.length === 0, puedeCosechar: sembrados.length > 0 && editable,
+      sembrados: sembrados.map(p => ({ v: p.id, t: lote(p.lote).nombre + ' · ' + p.sup + ' ha' })),
+      cLote: c.plan, cFecha: c.fecha, cSup: c.sup, cRinde: c.rinde, cHum: c.hum, cTipo: c.tipo,
+      onCLote: e => setC({ plan: e.target.value }), onCFecha: e => setC({ fecha: e.target.value }), onCSup: e => setC({ sup: e.target.value }), onCRinde: e => setC({ rinde: e.target.value }), onCHum: e => setC({ hum: e.target.value }), onCTipo: e => setC({ tipo: e.target.value }),
+      rindeBase: rb ? kg(rb) : '—',
+      formulaBase: rb ? c.rinde + ' × (100 − ' + c.hum + ') ÷ (100 − ' + hb + ') · humedad base de ' + especie.toLowerCase() + ' ' + hb.toLocaleString('es-AR') + ' %' : 'Ingresá rendimiento y humedad. Humedad base de ' + especie.toLowerCase() + ': ' + hb.toLocaleString('es-AR') + ' %.',
+      errorCos: !!s.errCos, errorCosTexto: s.errCos, avisoUltimo: s.avisoUltimo,
+      guardarCosecha: () => {
+        if (!c.fecha || !c.rinde || c.hum === '') { this.setState({ errCos: 'Completá fecha, rendimiento y humedad.' }); return; }
+        if (c.fecha > '2026-10-22') { this.setState({ errCos: 'La fecha de cosecha no puede ser futura (CUU21 2a).' }); return; }
+        if (pc && iso(pc.siembra) > c.fecha) { this.setState({ errCos: 'La cosecha no puede ser anterior a la siembra (' + pc.siembra + ').' }); return; }
+        if (pc && +c.sup > pc.sup) { this.setState({ errCos: 'La superficie cosechada supera la sembrada (' + pc.sup + ' ha).' }); return; }
+        if (+c.rinde < 0 || +c.hum < 0) { this.setState({ errCos: 'Los valores no pueden ser negativos.' }); return; }
+        const ultimo = c.tipo === 'final' && planes.filter(p => p.id !== c.plan).every(p => p.cosecha && p.cosecha.final);
+        app.mutar(dd => { const p = dd.planificaciones.find(x => x.id === c.plan); p.cosecha = { fecha: dmy(c.fecha), rinde: Math.round(rb), humedad: +c.hum, final: c.tipo === 'final' }; return dd; });
+        this.setState({ avisoUltimo: ultimo, cos: null });
+        app.aviso('Cosecha guardada a humedad base: ' + kg(rb) + '.');
+      },
+      lotesHist: lotesCamp.map(l => ({ v: l, t: lote(l).nombre })), hLote, onHLote: e => this.setState({ hLote: e.target.value }),
+      historial
+    };
+  }
+}
+</script>
+</body>
+</html>

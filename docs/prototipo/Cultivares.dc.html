@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cultivares y ensayos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <header style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 14px; color: #5B6357">CUU12 · catálogo actualizado al 30/09/2026</span>
+    <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Cultivares y ensayos</h1>
+  </header>
+
+  <form role="search" onSubmit="{{ buscar }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: end; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+    <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Especie</span><select value="{{ especie }}" onChange="{{ onEspecie }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Todas</option><option>Soja</option><option>Maíz</option><option>Trigo</option><option>Girasol</option></select></label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Nombre o registro</span><input type="search" value="{{ texto }}" onChange="{{ onTexto }}" placeholder="Por ejemplo: Pampa" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+    <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Con ensayos en</span><select value="{{ localidad }}" onChange="{{ onLocalidad }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Cualquier localidad</option><option>Casilda</option><option>Firmat</option><option>Arequito</option><option>Venado Tuerto</option></select></label>
+    <button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Buscar</button>
+  </form>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Buscando cultivares…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos consultar el catálogo" texto="Reintentá en unos segundos." alReintentar="{{ reintentar }}" hint-size="100%,180px"></dc-import></sc-if>
+  <sc-if value="{{ sinResultados }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Ningún cultivar coincide" texto="Probá con otra especie, otro nombre o sin filtrar por localidad (CUU12 2a)." accionTexto="Limpiar filtros" alAccion="{{ limpiar }}" conImagen="{{ falso }}" hint-size="100%,220px"></dc-import></sc-if>
+
+  <sc-if value="{{ hayResultados }}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">
+      <sc-for list="{{ resultados }}" as="c" hint-placeholder-count="6">
+        <button type="button" onClick="{{ c.ver }}" style="{{ c.estilo }}">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #2E6B37">{{ c.especie }} · {{ c.ciclo }}</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ c.nombre }}</span>
+          <span style="font-size: 14px; color: #5B6357">{{ c.condicion }}</span>
+          <span style="font-size: 13px; color: #2F3A2D">{{ c.ensayosTexto }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hayFicha }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-ficha" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; justify-content: flex-end">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; height: 100%; overflow: auto; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6357">{{ f.especie }} · registro {{ f.registro }}</span><h2 id="t-ficha" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">{{ f.nombre }}</h2></div>
+          <button type="button" onClick="{{ cerrar }}" aria-label="Cerrar ficha" style="flex: 0 0 44px; height: 44px; border: 0; border-radius: 22px; background: #F6F7F3; font-size: 22px; cursor: pointer">×</button>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px 12px; font-size: 14px">
+          <dt style="color: #5B6357">Condición genética</dt><dd style="margin: 0">{{ f.condicion }}</dd>
+          <dt style="color: #5B6357">Ciclo</dt><dd style="margin: 0">{{ f.ciclo }}</dd>
+          <dt style="color: #5B6357">Características</dt><dd style="margin: 0">{{ f.caracteristicas }}</dd>
+        </dl>
+        <h3 style="margin: 4px 0 0; font-size: 16px">Ensayos</h3>
+        <sc-if value="{{ f.sinEnsayos }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px; border-radius: 10px; background: #F6F7F3; color: #5B6357; font-size: 14px">Este cultivar no tiene ensayos registrados; se muestran los datos disponibles (CUU12 4a).</p></sc-if>
+        <sc-if value="{{ f.conEnsayos }}" hint-placeholder-val="{{ true }}">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5B6357"><th scope="col" style="padding: 6px">Localidad</th><th scope="col" style="padding: 6px">Ciclo</th><th scope="col" style="padding: 6px; text-align: right">Rendimiento</th><th scope="col" style="padding: 6px">Fuente</th></tr></thead>
+            <tbody><sc-for list="{{ f.ensayos }}" as="e" hint-placeholder-count="3"><tr style="border-top: 1px solid #E2E6DC"><td style="padding: 6px">{{ e.loc }}</td><td style="padding: 6px">{{ e.ciclo }}</td><td style="padding: 6px; text-align: right">{{ e.rinde }}</td><td style="padding: 6px; font-size: 13px; color: #5B6357">{{ e.fuente }}</td></tr></sc-for></tbody>
+          </table>
+        </sc-if>
+        <p style="margin: 0; font-size: 12px; color: #5B6357">Cultivares y ensayos de ejemplo para el prototipo.</p>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":760}}'>
+const CATALOGO = [
+  { id: 'c1', especie: 'Soja', nombre: 'Pampa 46', ciclo: 'GM IV corto', registro: 'EJ-4601', condicion: 'Transgénica · tolerante a glifosato', caract: 'Hábito indeterminado; buena tolerancia a vuelco; resistente a cancro del tallo.', ensayos: [['Casilda', '2024/25', 3910], ['Firmat', '2024/25', 3780], ['Casilda', '2025/26', 3650]] },
+  { id: 'c2', especie: 'Soja', nombre: 'Pampa 52', ciclo: 'GM V', registro: 'EJ-5202', condicion: 'Transgénica · tolerante a glifosato', caract: 'Hábito indeterminado; buen comportamiento en siembras tardías.', ensayos: [['Arequito', '2025/26', 3540]] },
+  { id: 'c3', especie: 'Soja', nombre: 'Pampa 62 STS', ciclo: 'GM VI', registro: 'EJ-6203', condicion: 'Transgénica · STS', caract: 'Pensado para soja de segunda; tolerancia a sulfonilureas.', ensayos: [] },
+  { id: 'c4', especie: 'Maíz', nombre: 'Litoral 125', ciclo: '125 días relativos', registro: 'EJ-1251', condicion: 'Híbrido simple · Bt y RR', caract: 'Alto potencial en ambientes de loma; buena estabilidad.', ensayos: [['Casilda', '2024/25', 10200], ['Firmat', '2025/26', 9850]] },
+  { id: 'c5', especie: 'Maíz', nombre: 'Litoral 118', ciclo: '118 días relativos', registro: 'EJ-1182', condicion: 'Híbrido simple · Bt', caract: 'Ciclo intermedio para siembras tardías.', ensayos: [['Arequito', '2025/26', 9400]] },
+  { id: 'c6', especie: 'Trigo', nombre: 'Austral 7', ciclo: 'Intermedio', registro: 'EJ-0707', condicion: 'Convencional', caract: 'Calidad panadera grupo 2; buena sanidad de hoja.', ensayos: [['Casilda', '2025', 4100]] },
+  { id: 'c7', especie: 'Trigo', nombre: 'Austral 9', ciclo: 'Largo', registro: 'EJ-0909', condicion: 'Convencional', caract: 'Alto potencial en siembras tempranas.', ensayos: [['Firmat', '2025', 4350]] },
+  { id: 'c8', especie: 'Girasol', nombre: 'Sol 220', ciclo: 'Intermedio', registro: 'EJ-2200', condicion: 'Híbrido · alto oleico', caract: 'Tolerante a imidazolinonas.', ensayos: [['Venado Tuerto', '2025/26', 2600]] }
+];
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { especie: '', texto: '', localidad: '', aplicado: { especie: '', texto: '', localidad: '' }, ficha: '' }; }
+  renderVals() {
+    const app = this.props.app || { modo: 'normal', aviso: () => {} };
+    const s = this.state;
+    const a = s.aplicado;
+    const res = CATALOGO.filter(c => (!a.especie || c.especie === a.especie) && (!a.texto || (c.nombre + ' ' + c.registro).toLowerCase().indexOf(a.texto.toLowerCase()) >= 0) && (!a.localidad || c.ensayos.some(e => e[0] === a.localidad)));
+    const fc = CATALOGO.find(c => c.id === s.ficha);
+    const modo = app.modo;
+    return {
+      especie: s.especie, texto: s.texto, localidad: s.localidad,
+      onEspecie: e => this.setState({ especie: e.target.value }), onTexto: e => this.setState({ texto: e.target.value }), onLocalidad: e => this.setState({ localidad: e.target.value }),
+      buscar: e => { e.preventDefault(); this.setState({ aplicado: { especie: s.especie, texto: s.texto, localidad: s.localidad } }); },
+      limpiar: () => this.setState({ especie: '', texto: '', localidad: '', aplicado: { especie: '', texto: '', localidad: '' } }),
+      cargando: modo === 'cargando', conError: modo === 'error', tres: 3, falso: false,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      sinResultados: modo === 'vacio' || (modo === 'normal' && res.length === 0), hayResultados: modo === 'normal' && res.length > 0,
+      resultados: res.map(c => ({ especie: c.especie, ciclo: c.ciclo, nombre: c.nombre, condicion: c.condicion, ensayosTexto: c.ensayos.length ? c.ensayos.length + (c.ensayos.length === 1 ? ' ensayo' : ' ensayos') + ' · último ' + c.ensayos[c.ensayos.length - 1][2].toLocaleString('es-AR') + ' kg/ha' : 'Sin ensayos registrados',
+        estilo: 'font: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; border: 1px solid #E2E6DC; background: #FFFFFF; color: #1C2419; cursor: pointer',
+        ver: () => this.setState({ ficha: c.id }) })),
+      hayFicha: !!fc, cerrar: () => this.setState({ ficha: '' }),
+      f: fc ? { especie: fc.especie, registro: fc.registro, nombre: fc.nombre, condicion: fc.condicion, ciclo: fc.ciclo, caracteristicas: fc.caract, sinEnsayos: fc.ensayos.length === 0, conEnsayos: fc.ensayos.length > 0, ensayos: fc.ensayos.map(e => ({ loc: e[0], ciclo: e[1], rinde: e[2].toLocaleString('es-AR') + ' kg/ha', fuente: 'Red de ensayos (ejemplo)' })) } : { especie: '', registro: '', nombre: '', condicion: '', ciclo: '', caracteristicas: '', sinEnsayos: false, conEnsayos: false, ensayos: [] }
+    };
+  }
+}
+</script>
+</body>
+</html>

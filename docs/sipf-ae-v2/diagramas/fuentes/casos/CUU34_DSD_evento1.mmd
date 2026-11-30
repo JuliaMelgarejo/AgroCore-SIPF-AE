@@ -1,0 +1,51 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarSeguimiento
+    participant sv as sv:«Service»<br/>ServicioConsultarSeguimiento
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    participant pl as pl:Planificacion
+    participant seg as seg:Seguimiento
+    Note over UI: UI recibe del actor: idCampania
+    UI->>+c: consultarSeguimiento(idCampania :<br/>Integer)
+    c->>+sv: consultarSeguimiento(idCampania :<br/>Integer)
+    sv->>+usuarioLogueado: habilitaPrestacion("seguimiento")
+    usuarioLogueado->>+cuenta: habilitaPrestacion(prestacion : String)
+    cuenta->>+planVigente: incluyePrestacion(prestacion : String)
+    planVigente-->>-cuenta: «habilitada : Boolean»
+    cuenta-->>-usuarioLogueado: «habilitada : Boolean»
+    usuarioLogueado-->>-sv: «habilitada : Boolean»
+    sv->>+caDao: getOne(idCampania : Integer)
+    caDao-->>-sv: «cp : Campania»
+    sv->>+cp: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    cp-->>-sv: «accesible : Boolean»
+    opt habilitada AND accesible
+        loop Para cada pl sembrada de cp
+            sv->>+pl: getSeguimiento()
+            pl-->>-sv: «seg : Seguimiento»
+            sv->>+seg: getEtapaFenologica()
+            seg-->>-sv: «etapaFenologica : String»
+            sv->>+seg: getFechaProximaEtapa()
+            seg-->>-sv: «fechaProximaEtapa : Date»
+            sv->>+seg: getLluviaAcumuladaMm()
+            seg-->>-sv: «lluviaAcumuladaMm : Real»
+            sv->>+seg: getLluviaNormalMm()
+            seg-->>-sv: «lluviaNormalMm : Real»
+            sv->>+seg: getMargenActualizadoUsdHa()
+            seg-->>-sv: «margenActualizadoUsdHa : Real»
+            sv->>+seg: getPrecioIndiferenciaUsdT()
+            seg-->>-sv: «precioIndiferenciaUsdT : Real»
+            sv->>+seg: getRendimientoReestimadoP50()
+            seg-->>-sv: «rendimientoReestimadoP50 : Real»
+            sv->>+seg: getAlertasActivas()
+            seg-->>-sv: «alertas : Alerta[*]»
+            sv->>+seg: getFechaActualizacion()
+            seg-->>-sv: «fechaActualizacion : Date»
+        end
+    end
+    sv-->>-c: «seguimientos : Seguimiento[*]»
+    c-->>-UI: «seguimientos : Seguimiento[*]»
+    Note over UI: UI muestra al actor: por lote: etapa<br/>actual y próxima + lluvia acumulada vs.<br/>normal + margen actualizado + precio de<br/>indiferencia + rendimiento reestimado +<br/>alertas + fecha del último dato

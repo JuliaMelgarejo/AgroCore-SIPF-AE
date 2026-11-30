@@ -1,0 +1,68 @@
+classDiagram
+    direction LR
+    class ControladorGenerarPrediccion {
+      +prepararPrediccion(idPlanificacion : Integer, nombre : String) Boolean
+      +ejecutarPrediccion() Prediccion
+    }
+    class ServicioGenerarPrediccion {
+      <<Service>>
+      -nombre : String
+      -pl : Planificacion
+      -modeloActual : Modelo
+      +prepararPrediccion(idPlanificacion : Integer, nombre : String) Boolean
+      +ejecutarPrediccion() Prediccion
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +getOne(idPlanificacion : Integer) Planificacion
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +tieneEntradasCompletas() Boolean
+      +getSupuestos() SupuestoEconomico
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class ModeloDao {
+      <<Repository>>
+      +buscarHabilitadoPorEspecie(idEspecie : Integer) Modelo
+    }
+    class Modelo {
+      -idModelo : Integer = QQ@Id @GeneratedValueQQ
+      +estimar(pl : Planificacion) Real[3]
+    }
+    class SupuestoEconomico {
+      -idSupuesto : Integer = QQ@Id @GeneratedValueQQ
+      +calcularMargenBruto(rendimientoP50 : Real) Real
+      +calcularRendimientoIndiferencia() Real
+    }
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, pl : Planificacion, entradas : String, rendimientos : Real[3], margen : Real, indiferencia : Real, version : String)
+    }
+    class PrediccionDao {
+      <<Repository>>
+      +save(pred : Prediccion)
+    }
+    ControladorGenerarPrediccion "1" --> "1" ServicioGenerarPrediccion : -servicio
+    ServicioGenerarPrediccion "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioGenerarPrediccion "*" --> "0..1" Planificacion : -pl
+    ServicioGenerarPrediccion "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioGenerarPrediccion "*" --> "0..1" ModeloDao : -mDao
+    ServicioGenerarPrediccion "*" --> "0..1" Modelo : -modeloActual
+    ServicioGenerarPrediccion "*" --> "0..1" SupuestoEconomico : -sup
+    ServicioGenerarPrediccion "*" --> "0..1" Prediccion : -pred
+    ServicioGenerarPrediccion "*" --> "0..1" PrediccionDao : -pdDao

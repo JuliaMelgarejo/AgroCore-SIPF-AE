@@ -1,0 +1,32 @@
+classDiagram
+    direction TB
+    class ControladorDelimitarPoligono {
+      +iniciar(ubicacion : String, contenedor : Poligono, vecinos : Poligono[*]) String
+      +validarPoligono(geometria : String, esArchivo : Boolean) Real
+    }
+    class ServicioDelimitarPoligono {
+      <<Service>>
+      +iniciar(ubicacion : String, contenedor : Poligono, vecinos : Poligono[*]) String
+      +validarPoligono(geometria : String, esArchivo : Boolean) Real
+    }
+    class ProveedorMapas {
+      <<Adapter>>
+      +obtenerTeselasSatelitales(ubicacion : String) String
+    }
+    class ImportadorGeometria {
+      <<Adapter>>
+      +convertir(archivo : String) String
+    }
+    class Poligono {
+      +create(geometria : String)
+      +esValido() Boolean
+      +contiene(pol : Poligono) Boolean
+      +seSuperponeCon(pol : Poligono) Boolean
+      +calcularSuperficieHa() Real
+    }
+    ControladorDelimitarPoligono "1" --> "1" ServicioDelimitarPoligono : -servicio
+    ServicioDelimitarPoligono "*" --> "0..1" ProveedorMapas : -mapa
+    ServicioDelimitarPoligono "*" --> "0..1" ImportadorGeometria : -imp
+    ServicioDelimitarPoligono "*" --> "0..1" Poligono : -pol
+    ServicioDelimitarPoligono "*" --> "0..1" Poligono : -contenedor
+    ServicioDelimitarPoligono "*" --> "0..1" Poligono : -v

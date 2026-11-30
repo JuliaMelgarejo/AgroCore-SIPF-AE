@@ -1,0 +1,112 @@
+classDiagram
+    direction LR
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -cicloAgricola : String
+      -estado : String
+      -fechaAlta : Date
+      -fechaCierre : Date
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      -fechaSiembra : Date
+      -densidadSiembra : Real
+      -superficieSembradaHa : Real
+      -antecesor : String
+      -estadoSiembra : String
+      -version : Integer
+      -fechaModificacion : Date
+    }
+    class SupuestoEconomico {
+      -idSupuesto : Integer = QQ@Id @GeneratedValueQQ
+      -precioVentaUsdT : Real
+      -origenPrecio : String
+      -gastosComercializacionPct : Real
+      -gastosComercializacionUsdT : Real
+      -costosDirectosUsdHa : Real
+      -costoAlquilerUsdHa : Real
+      -precioAlquilerQqHa : Real
+      -precioConversionUsdT : Real
+      -fuenteConversion : String
+      -fechaReferencias : Date
+    }
+    class AplicacionInsumo {
+      -idAplicacion : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -dosis : Real
+      -unidad : String
+      -costoUsdHa : Real
+    }
+    class Insumo {
+      -idInsumo : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -tipo : String
+      -unidad : String
+    }
+    class Cosecha {
+      -idCosecha : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -superficieCosechadaHa : Real
+      -rendimientoKgHa : Real
+      -humedadPct : Real
+      -rendimientoBaseKgHa : Real
+      -adversidades : String
+      -esFinal : Boolean
+    }
+    class Especie {
+      -idEspecie : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -familia : String
+      -temperaturaBase : Real
+      -humedadBasePct : Real
+    }
+    class Cultivar {
+      -idCultivar : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -numeroRegistro : String
+      -condicionGenetica : String
+      -ciclo : String
+      -composicionGrano : String
+      -estresTermico : String
+    }
+    class Ensayo {
+      -idEnsayo : Integer = QQ@Id @GeneratedValueQQ
+      -localidad : String
+      -cicloAgricola : String
+      -rendimientoKgHa : Real
+      -fuente : String
+    }
+    class Cuenta
+    style Cuenta fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Establecimiento
+    style Establecimiento fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Lote
+    style Lote fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Prediccion
+    style Prediccion fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Modelo
+    style Modelo fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Seguimiento
+    style Seguimiento fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class ObservacionCampo
+    style ObservacionCampo fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class RecomendacionExterna
+    style RecomendacionExterna fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    Cuenta "1" -- "0..*" Campania : campanias
+    Campania "*" --> "1" Especie : especie
+    Campania "1" *-- "1..*" Planificacion : planificaciones
+    Campania "*" --> "0..*" Establecimiento : candidatos
+    Planificacion "*" --> "1" Lote : lote
+    Planificacion "*" --> "1" Cultivar : cultivar
+    Cultivar "*" --> "1" Especie : especie
+    Cultivar "1" -- "0..*" Ensayo : ensayos
+    Planificacion "1" *-- "0..1" SupuestoEconomico : supuestos
+    Planificacion "1" *-- "0..*" AplicacionInsumo : aplicaciones
+    AplicacionInsumo "*" --> "1" Insumo : insumo
+    Planificacion "1" *-- "0..*" Cosecha : cosechas
+    Planificacion "1" -- "0..*" Prediccion : predicciones
+    Modelo "*" --> "1" Especie : especie
+    Planificacion "1" *-- "0..1" Seguimiento : seguimiento
+    Planificacion "1" *-- "0..*" ObservacionCampo : observaciones
+    Planificacion "1" -- "0..*" RecomendacionExterna : recomendaciones

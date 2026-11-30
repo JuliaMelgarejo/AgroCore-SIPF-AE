@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorEvaluarAlquiler
+    participant sv as sv:«Service»<br/>ServicioEvaluarAlquiler
+    participant lc as lc:Lote
+    participant pl as pl:Planificacion
+    participant sup as sup:SupuestoEconomico
+    Note over UI: UI recibe del actor: por lote agrícola:<br/>idCultivar + fechaSiembra +<br/>densidadSiembra + supuestos económicos
+    UI->>+c: completarLotes(datos : String)
+    c->>+sv: completarLotes(datos : String)
+    loop Para cada lc agrícola de cand
+        sv->>+lc: crearPlanificacion(cp : Campania, datos<br/>: String)
+        lc->>pl: create(datos : String)
+        lc-->>-sv: «pl : Planificacion»
+        sv->>+pl: getSupuestos()
+        pl-->>-sv: «sup : SupuestoEconomico»
+        sv->>sup: convertirAlquiler(precioQqHa : Real,<br/>precioSojaUsdT : Real, fuente : String)
+        Note over sup: RN13: futuro de A3 Mercados de la<br/>posición de pago o, si no hay dato,<br/>pizarra BCR del día
+    end
+    sv-->>-c: «validos : Boolean»
+    c-->>-UI: «validos : Boolean»
+    Note over UI: UI muestra al actor: planificaciones de<br/>los lotes agrícolas con el alquiler en<br/>USD/ha

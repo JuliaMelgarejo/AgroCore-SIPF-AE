@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarAplicacion
+    participant sv as sv:«Service»<br/>ServicioRegistrarAplicacion
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    participant pl as pl:Planificacion
+    participant inDao as inDao:«Repository»<br/>InsumoDao
+    participant ins as ins:Insumo
+    Note over UI: UI recibe del actor: idCampania + idLote<br/>+ idInsumo + fecha + dosis + unidad +<br/>costoUsdHa
+    UI->>+c: ingresarAplicacion(idCampania : Integer,<br/>idLote : Integer, idInsumo : Integer,<br/>fecha : Date, dosis : Real, unidad :<br/>String, costoUsdHa : Real)
+    c->>+sv: ingresarAplicacion(idCampania : Integer,<br/>idLote : Integer, idInsumo : Integer,<br/>fecha : Date, dosis : Real, unidad :<br/>String, costoUsdHa : Real)
+    sv->>+plDao: buscarPorCampaniaYLote(idCampania :<br/>Integer, idLote : Integer)
+    plDao-->>-sv: «pl : Planificacion»
+    sv->>+pl: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    pl-->>-sv: «accesible : Boolean»
+    sv->>+inDao: getOne(idInsumo : Integer)
+    inDao-->>-sv: «ins : Insumo»
+    sv->>+ins: admiteUnidad(unidad : String)
+    ins-->>-sv: «unidadValida : Boolean»
+    Note over sv: valida = accesible AND unidadValida AND<br/>fecha <= hoy AND dosis > 0 AND<br/>costoUsdHa >= 0
+    sv-->>-c: «valida : Boolean»
+    c-->>-UI: «valida : Boolean»
+    Note over UI: UI muestra al actor: aplicación a<br/>confirmar, o los datos a corregir

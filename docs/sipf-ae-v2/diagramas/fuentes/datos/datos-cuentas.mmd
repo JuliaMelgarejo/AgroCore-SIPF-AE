@@ -1,0 +1,85 @@
+classDiagram
+    direction LR
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      -estado : String
+      -fechaAlta : Date
+      -prediccionRapidaUsada : Boolean
+      -altasCicloActual : Integer
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -apellido : String
+      -cuit : String
+      -email : String
+      -password : String
+      -telefono : String
+      -rol : String
+      -estado : String
+      -fechaAceptacionTyC : Date
+      -tokenRestablecimiento : String
+      -vencimientoToken : Date
+    }
+    class Sesion {
+      -idSesion : Integer = QQ@Id @GeneratedValueQQ
+      -fechaInicio : Date
+      -ultimaActividad : Date
+      -estado : String
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -precioMensualUsd : Real
+      -prestaciones : String[*]
+      -limiteCampaniasActivas : Integer
+      -limiteAltasPorCiclo : Integer
+      -limiteEscenariosPorCampania : Integer
+      -maxUsuarios : Integer
+      -formatosHabilitados : String[*]
+      -periodoFacturacion : String
+    }
+    class Suscripcion {
+      -idSuscripcion : Integer = QQ@Id @GeneratedValueQQ
+      -estado : String
+      -fechaInicio : Date
+      -fechaFinPeriodo : Date
+      -renovacionAutomatica : Boolean
+      -fechaBaja : Date
+    }
+    class Pago {
+      -idPago : Integer = QQ@Id @GeneratedValueQQ
+      -monto : Real
+      -fecha : Date
+      -estado : String
+      -referencia : String
+    }
+    class CredencialApi {
+      -idCredencial : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -prefijo : String
+      -hashClave : String
+      -fechaAlta : Date
+      -estado : String
+      -ultimoUso : Date
+    }
+    class Establecimiento
+    style Establecimiento fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Campania
+    style Campania fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class AvisoAlquiler
+    style AvisoAlquiler fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class ConsultaContacto
+    style ConsultaContacto fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    Cuenta "1" *-- "1..5" Usuario : integra
+    Cuenta "*" --> "1" Plan : planVigente
+    Cuenta "1" *-- "0..*" Suscripcion : suscripciones
+    Suscripcion "*" --> "1" Plan : plan
+    Suscripcion "*" --> "0..1" Plan : planPendiente
+    Suscripcion "1" *-- "1..*" Pago : pagos
+    Usuario "1" *-- "0..1" Sesion : sesionActiva
+    Cuenta "1" *-- "0..*" CredencialApi : credenciales
+    Cuenta "1" -- "0..*" Establecimiento : establecimientos
+    Cuenta "1" -- "0..*" Campania : campanias
+    AvisoAlquiler "*" --> "1" Usuario : publicante
+    ConsultaContacto "*" --> "1" Usuario : interesado

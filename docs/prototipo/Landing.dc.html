@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AgroCore · inicio público</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #FFFFFF">
+
+  <header style="position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(16px, 4vw, 40px); background: rgba(17, 41, 20, 0.96); color: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="13" height="13" rx="2" fill="#F2B53A"></rect><rect x="16" y="1" width="13" height="13" rx="2" fill="#2E6B37" stroke="#F2B53A" stroke-width="1.5"></rect><rect x="1" y="16" width="13" height="13" rx="2" fill="#8A6A45"></rect><rect x="16" y="16" width="13" height="13" rx="2" fill="#D9E4D5"></rect></svg>
+      <span style="font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: 0.08em">AGROCORE</span>
+    </div>
+    <sc-if value="{{ noCompacto }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Secciones" style="display: flex; gap: 26px; font-family: Poppins, Arial, sans-serif; font-size: 14px; letter-spacing: 0.04em">
+        <a href="#que-hace" style="color: #FFFFFF; text-decoration: none">QUÉ HACE</a>
+        <a href="#como-funciona" style="color: #FFFFFF; text-decoration: none">CÓMO FUNCIONA</a>
+        <a href="#alquileres" style="color: #FFFFFF; text-decoration: none">ALQUILERES</a>
+        <a href="#planes" style="color: #FFFFFF; text-decoration: none">PLANES</a>
+      </nav>
+    </sc-if>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <sc-if value="{{ noCompacto }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ irRegistro }}" style="font: inherit; font-family: Poppins, Arial, sans-serif; font-size: 14px; min-height: 40px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px; background: transparent; color: #FFFFFF; cursor: pointer">Crear cuenta</button></sc-if>
+      <button type="button" onClick="{{ irIngresar }}" style="font: inherit; font-family: Poppins, Arial, sans-serif; font-weight: 600; font-size: 14px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #F2B53A; color: #1C2419; cursor: pointer">Iniciar sesión</button>
+    </div>
+  </header>
+
+  <section aria-label="Presentación" style="display: flex; flex-wrap: wrap; background: #133019">
+    <div style="position: relative; flex: 999 1 560px; min-height: 560px; overflow: hidden">
+      <img src="/_blob/363d27a6dad6ddb447752759881ba6d7" alt="" style="{{ estFondo }}">
+      <div style="position: absolute; inset: 0; background: rgba(10, 28, 14, 0.35)"></div>
+      <svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+        <polygon points="18,14 46,12 48,38 20,40" vector-effect="non-scaling-stroke" style="{{ lote1 }}"></polygon>
+        <polygon points="46,12 78,10 80,36 48,38" vector-effect="non-scaling-stroke" style="{{ lote2 }}"></polygon>
+        <polygon points="20,40 48,38 50,64 22,66" vector-effect="non-scaling-stroke" style="{{ lote3 }}"></polygon>
+        <polygon points="48,38 80,36 82,62 50,64" vector-effect="non-scaling-stroke" style="{{ lote4 }}"></polygon>
+      </svg>
+      <div aria-hidden="true" style="{{ estEscaneo }}"></div>
+      <div aria-hidden="true" style="{{ estTarjetaRinde }}">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #5B6357">LOTE EL BAJO · SOJA</span>
+        <span style="font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 22px; color: #24502B">3.600 kg/ha</span>
+        <span style="position: relative; display: block; height: 14px; border-radius: 7px; background: #EEF1EA; overflow: hidden"><span style="{{ estBarraRinde }}"></span></span>
+        <span style="font-size: 12px; color: #5B6357">Rango probable 2.900 a 4.200 kg/ha</span>
+      </div>
+      <div aria-hidden="true" style="{{ estTarjetaMargen }}">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #5B6357">MARGEN BRUTO P50</span>
+        <span style="font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 22px; color: #24502B">USD 530/ha</span>
+      </div>
+      <div aria-hidden="true" style="{{ estAlerta }}">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: #E5484D"></span>
+        <span>Alerta: déficit hídrico en Ruta 33</span>
+      </div>
+      <div style="position: absolute; left: clamp(16px, 4vw, 40px); right: clamp(16px, 4vw, 40px); bottom: 32px; display: flex; flex-direction: column; gap: 14px; max-width: 640px; color: #FFFFFF">
+        <span style="font-family: Poppins, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em">PREDICCIÓN · SIMULACIÓN · SEGUIMIENTO · ALQUILERES</span>
+        <h1 style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.08">Decidí cada lote con números antes de sembrar.</h1>
+        <p style="margin: 0; font-size: 18px; color: #E6EEE3">Rinde y margen probables por lote, escenarios de precio y costo, alertas diarias del clima y el mercado, y campos en alquiler evaluados lote por lote.</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ irRegistro }}" style="font: inherit; font-family: Poppins, Arial, sans-serif; font-weight: 600; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #F2B53A; color: #1C2419; cursor: pointer">Empezar gratis</button>
+          <button type="button" onClick="{{ irIngresar }}" style="font: inherit; font-family: Poppins, Arial, sans-serif; min-height: 48px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 999px; background: transparent; color: #FFFFFF; cursor: pointer">Ya tengo cuenta</button>
+        </div>
+      </div>
+    </div>
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column">
+      <div style="position: relative; flex: 1 1 280px; min-height: 260px; overflow: hidden">
+        <img src="/_blob/2a0f2f30ca67a6922fb87931d99b33f0" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+        <div style="position: absolute; inset: 0; background: rgba(10, 28, 14, 0.38)"></div>
+        <div style="position: absolute; top: 18px; left: 18px; right: 18px; color: #FFFFFF; font-family: Poppins, Arial, sans-serif"><span style="display: block; font-size: 15px">SEGUIMIENTO DIARIO · ALERTAS</span><span style="display: block; font-weight: 700; font-size: 16px">HELADA, CALOR, SEQUÍA Y PRECIO</span></div>
+      </div>
+      <div style="position: relative; flex: 1 1 280px; min-height: 260px; overflow: hidden">
+        <img src="/_blob/8a86c37d3fe46524cbb056afb1354df7" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+        <div style="position: absolute; inset: 0; background: rgba(10, 28, 14, 0.38)"></div>
+        <div style="position: absolute; top: 18px; left: 18px; right: 18px; color: #FFFFFF; font-family: Poppins, Arial, sans-serif"><span style="display: block; font-size: 15px">MERCADO DE ALQUILERES · SANTA FE</span><span style="display: block; font-weight: 700; font-size: 16px">EVALUÁ ANTES DE ALQUILAR</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-hace" aria-labelledby="t-que" style="display: flex; flex-direction: column; gap: 22px; padding: 56px clamp(16px, 4vw, 40px)">
+    <div style="display: flex; flex-direction: column; gap: 6px; max-width: 760px">
+      <span style="font-family: Poppins, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; color: #5B6357">QUÉ HACE AGROCORE</span>
+      <h2 id="t-que" style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: clamp(26px, 3vw, 34px); color: #3E7B45">Todo lo que necesitás para decidir la campaña, en un mapa</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
+      <sc-for list="{{ tarjetas }}" as="t" hint-placeholder-count="4">
+        <article style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; aspect-ratio: 4 / 3; overflow: hidden">
+            <img src="{{ t.img }}" alt="" style="width: 100%; height: 100%; object-fit: cover">
+            <span style="position: absolute; left: 0; top: 0; padding: 4px 10px; background: #254629; color: #FFFFFF; font-size: 14px">{{ t.etiqueta }}</span>
+          </div>
+          <span style="font-size: 14px; color: #5B6357">{{ t.antetitulo }}</span>
+          <h3 style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.15; color: #3E7B45">{{ t.titulo }}</h3>
+          <p style="margin: 0; color: #5B6357">{{ t.texto }}</p>
+        </article>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="como-funciona" aria-labelledby="t-como" style="display: flex; flex-direction: column; gap: 22px; padding: 56px clamp(16px, 4vw, 40px); background: #F6F7F3">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: Poppins, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; color: #5B6357">CÓMO FUNCIONA</span>
+      <h2 id="t-como" style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: clamp(26px, 3vw, 34px); color: #3E7B45">Tres pasos, del mapa al margen</h2>
+    </div>
+    <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+      <sc-for list="{{ pasos }}" as="p" hint-placeholder-count="3">
+        <li style="display: flex; flex-direction: column; gap: 10px; padding: 22px; background: #FFFFFF; border: 1px solid #E2E6DC; border-radius: 14px">
+          <span style="width: 44px; height: 44px; border-radius: 22px; background: #F2B53A; color: #1C2419; display: inline-flex; align-items: center; justify-content: center; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 18px">{{ p.n }}</span>
+          <h3 style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 600; font-size: 19px; color: #24502B">{{ p.titulo }}</h3>
+          <p style="margin: 0; color: #5B6357">{{ p.texto }}</p>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <section id="alquileres" aria-labelledby="t-alq" style="display: flex; flex-direction: column; gap: 22px; padding: 56px clamp(16px, 4vw, 40px)">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 6px; max-width: 720px">
+        <span style="font-family: Poppins, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; color: #5B6357">MERCADO DE ALQUILERES</span>
+        <h2 id="t-alq" style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: clamp(26px, 3vw, 34px); color: #3E7B45">Campos publicados en la zona</h2>
+        <p style="margin: 0; color: #5B6357">Publicar y consultar es gratis. La ubicación exacta y el contacto se comparten cuando el dueño acepta tu consulta.</p>
+      </div>
+      <button type="button" onClick="{{ irIngresar }}" style="font: inherit; font-family: Poppins, Arial, sans-serif; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #254629; color: #FFFFFF; cursor: pointer">Ingresá para ver los avisos</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
+      <sc-for list="{{ campos }}" as="c" hint-placeholder-count="4">
+        <article style="display: flex; flex-direction: column; gap: 4px">
+          <div style="position: relative; aspect-ratio: 4 / 3; overflow: hidden">
+            <img src="{{ c.img }}" alt="" style="width: 100%; height: 100%; object-fit: cover">
+            <span style="position: absolute; left: 0; top: 0; padding: 4px 10px; background: #254629; color: #FFFFFF; font-size: 14px">Santa Fe</span>
+          </div>
+          <span style="margin-top: 8px; font-size: 14px; color: #5B6357">{{ c.zona }}</span>
+          <h3 style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1; color: #3E7B45">{{ c.nombre }}</h3>
+          <span style="color: #696969">{{ c.ha }} Ha · {{ c.precio }}</span>
+        </article>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: #5B6357">Avisos de ejemplo.</span>
+  </section>
+
+  <section id="planes" aria-labelledby="t-planes" style="display: flex; flex-direction: column; gap: 22px; padding: 56px clamp(16px, 4vw, 40px); background: #133019; color: #FFFFFF">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: Poppins, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; color: #F2B53A">PLANES</span>
+      <h2 id="t-planes" style="margin: 0; font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: clamp(26px, 3vw, 34px)">Empezá gratis y crecé cuando lo necesites</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px">
+      <sc-for list="{{ planes }}" as="p" hint-placeholder-count="4">
+        <article style="{{ p.caja }}">
+          <span style="font-family: Poppins, Arial, sans-serif; font-weight: 600; font-size: 18px">{{ p.nombre }}</span>
+          <span style="font-family: Poppins, Arial, sans-serif; font-weight: 700; font-size: 30px">{{ p.precio }}<span style="font-family: 'Source Sans 3', Arial; font-weight: 400; font-size: 14px; opacity: 0.8"> {{ p.periodo }}</span></span>
+          <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; flex: 1"><sc-for list="{{ p.rasgos }}" as="r" hint-placeholder-count="3"><li>{{ r }}</li></sc-for></ul>
+          <button type="button" onClick="{{ irRegistro }}" style="{{ p.boton }}">{{ p.botonTexto }}</button>
+        </article>
+      </sc-for>
+    </div>
+    <span style="font-size: 13px; color: #D9E4D5">Precios mensuales en dólares, sin impuestos. Pagás con Mercado Pago y cancelás cuando quieras.</span>
+  </section>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 28px clamp(16px, 4vw, 40px); background: #0E2211; color: #D9E4D5; font-size: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-family: Poppins, Arial, sans-serif; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF">AGROCORE</span>
+      <span>SIPF-AE · Rosario, Santa Fe</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span>contacto@agrocore.ar</span>
+      <span>Las predicciones ayudan a decidir; no reemplazan el asesoramiento agronómico.</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1440,"height":2900}}'>
+const FASES = 8;
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { fase: 0 }; }
+  componentDidMount() {
+    let quieto = false;
+    try { quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (quieto) { this.setState({ fase: 5 }); return; }
+    this.t = setInterval(() => this.setState(st => ({ fase: (st.fase + 1) % FASES })), 1300);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const app = this.props.app || { compacto: false, go: () => {} };
+    const f = this.state.fase;
+    const colores = ['#9BC53D', '#F2B53A', '#D9783F', '#3FB5A9'];
+    const lote = i => 'fill: ' + colores[i] + '; fill-opacity: ' + (f > i ? 0.55 : 0) + '; stroke: #FFFFFF; stroke-width: 2px; stroke-dasharray: ' + (f > i ? '0' : '6 4') + '; stroke-opacity: ' + (f >= i ? 0.95 : 0.35) + '; transition: fill-opacity 0.9s ease, stroke-opacity 0.6s ease';
+    const tarjeta = (vis, pos) => 'position: absolute; ' + pos + ' display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 190px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); transition: opacity 0.6s ease, transform 0.6s ease; opacity: ' + (vis ? 1 : 0) + '; transform: translateY(' + (vis ? 0 : 12) + 'px)';
+    return {
+      noCompacto: !app.compacto,
+      irIngresar: () => app.go('acceso'), irRegistro: () => app.go('acceso', { modo: 'registro' }),
+      estFondo: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.3s linear; transform: scale(' + (1.04 + f * 0.012).toFixed(3) + ')',
+      lote1: lote(0), lote2: lote(1), lote3: lote(2), lote4: lote(3),
+      estEscaneo: 'position: absolute; top: 0; bottom: 0; width: 3px; background: #F2B53A; box-shadow: 0 0 24px 8px rgba(242, 181, 58, 0.45); transition: left 1.3s linear, opacity 0.4s; left: ' + Math.min(f, 4) * 22 + '%; opacity: ' + (f < 5 ? 0.9 : 0),
+      estTarjetaRinde: tarjeta(f >= 4, 'top: 12%; left: 8%;'),
+      estBarraRinde: 'position: absolute; top: 0; bottom: 0; left: 18%; border-radius: 7px; background: #9BC53D; transition: width 0.9s ease; width: ' + (f >= 5 ? 58 : 0) + '%',
+      estTarjetaMargen: tarjeta(f >= 5, 'top: 12%; right: 8%;'),
+      estAlerta: 'position: absolute; top: 44%; right: 10%; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: #FFFFFF; color: #1C2419; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); transition: opacity 0.5s ease, transform 0.5s ease; opacity: ' + (f >= 6 ? 1 : 0) + '; transform: scale(' + (f >= 6 ? 1 : 0.9) + ')',
+      tarjetas: [
+        { img: '/_blob/ec37ea7ee45594413ad9e0e46ea9dfb4', etiqueta: 'Predicción', antetitulo: 'Rinde y margen por lote', titulo: 'Sabé cuánto podés ganar', texto: 'Rango probable de rinde (P10, P50 y P90) y margen bruto con tus costos, el clima y el suelo de cada lote.' },
+        { img: '/_blob/2a0f2f30ca67a6922fb87931d99b33f0', etiqueta: 'Escenarios', antetitulo: 'Precio, costos, densidad y fecha', titulo: 'Probá antes de decidir', texto: 'Cambiá un supuesto y mirá al instante cómo se mueve el margen y el rinde que cubre los costos.' },
+        { img: '/_blob/8a86c37d3fe46524cbb056afb1354df7', etiqueta: 'Seguimiento', antetitulo: 'Todos los días, durante la campaña', titulo: 'Enterate a tiempo', texto: 'Lluvia frente a la normal, etapa del cultivo, rinde reestimado y alertas de helada, calor, sequía o precio.' },
+        { img: '/_blob/363d27a6dad6ddb447752759881ba6d7', etiqueta: 'Alquileres', antetitulo: 'Publicá o buscá campos', titulo: 'Alquilá con números', texto: 'Evaluá un campo publicado lote por lote, con su suelo y tu margen esperado, antes de consultar.' }
+      ],
+      pasos: [
+        { n: 1, titulo: 'Dibujá tus lotes', texto: 'Marcá el establecimiento y sus lotes sobre el mapa. Tomamos el suelo de las cartas del INTA.' },
+        { n: 2, titulo: 'Cargá la campaña', texto: 'Elegí especie, cultivar, fecha y densidad, y tus costos y precio de venta.' },
+        { n: 3, titulo: 'Decidí y seguí', texto: 'Recibí la predicción, simulá escenarios y seguí el lote con alertas hasta la cosecha.' }
+      ],
+      campos: [
+        { img: '/_blob/2a0f2f30ca67a6922fb87931d99b33f0', zona: 'Caseros', nombre: 'Chañar Ladeado', ha: 172, precio: '12 qq soja/ha' },
+        { img: '/_blob/ec37ea7ee45594413ad9e0e46ea9dfb4', zona: 'Caseros', nombre: 'Arteaga', ha: 95, precio: 'USD 320/ha' },
+        { img: '/_blob/8a86c37d3fe46524cbb056afb1354df7', zona: 'Caseros', nombre: 'Bigand', ha: 140, precio: '10 qq soja/ha' },
+        { img: '/_blob/363d27a6dad6ddb447752759881ba6d7', zona: 'Caseros', nombre: 'Los Molinos', ha: 160, precio: '11 qq soja/ha' }
+      ],
+      planes: [
+        ['Plano', 'Gratis', 'sin tarjeta', ['1 predicción rápida', 'Publicar y consultar alquileres'], 'Empezar gratis', false],
+        ['Básico', 'USD 25', 'por mes', ['2 campañas activas', 'Predicciones guardadas', 'Seguimiento con alertas'], 'Elegir Básico', false],
+        ['Profesional', 'USD 60', 'por mes', ['Campañas sin límite', '5 escenarios por campaña', 'Reportes en PDF'], 'Elegir Profesional', true],
+        ['Empresarial', 'USD 150', 'por mes', ['Hasta 5 usuarios', 'Escenarios sin límite', 'Acceso por API'], 'Elegir Empresarial', false]
+      ].map(p => ({ nombre: p[0], precio: p[1], periodo: p[2], rasgos: p[3], botonTexto: p[4],
+        caja: 'display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; ' + (p[5] ? 'background: #FFFFFF; color: #1C2419; box-shadow: 0 0 0 3px #F2B53A' : 'background: #1F4426; color: #FFFFFF'),
+        boton: 'font: inherit; font-family: Poppins, Arial, sans-serif; font-weight: 600; min-height: 44px; border-radius: 999px; cursor: pointer; ' + (p[5] ? 'border: 0; background: #F2B53A; color: #1C2419' : 'border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #FFFFFF') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

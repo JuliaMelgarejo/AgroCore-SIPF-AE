@@ -1,0 +1,34 @@
+classDiagram
+    direction LR
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      -precio : Real
+      -unidadPrecio : String
+      -formaPago : String
+      -tipoContrato : String
+      -plazoCosechas : Integer
+      -dobleCultivoPermitido : Boolean
+      -restricciones : String
+      -disponibleDesde : Date
+      -estado : String
+      -declaracionTitularidad : Boolean
+      -fechaPublicacion : Date
+      -acceso : String
+      -kmRutaAsfaltada : Real
+      -infraestructura : String
+    }
+    class ConsultaContacto {
+      -idConsulta : Integer = QQ@Id @GeneratedValueQQ
+      -mensaje : String
+      -fecha : Date
+      -estado : String
+      -fechaRespuesta : Date
+    }
+    class Establecimiento
+    style Establecimiento fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Usuario
+    style Usuario fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    AvisoAlquiler "*" --> "1" Establecimiento : establecimiento
+    AvisoAlquiler "*" --> "1" Usuario : publicante
+    AvisoAlquiler "1" *-- "0..*" ConsultaContacto : consultas
+    ConsultaContacto "*" --> "1" Usuario : interesado

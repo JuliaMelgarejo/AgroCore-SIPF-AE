@@ -1,0 +1,70 @@
+% !TeX root = ../main.tex
+% Diagrama de despliegue. Se incluye en main.tex inmediatamente después de capitulos/13-diseno.tex.
+% El dibujo está en diagramas/despliegue/despliegue.tex (TikZ, no requiere Inkscape).
+% Usa las bibliotecas calc y babel de TikZ, que se cargan en el preámbulo de main.tex.
+
+\clearpage
+\subsection{Diagrama de despliegue}
+\label{sec:despliegue}
+
+El diagrama de despliegue muestra la configuración física de SIPF-AE en producción: los nodos de hardware, los entornos de ejecución que corren sobre ellos, los artefactos de software que se instalan en cada uno y las vías de comunicación, con su protocolo y puerto.
+
+La plataforma se despliega en un único servidor en la nube. Cada componente corre en su propio contenedor Docker y los contenedores se levantan en conjunto con Docker Compose, lo que es coherente con el costo de infraestructura cloud previsto en los costos operativos (USD 50 por mes). Desde Internet solo se expone el proxy inverso; la aplicación, el servicio de predicción y la base de datos se comunican por la red interna de Docker. Todo el tráfico que sale del servidor viaja cifrado con HTTPS/TLS, como establecen los términos y condiciones (cláusula 5.6).
+
+Los estereotipos «Service», «Repository» y «Adapter», y los nombres de los adaptadores (ProveedorClima, PasarelaPago, ServicioCorreo, entre otros), son los mismos de los diagramas de secuencia de diseño de cada caso de uso.
+
+\clearpage
+\begin{landscape}
+\textbf{Diagrama de despliegue de SIPF-AE}\par\smallskip
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagramas/despliegue/despliegue.tex}}
+\end{center}
+\end{landscape}
+\clearpage
+
+\subsubsection{Nodos y artefactos}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Computadora y dispositivo móvil.} El navegador ejecuta el cliente web de SIPF-AE (React, TypeScript y Tailwind), con diseño adaptable a pantallas chicas. El personal de AgroCore usa el mismo cliente para la consola interna: el administrador de datos actualiza las fuentes externas (CUU24) y el responsable de modelos evalúa y habilita versiones de modelo (CUU25).
+\item \textbf{Servidor de la empresa o cooperativa.} Sistema propio de una cuenta del plan Empresarial que consume la API REST con una credencial de API (CUU32).
+\item \textbf{Servidor en la nube.} Máquina virtual con sistema operativo Linux y Docker Engine. Aloja cinco contenedores:
+  \begin{itemize}[itemsep=1pt,topsep=1pt]
+  \item \textbf{Proxy inverso (Nginx):} único punto de entrada desde Internet. Termina las conexiones HTTPS con el certificado TLS del dominio agrocore.ar y deriva las solicitudes a la aplicación. También recibe las notificaciones de pago que envía Mercado Pago.
+  \item \textbf{Aplicación (Node.js):} artefacto \texttt{sipf-ae-web}, desarrollado con Next.js y TypeScript. Sirve la interfaz web y la API REST, y contiene las capas del diseño: controladores, servicios («Service»), acceso a datos con Drizzle ORM («Repository») y adaptadores de los sistemas externos («Adapter»). La autenticación y el control de sesiones activas se resuelven con Better Auth.
+  \item \textbf{Tareas programadas (cron):} cumple el rol del actor Temporizador. Una vez por día invoca a la aplicación para actualizar el seguimiento de las campañas activas (CUU33).
+  \item \textbf{Predicción (Python 3):} el servicio de predicción ejecuta la versión de modelo habilitada para estimar el rendimiento (P10, P50 y P90) cuando se genera una predicción, se simula un escenario o se pide una predicción rápida (CUU16, CUU27 y CUU28). El pipeline de entrenamiento genera nuevas versiones con los datos de la base (Proceso 1, sección 1.5.1); solo se habilitan las que alcanzan la precisión de la regla RN20.
+  \item \textbf{Base de datos (PostgreSQL + PostGIS):} base centralizada \texttt{sipf\_ae}, con los contornos, lotes y ambientes guardados como polígonos. Un volcado automático con \texttt{pg\_dump} genera los respaldos.
+  \end{itemize}
+\item \textbf{Almacenamiento de respaldos.} Guarda las copias de la base fuera del servidor, para poder restaurarlas ante un incidente (Riesgo 06).
+\item \textbf{Sistemas externos.} La aplicación accede a cada uno a través de su «Adapter». MapTiler Cloud además entrega las teselas del mapa base directamente al navegador.
+\end{itemize}
+
+\subsubsection{Vías de comunicación}
+
+\begingroup
+\small
+\begin{longtable}{|L{3.4cm}|L{3.0cm}|L{2.5cm}|L{6.3cm}|}
+\hline
+\textbf{Origen} & \textbf{Destino} & \textbf{Protocolo y puerto} & \textbf{Uso} \\
+\hline
+\endhead
+Navegador web y navegador móvil & Proxy inverso & HTTPS, TCP 443 & Interfaz web y llamadas a la API de la aplicación. \\
+\hline
+Sistema de la empresa o cooperativa & Proxy inverso & HTTPS, TCP 443 & API REST del plan Empresarial, autenticada con una credencial de API (CUU32). \\
+\hline
+Navegador web y navegador móvil & MapTiler Cloud & HTTPS, TCP 443 & Teselas del mapa base para dibujar contornos y lotes (CUU38). \\
+\hline
+Proxy inverso & Aplicación & HTTP, TCP 3000 & Reenvío de las solicitudes por la red interna de Docker. \\
+\hline
+Tareas programadas & Aplicación & HTTP, TCP 3000 & Inicio diario del seguimiento de las campañas activas (CUU33). \\
+\hline
+Aplicación & Predicción & HTTP, TCP 8000 & Estimación de rendimiento y evaluación de versiones de modelo (CUU16, CUU25, CUU27 y CUU28). \\
+\hline
+Aplicación y predicción & Base de datos & TCP 5432 (protocolo de PostgreSQL) & Lectura y escritura de los datos. \\
+\hline
+Aplicación & Sistemas externos & HTTPS, TCP 443 & Clima, pronóstico, suelo, precios y mapas; cobro de suscripciones con Mercado Pago, que notifica los pagos a través del proxy inverso; envío de correos con Amazon SES. \\
+\hline
+Base de datos & Almacenamiento de respaldos & HTTPS, TCP 443 & Envío de los respaldos automáticos. \\
+\hline
+\end{longtable}
+\endgroup

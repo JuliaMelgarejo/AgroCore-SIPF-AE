@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorPublicarAviso
+    participant sv as sv:«Service»<br/>ServicioPublicarAviso
+    participant eDao as eDao:«Repository»<br/>EstablecimientoDao
+    participant est as est:Establecimiento
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    participant nuevoAviso as nuevoAviso:AvisoAlquiler
+    Note over UI: UI recibe del actor: idEstablecimiento +<br/>precio + unidadPrecio + formaPago +<br/>tipoContrato + plazoCosechas +<br/>dobleCultivoPermitido + restricciones +<br/>disponibleDesde + acceso +<br/>kmRutaAsfaltada + infraestructura +<br/>declaracionTitularidad
+    UI->>+c: ingresarAviso(idEstablecimiento :<br/>Integer, condiciones : String,<br/>declaracionTitularidad : Boolean)
+    c->>+sv: ingresarAviso(idEstablecimiento :<br/>Integer, condiciones : String,<br/>declaracionTitularidad : Boolean)
+    sv->>+eDao: getOne(idEstablecimiento : Integer)
+    eDao-->>-sv: «est : Establecimiento»
+    sv->>+est: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    est-->>-sv: «accesible : Boolean»
+    sv->>+est: tieneLotesAgricolas()
+    est-->>-sv: «agricola : Boolean»
+    sv->>+avDao: existePublicado(est : Establecimiento)
+    avDao-->>-sv: «existe : Boolean»
+    opt accesible AND agricola AND NOT existe
+        sv->>nuevoAviso: create(est : Establecimiento,<br/>condiciones : String,<br/>declaracionTitularidad : Boolean,<br/>publicante : Usuario)
+        sv->>+nuevoAviso: generarVistaPrevia()
+        nuevoAviso-->>-sv: «vistaPrevia : String»
+    end
+    sv-->>-c: «vistaPrevia : String»
+    c-->>-UI: «vistaPrevia : String»
+    Note over UI: UI muestra al actor: vista previa del<br/>aviso con ubicación aproximada, o los<br/>datos faltantes

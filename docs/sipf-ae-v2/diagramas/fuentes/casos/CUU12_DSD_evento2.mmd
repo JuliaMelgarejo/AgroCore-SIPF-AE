@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarCultivares
+    participant sv as sv:«Service»<br/>ServicioConsultarCultivares
+    participant cvDao as cvDao:«Repository»<br/>CultivarDao
+    participant cv as cv:Cultivar
+    Note over UI: UI recibe del actor: idCultivar
+    UI->>+c: seleccionarCultivar(idCultivar :<br/>Integer)
+    c->>+sv: seleccionarCultivar(idCultivar :<br/>Integer)
+    sv->>+cvDao: getOne(idCultivar : Integer)
+    cvDao-->>-sv: «cv : Cultivar»
+    sv->>+cv: getEnsayos()
+    cv-->>-sv: «ensayos : Ensayo[*]»
+    sv-->>-c: «cv : Cultivar»
+    c-->>-UI: «cv : Cultivar»
+    Note over UI: UI muestra al actor: nombre +<br/>numeroRegistro + condicionGenetica +<br/>ciclo + características + ensayos<br/>(localidad, ciclo agrícola, rendimiento,<br/>fuente)

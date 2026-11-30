@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lista vacía</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<section aria-label="{{ titulo }}" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 20px 32px; border: 1px dashed #BAC1B2; border-radius: 16px; background: #FFFFFF; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419">
+  <sc-if value="{{ conImagen }}" hint-placeholder-val="{{ true }}">
+    <img src="/_blob/eb0a04a40a547fd120fe04be42eda790" alt="" style="width: 220px; max-width: 70%; height: 124px; object-fit: cover; border-radius: 12px; opacity: 0.9">
+  </sc-if>
+  <h3 style="margin: 4px 0 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600">{{ titulo }}</h3>
+  <p style="margin: 0; max-width: 460px; font-size: 15px; color: #5B6357; text-wrap: pretty">{{ texto }}</p>
+  <sc-if value="{{ hayAccion }}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{ accion }}" style="font: inherit; font-weight: 600; margin-top: 6px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ accionTexto }}</button>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"titulo":{"editor":"text","default":"Todavía no registraste campañas"},"texto":{"editor":"text","default":"Una campaña reúne un cultivo de una especie en un ciclo agrícola sobre uno o más lotes. Registrá la primera para planificar, predecir y simular."},"accionTexto":{"editor":"text","default":"Registrar campaña"},"conImagen":{"editor":"boolean","default":true},"alAccion":{"editor":null},"$preview":{"width":720,"height":360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const accionTexto = p.accionTexto ?? 'Registrar campaña';
+    return {
+      titulo: p.titulo ?? 'Todavía no registraste campañas',
+      texto: p.texto ?? 'Una campaña reúne un cultivo de una especie en un ciclo agrícola sobre uno o más lotes. Registrá la primera para planificar, predecir y simular.',
+      accionTexto, hayAccion: !!accionTexto,
+      conImagen: p.conImagen ?? true,
+      accion: () => p.alAccion && p.alAccion()
+    };
+  }
+}
+</script>
+</body>
+</html>

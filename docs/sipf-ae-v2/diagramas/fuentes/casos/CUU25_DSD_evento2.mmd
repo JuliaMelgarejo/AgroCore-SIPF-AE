@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorHabilitarModelo
+    participant sv as sv:«Service»<br/>ServicioHabilitarModelo
+    participant ev as ev:EvaluacionModelo
+    participant mDao as mDao:«Repository»<br/>ModeloDao
+    participant anterior as anterior:Modelo
+    participant candidato as candidato:Modelo
+    Note over UI: UI recibe del actor: ámbito +<br/>confirmación
+    UI->>+c: habilitar(ambito : String)
+    c->>+sv: habilitar(ambito : String)
+    sv->>+ev: getPrecision()
+    ev-->>-sv: «precision : Real»
+    opt precision >= 0,80
+        sv->>+mDao: buscarHabilitadoPorEspecie(idEspecie :<br/>Integer)
+        mDao-->>-sv: «anterior : Modelo»
+        sv->>anterior: retirar()
+        sv->>candidato: habilitar(ambito : String)
+        sv->>mDao: save(candidato : Modelo)
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta: "Versión<br/>habilitada" o el criterio incumplido

@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorResponderConsulta
+    participant sv as sv:«Service»<br/>ServicioResponderConsulta
+    participant ccDao as ccDao:«Repository»<br/>ConsultaContactoDao
+    participant cc as cc:ConsultaContacto
+    participant correo as correo:«Adapter»<br/>ServicioCorreo
+    Note over UI: UI recibe del actor: idConsulta +<br/>respuesta (aceptar o rechazar)
+    UI->>+c: responder(idConsulta : Integer, acepta :<br/>Boolean)
+    c->>+sv: responder(idConsulta : Integer, acepta :<br/>Boolean)
+    sv->>+ccDao: getOne(idConsulta : Integer)
+    ccDao-->>-sv: «cc : ConsultaContacto»
+    sv->>+cc: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    cc-->>-sv: «accesible : Boolean»
+    opt accesible == true
+        alt acepta == true
+            sv->>cc: aceptar()
+        else acepta == false
+            sv->>cc: rechazar()
+        end
+        sv->>ccDao: save(cc : ConsultaContacto)
+        sv->>+correo: enviar(email : String, asunto : String,<br/>cuerpo : String)
+        correo-->>-sv: «enviado : Boolean»
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta + datos<br/>de contacto del interesado (si se<br/>aceptó)

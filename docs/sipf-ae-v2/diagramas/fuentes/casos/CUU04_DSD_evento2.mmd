@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorCancelarSuscripcion
+    participant sv as sv:«Service»<br/>ServicioCancelarSuscripcion
+    participant cuenta as cuenta:Cuenta
+    participant suscripcionActual as suscripcionActual:Suscripcion
+    participant cp as cp:Campania
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarCancelacion()
+    c->>+sv: confirmarCancelacion()
+    sv->>+cuenta: cancelarSuscripcion()
+    cuenta->>suscripcionActual: cancelarRenovacion()
+    loop Para cada cp en las campañas activas de la cuenta
+        cuenta->>cp: programarCongelamiento(fecha : Date)
+    end
+    cuenta-->>-sv:  
+    sv->>uDao: save(usuarioLogueado : Usuario)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: "Suscripción<br/>cancelada" + fechaEfectiva

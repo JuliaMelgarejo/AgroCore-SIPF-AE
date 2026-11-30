@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Error al cargar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<section role="alert" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 20px; border-radius: 14px; background: #F6DFD6; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419">
+  <span aria-hidden="true" style="flex: 0 0 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; color: #A4442A">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path></svg>
+  </span>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A4442A">Error</span>
+    <h3 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ titulo }}</h3>
+    <p style="margin: 0; font-size: 15px; color: #2F3A2D; text-wrap: pretty">{{ texto }}</p>
+    <sc-if value="{{ hayDetalle }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 13px; color: #6B3A2A">{{ detalle }}</p></sc-if>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px">
+      <button type="button" onClick="{{ reintentar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #A4442A; color: #FFFFFF; cursor: pointer">Reintentar</button>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"titulo":{"editor":"text","default":"No pudimos cargar la información"},"texto":{"editor":"text","default":"Revisá tu conexión y volvé a intentar. No se perdió ningún dato confirmado."},"detalle":{"editor":"text","default":""},"alReintentar":{"editor":null},"$preview":{"width":720,"height":200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const detalle = p.detalle ?? '';
+    return {
+      titulo: p.titulo ?? 'No pudimos cargar la información',
+      texto: p.texto ?? 'Revisá tu conexión y volvé a intentar. No se perdió ningún dato confirmado.',
+      detalle, hayDetalle: !!detalle,
+      reintentar: () => p.alReintentar && p.alReintentar()
+    };
+  }
+}
+</script>
+</body>
+</html>

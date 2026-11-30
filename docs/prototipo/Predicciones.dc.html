@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Predicciones</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <dc-import name="CampanaCabecera" app="{{ app }}" tab="predicciones" hint-size="100%,190px"></dc-import>
+
+  <sc-if value="{{ bloqueo }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="Las predicciones guardadas requieren un plan pago" texto="En el plan Plano tenés una predicción rápida que se muestra en pantalla y no se guarda (CUU16 2a, RN02)." accionTexto="Hacer predicción rápida" secundariaTexto="{{ verPlanesTexto }}" alAccion="{{ irRapida }}" alSecundaria="{{ irPlan }}" hint-size="100%,200px"></dc-import>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+    <p style="margin: 0; color: #5B6357; max-width: 640px">CUU06 · CUU16 · CUU17 · CUU26. El rango P10–P90 muestra la incertidumbre: P50 es el valor central; P10 y P90, el rango probable bajo y alto.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirExterna }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Recomendación externa</button></sc-if>
+      <button type="button" onClick="{{ abrirComparar }}" style="{{ estiloComparar }}">Comparar ({{ cantSel }})</button>
+      <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirNueva }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Nueva predicción</button></sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ avisoComparar }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C">Elegí al menos dos predicciones para comparar (CUU17 2a).</p></sc-if>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando predicciones…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar las predicciones" texto="Reintentá en unos segundos. Las predicciones guardadas no se modificaron." alReintentar="{{ reintentar }}" hint-size="100%,190px"></dc-import></sc-if>
+  <sc-if value="{{ sinResultados }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Esta campaña no tiene resultados" texto="Generá una predicción para cada lote con su planificación y sus supuestos económicos (CUU06 4a)." accionTexto="{{ textoVacio }}" alAccion="{{ abrirNueva }}" conImagen="{{ falso }}" hint-size="100%,240px"></dc-import></sc-if>
+
+  <sc-if value="{{ normal }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="2">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+            <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">{{ g.lote }}</h2>
+            <span style="font-size: 13px; color: #5B6357">{{ g.detalle }}</span>
+          </div>
+          <sc-if value="{{ g.vacio }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px; border-radius: 12px; background: #FFFFFF; color: #5B6357; font-size: 14px">{{ g.vacioTexto }}</p></sc-if>
+          <sc-for list="{{ g.preds }}" as="p" hint-placeholder-count="2">
+            <article style="{{ p.caja }}">
+              <label style="display: flex; align-items: center; justify-content: center; flex: 0 0 44px; min-height: 44px; cursor: pointer"><input type="checkbox" checked="{{ p.sel }}" onChange="{{ p.alternar }}" aria-label="{{ p.etiquetaSel }}" style="width: 20px; height: 20px; accent-color: #2E6B37"></label>
+              <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">{{ p.nombre }}</span><sc-if value="{{ p.historica }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E7EBE3; color: #5B6357">Histórica · planificación v{{ p.version }}</span></sc-if></div>
+                <span style="font-size: 13px; color: #5B6357">{{ p.fecha }} · {{ p.modelo }}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; flex: 2 1 280px; min-width: 0">
+                <div aria-hidden="true" style="position: relative; height: 26px">
+                  <div style="position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: #E2E6DC"></div>
+                  <div style="{{ p.rango }}"></div>
+                  <div style="{{ p.marca50 }}"></div>
+                  <div style="{{ p.marcaInd }}"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums"><span>P10 {{ p.p10 }}</span><strong>P50 {{ p.p50 }}</strong><span>P90 {{ p.p90 }}</span></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 150px; font-size: 14px">
+                <span>Margen bruto P50 <strong>{{ p.mb }}</strong></span>
+                <span style="color: #5B6357">Indiferencia {{ p.rind }}</span>
+                <sc-if value="{{ p.riesgo }}" hint-placeholder-val="{{ false }}"><span style="color: #A4442A; font-weight: 600">P10 por debajo de la indiferencia</span></sc-if>
+              </div>
+              <button type="button" onClick="{{ p.ver }}" style="font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 12px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Detalle</button>
+            </article>
+          </sc-for>
+        </section>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; color: #5B6357">La línea vertical punteada marca el rendimiento de indiferencia (margen bruto cero). Datos de ejemplo: el prototipo no ejecuta el modelo predictivo.</p>
+    </div>
+  </sc-if>
+
+  <!-- DETALLE -->
+  <sc-if value="{{ verDetalle }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-det" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; justify-content: flex-end">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; height: 100%; overflow: auto; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6357">{{ det.lote }} · {{ det.fecha }}</span><h2 id="t-det" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">{{ det.nombre }}</h2></div>
+          <button type="button" onClick="{{ cerrar }}" aria-label="Cerrar detalle" style="flex: 0 0 44px; height: 44px; border: 0; border-radius: 22px; background: #F6F7F3; font-size: 22px; color: #1C2419; cursor: pointer">×</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ det.percentiles }}" as="q" hint-placeholder-count="3">
+            <div style="{{ q.caja }}"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em">{{ q.p }}</span><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600">{{ q.r }}</span><span style="font-size: 13px">{{ q.mb }}</span></div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E1F0DC; font-size: 14px">{{ det.interpretacion }}</p>
+        <h3 style="margin: 4px 0 0; font-size: 15px">Entradas usadas</h3>
+        <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 12px; font-size: 14px">
+          <sc-for list="{{ det.entradas }}" as="e" hint-placeholder-count="6"><dt style="color: #5B6357">{{ e.k }}</dt><dd style="margin: 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span>{{ e.v }}</span><span style="{{ e.chip }}">{{ e.fuente }}</span></dd></sc-for>
+        </dl>
+        <h3 style="margin: 4px 0 0; font-size: 15px">Limitaciones del modelo</h3>
+        <p style="margin: 0; font-size: 14px; color: #2F3A2D">{{ det.limitaciones }}</p>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- NUEVA PREDICCIÓN -->
+  <sc-if value="{{ verNueva }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-nue" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 620px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-nue" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Nueva predicción de rendimiento y margen</h2>
+        <sc-if value="{{ nPaso1 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Planificación</span><select value="{{ nPlan }}" onChange="{{ onNPlan }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcPlanes }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Nombre de la predicción</span><input type="text" value="{{ nNombre }}" onChange="{{ onNNombre }}" placeholder="Por ejemplo: Base octubre" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+          <h3 style="margin: 0; font-size: 15px">Verificación de entradas</h3>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{ chequeo }}" as="c" hint-placeholder-count="6"><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px"><span aria-hidden="true" style="{{ c.marca }}">{{ c.simbolo }}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ c.k }}</span><span style="color: #5B6357">{{ c.v }}</span></span></li></sc-for>
+          </ul>
+          <sc-if value="{{ faltan }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: #F6DFD6; color: #A4442A">
+              <span style="font-size: 14px">Faltan entradas: no se puede generar la predicción (CUU16 2b).</span>
+              <button type="button" onClick="{{ irEconomia }}" style="font: inherit; font-weight: 600; min-height: 40px; padding: 0 12px; border: 1px solid #A4442A; border-radius: 10px; background: transparent; color: #A4442A; cursor: pointer">Definir supuestos</button>
+            </div>
+          </sc-if>
+          <p style="margin: 0; font-size: 13px; color: #5B6357">Modelo: {{ modeloTexto }}</p>
+          <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+            <button type="button" onClick="{{ cerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+            <button type="button" onClick="{{ generar }}" disabled="{{ faltan }}" style="{{ estiloGenerar }}">Confirmar y calcular</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ nCalculando }}" hint-placeholder-val="{{ false }}">
+          <div aria-busy="true" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 10px; text-align: center">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2E6B37" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 11-6.2-8.6"></path></svg>
+            <span style="font-weight: 600">Calculando P10, P50 y P90…</span>
+            <span style="font-size: 14px; color: #5B6357">Se usan el clima de la ubicación, el suelo del lote y la versión de modelo habilitada.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ nListo }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E1F0DC">Predicción guardada con sus entradas, fuentes y versión de modelo. En el prototipo, los valores son de ejemplo.</p>
+          <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{ cerrar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Ver resultados</button></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- COMPARAR -->
+  <sc-if value="{{ verComparar }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-cmp" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 900px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+          <h2 id="t-cmp" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Comparar predicciones</h2>
+          <button type="button" onClick="{{ cerrar }}" aria-label="Cerrar" style="flex: 0 0 44px; height: 44px; border: 0; border-radius: 22px; background: #F6F7F3; font-size: 22px; color: #1C2419; cursor: pointer">×</button>
+        </div>
+        <sc-if value="{{ hayDiferencias }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #DCE6EE; color: #3E5C76; font-size: 14px">{{ diferencias }}</p></sc-if>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px">
+            <thead><tr><th scope="col" style="text-align: left; padding: 8px; color: #5B6357">Indicador</th><sc-for list="{{ cmpCols }}" as="c" hint-placeholder-count="2"><th scope="col" style="text-align: right; padding: 8px">{{ c }}</th></sc-for></tr></thead>
+            <tbody>
+              <sc-for list="{{ cmpFilas }}" as="f" hint-placeholder-count="8">
+                <tr style="border-top: 1px solid #E2E6DC"><th scope="row" style="text-align: left; padding: 8px; font-weight: 600">{{ f.k }}</th><sc-for list="{{ f.vals }}" as="v" hint-placeholder-count="2"><td style="{{ v.estilo }}">{{ v.t }}</td></sc-for></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5B6357">Se resaltan en terracota los casos en que el P10 no alcanza el rendimiento de indiferencia (CUU17 4).</p>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- RECOMENDACIÓN EXTERNA -->
+  <sc-if value="{{ verExterna }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-ext" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 640px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-ext" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Comparar una recomendación externa</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">CUU26 · registrá el informe de un asesor o de un semillero y contrastalo con una predicción propia.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Lote</span><select value="{{ xPlan }}" onChange="{{ onXPlan }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcPlanes }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fuente</span><input type="text" value="{{ xFuente }}" onChange="{{ onXFuente }}" placeholder="Asesor, semillero, informe" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fecha del informe</span><input type="date" value="{{ xFecha }}" onChange="{{ onXFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Rendimiento esperado</span><input type="number" value="{{ xValor }}" onChange="{{ onXValor }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Unidad</span><select value="{{ xUnidad }}" onChange="{{ onXUnidad }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="kg">kg/ha</option><option value="qq">qq/ha</option><option value="t">t/ha</option><option value="pct">% sobre el promedio zonal</option></select></label>
+        </div>
+        <sc-if value="{{ xError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ xErrorTexto }}</p></sc-if>
+        <sc-if value="{{ xResultado }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #F6F7F3"><span style="font-size: 12px; color: #5B6357">Recomendación externa</span><strong style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ xExt }}</strong></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #F6F7F3"><span style="font-size: 12px; color: #5B6357">Predicción propia (P50)</span><strong style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ xPropia }}</strong></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #E1F0DC"><span style="font-size: 12px; color: #24502B">Diferencia</span><strong style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ xDif }}</strong></div>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #5B6357">{{ xSupuestos }}</p>
+        </sc-if>
+        <sc-if value="{{ xNoComparable }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #DCE6EE; color: #3E5C76; font-size: 14px">La recomendación quedó registrada, pero no se calcula la diferencia: un porcentaje sobre el promedio zonal no es comparable con un rendimiento en kg/ha (CUU26 6a).</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cerrar</button>
+          <button type="button" onClick="{{ compararExterna }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar y comparar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1000}}'>
+const ESCALA = { 'Soja': 5000, 'Maíz': 12000, 'Trigo': 5000, 'Girasol': 4000 };
+const BASE = { 'Soja': [2900, 3550, 4150], 'Maíz': [7300, 8600, 9800], 'Trigo': [2900, 3500, 4100], 'Girasol': [1900, 2400, 2900] };
+const MODELO = { 'Soja': 'Soja · núcleo sur de Santa Fe · v3.2 (precisión 84,1 %)', 'Maíz': 'Maíz · núcleo sur de Santa Fe · v2.4 (precisión 81,7 %)', 'Trigo': 'Trigo · núcleo sur de Santa Fe · v1.8 (precisión 81,2 %)', 'Girasol': 'Sin versión habilitada para el ámbito' };
+function mb(R, s) { const t = R / 1000; return t * s.P * (1 - s.gp) - t * s.gt - s.CD - s.CA; }
+function rind(s) { return (s.CD + s.CA) / (s.P * (1 - s.gp) - s.gt) * 1000; }
+function usd(n) { return (n < 0 ? '−' : '') + 'USD ' + Math.round(Math.abs(n)).toLocaleString('es-AR'); }
+function kg(n) { return Math.round(n).toLocaleString('es-AR') + ' kg/ha'; }
+function num(n) { return Math.round(n).toLocaleString('es-AR'); }
+
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: { id: 'c1', tab: 'predicciones' },
+    caps: { pago: true, gestion: true, titular: true, formatos: ['PDF'] },
+    datos: {
+      lotes: [{ id: 'l1', nombre: 'El Bajo', sup: 96, ipFuente: 'Cartas de suelo INTA' }, { id: 'l2', nombre: 'Molino', sup: 118, ipFuente: 'Cartas de suelo INTA' }],
+      planificaciones: [
+        { id: 'p1', campana: 'c1', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '05/11/2026', densidad: 320000, uDens: 'pl/ha', sup: 96, antecesor: 'Maíz', version: 2, sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0, fuente: 'Futuro soja mayo 2027 · A3 Mercados · 19/10/2026' } },
+        { id: 'p2', campana: 'c1', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '10/11/2026', densidad: 300000, uDens: 'pl/ha', sup: 118, antecesor: 'Soja', version: 1, sup_: { P: 300, gp: 0.08, gt: 12, CD: 430, CA: 0, fuente: 'Futuro soja mayo 2027 · A3 Mercados · 19/10/2026' } }
+      ],
+      predicciones: [
+        { id: 'pr1', plan: 'p1', nombre: 'Base noviembre', fecha: '20/10/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 2900, p50: 3600, p90: 4200, version: 2 },
+        { id: 'pr2', plan: 'p1', nombre: 'Siembra temprana', fecha: '25/09/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 3000, p50: 3700, p90: 4300, version: 1 },
+        { id: 'pr3', plan: 'p2', nombre: 'Base', fecha: '20/10/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 2800, p50: 3450, p90: 4050, version: 1 }
+      ]
+    },
+    vista: { campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: [], modal: '', detalle: '', avisoCmp: false, n: { plan: '', nombre: '', paso: 1 }, x: { plan: '', fuente: '', fecha: '', valor: '', unidad: 'kg', listo: false, err: '' } };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = app.datos;
+    const id = (app.params && app.params.id) || 'c1';
+    const cv = app.vista.campanas.find(x => x.id === id) || app.vista.campanas[0];
+    const especie = cv.especie;
+    const editable = cv.activa && !cv.congelada && app.caps.gestion;
+    const lote = lid => d.lotes.find(l => l.id === lid) || { nombre: lid, sup: 0 };
+    const planes = d.planificaciones.filter(p => p.campana === cv.id);
+    const planDe = pid => planes.find(p => p.id === pid);
+    const escala = ESCALA[especie] || 5000;
+    const pct = v => Math.max(0, Math.min(100, v / escala * 100)).toFixed(1);
+    const preds = d.predicciones.filter(x => planDe(x.plan));
+    const grupos = planes.map(p => {
+      const lista = preds.filter(x => x.plan === p.id).slice().sort((a, b) => b.version - a.version);
+      const ri = p.sup_ ? rind(p.sup_) : null;
+      return {
+        lote: lote(p.lote).nombre + ' · ' + p.sup + ' ha',
+        detalle: p.cultivar + ' · planificación v' + p.version,
+        vacio: lista.length === 0, vacioTexto: p.sup_ ? 'Sin predicciones para este lote.' : 'Sin predicciones: faltan los supuestos económicos de este lote.',
+        preds: lista.map(x => {
+          const sel = s.sel.indexOf(x.id) >= 0;
+          const historica = x.version < p.version;
+          return {
+            nombre: x.nombre, fecha: x.fecha, modelo: x.modelo, historica, version: x.version, sel, etiquetaSel: 'Seleccionar ' + x.nombre + ' para comparar',
+            caja: 'display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 14px 16px; border-radius: 14px; background: ' + (historica ? '#F1F3EE' : '#FFFFFF') + '; border: 1px solid ' + (sel ? '#2E6B37' : '#E2E6DC'),
+            alternar: () => this.setState({ sel: sel ? s.sel.filter(k => k !== x.id) : s.sel.concat([x.id]), avisoCmp: false }),
+            p10: num(x.p10), p50: num(x.p50), p90: num(x.p90),
+            rango: 'position: absolute; top: 7px; height: 12px; border-radius: 6px; background: #F2B53A; left: ' + pct(x.p10) + '%; width: ' + (pct(x.p90) - pct(x.p10)).toFixed(1) + '%',
+            marca50: 'position: absolute; top: 2px; width: 4px; height: 22px; border-radius: 2px; background: #24502B; left: calc(' + pct(x.p50) + '% - 2px)',
+            marcaInd: ri ? 'position: absolute; top: 0; height: 26px; border-left: 2px dashed #A4442A; left: ' + pct(ri) + '%' : 'display: none',
+            mb: p.sup_ ? usd(mb(x.p50, p.sup_)) + '/ha' : '—', rind: ri ? kg(ri) : '—', riesgo: ri ? x.p10 < ri : false,
+            ver: () => this.setState({ modal: 'detalle', detalle: x.id })
+          };
+        })
+      };
+    });
+    const total = preds.length;
+
+    // detalle
+    const xd = preds.find(x => x.id === s.detalle);
+    const pd = xd ? planDe(xd.plan) : null;
+    const det = xd ? {
+      nombre: xd.nombre, fecha: xd.fecha, lote: lote(pd.lote).nombre,
+      percentiles: [['P10', xd.p10, '#F6F7F3'], ['P50', xd.p50, '#E1F0DC'], ['P90', xd.p90, '#F6F7F3']].map(q => ({ p: q[0], r: kg(q[1]), mb: pd.sup_ ? 'MB ' + usd(mb(q[1], pd.sup_)) + '/ha' : '', caja: 'display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: ' + q[2] })),
+      interpretacion: 'Con estas entradas, el rendimiento tiene un 80 % de probabilidad estimada de quedar entre ' + kg(xd.p10) + ' y ' + kg(xd.p90) + '. El valor central es ' + kg(xd.p50) + (pd.sup_ ? '; con menos de ' + kg(rind(pd.sup_)) + ' el margen bruto sería negativo.' : '.'),
+      entradas: [
+        ['Cultivar', pd.cultivar, 'Declarado'], ['Siembra', pd.fecha + ' · ' + num(pd.densidad) + ' ' + pd.uDens, 'Declarado'], ['Antecesor', pd.antecesor, 'Declarado'],
+        ['Suelo', 'Índice de Productividad y propiedades del lote', lote(pd.lote).ipFuente === 'Declarado por el usuario' ? 'Declarado' : 'INTA · SoilGrids'],
+        ['Clima', 'Serie histórica y pronóstico de la ubicación', 'NASA POWER · OpenWeather'],
+        ['Precio de venta', pd.sup_ ? 'USD ' + pd.sup_.P + '/t' : '—', pd.sup_ ? (pd.sup_.fuente || 'Informado').split(' · ')[1] || 'Informado' : '—'],
+        ['Costos', pd.sup_ ? 'Directos USD ' + pd.sup_.CD + '/ha · alquiler USD ' + Math.round(pd.sup_.CA) + '/ha' : '—', 'Declarado'],
+        ['Versión de modelo', xd.modelo, 'AgroCore']
+      ].map(e => ({ k: e[0], v: e[1], fuente: e[2], chip: 'font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; ' + (e[2] === 'Declarado' ? 'background: #F5E7B8; color: #7A5A0C' : 'background: #DCE6EE; color: #3E5C76') })),
+      limitaciones: 'Versión habilitada para ' + especie.toLowerCase() + ' en el núcleo sur de Santa Fe con precisión mínima del 80 % (RN20). No contempla granizo, plagas ni manejo distinto del declarado. Las predicciones de versiones anteriores de la planificación se conservan como históricas.'
+    } : { nombre: '', fecha: '', lote: '', percentiles: [], interpretacion: '', entradas: [], limitaciones: '' };
+
+    // nueva
+    const n = s.n;
+    const pn = planDe(n.plan) || planes.find(p => p.sup_) || planes[0];
+    const chequeo = pn ? [
+      ['Ubicación y suelo del lote', lote(pn.lote).nombre + ' · ' + lote(pn.lote).ipFuente, true],
+      ['Cultivar', pn.cultivar, !!pn.cultivar], ['Fecha y densidad de siembra', pn.fecha + ' · ' + num(pn.densidad) + ' ' + pn.uDens, true],
+      ['Antecesor', pn.antecesor, !!pn.antecesor],
+      ['Supuestos económicos', pn.sup_ ? 'USD ' + pn.sup_.P + '/t · costos USD ' + pn.sup_.CD + '/ha' : 'Sin definir', !!pn.sup_],
+      ['Versión de modelo habilitada', MODELO[especie] || '—', especie !== 'Girasol']
+    ].map(c => ({ k: c[0], v: c[1], simbolo: c[2] ? '✓' : '!', marca: 'flex: 0 0 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (c[2] ? 'background: #2E6B37; color: #FFFFFF' : 'background: #A4442A; color: #FFFFFF') })) : [];
+    const faltan = pn ? (!pn.sup_ || especie === 'Girasol') : true;
+
+    // comparar
+    const elegidas = preds.filter(x => s.sel.indexOf(x.id) >= 0);
+    const cmpCols = elegidas.map(x => lote(planDe(x.plan).lote).nombre + ' · ' + x.nombre);
+    const celda = (t, riesgo) => ({ t, estilo: 'text-align: right; padding: 8px; font-variant-numeric: tabular-nums; ' + (riesgo ? 'color: #A4442A; font-weight: 700' : '') });
+    const cmpFilas = [
+      ['Superficie', x => celda(planDe(x.plan).sup + ' ha')],
+      ['Versión de modelo', x => celda(x.modelo.split(' · ').pop())],
+      ['Precio de venta', x => celda(planDe(x.plan).sup_ ? 'USD ' + planDe(x.plan).sup_.P + '/t' : '—')],
+      ['P10', x => { const p = planDe(x.plan); return celda(kg(x.p10), p.sup_ && x.p10 < rind(p.sup_)); }],
+      ['P50', x => celda(kg(x.p50))], ['P90', x => celda(kg(x.p90))],
+      ['Margen bruto P50 por ha', x => celda(planDe(x.plan).sup_ ? usd(mb(x.p50, planDe(x.plan).sup_)) : '—')],
+      ['Margen bruto P50 total', x => { const p = planDe(x.plan); return celda(p.sup_ ? usd(mb(x.p50, p.sup_) * p.sup) : '—'); }],
+      ['Rendimiento de indiferencia', x => celda(planDe(x.plan).sup_ ? kg(rind(planDe(x.plan).sup_)) : '—')]
+    ].map(f => ({ k: f[0], vals: elegidas.map(f[1]) }));
+    const sups = Array.from(new Set(elegidas.map(x => planDe(x.plan).sup)));
+    const mods = Array.from(new Set(elegidas.map(x => x.modelo)));
+    const difs = [];
+    if (sups.length > 1) difs.push('superficies distintas (' + sups.join(' y ') + ' ha): compará también el margen total');
+    if (mods.length > 1) difs.push('versiones de modelo distintas');
+    if (elegidas.some(x => x.version < planDe(x.plan).version)) difs.push('incluye una predicción histórica de una planificación anterior');
+
+    // externa
+    const x = s.x;
+    const px = planDe(x.plan) || planes[0];
+    const vx = px ? preds.filter(k => k.plan === px.id && k.version === px.version)[0] : null;
+    const extKg = x.unidad === 'qq' ? (+x.valor) * 100 : x.unidad === 't' ? (+x.valor) * 1000 : +x.valor;
+    const setX = c => this.setState({ x: Object.assign({}, x, c, { listo: false, err: '' }) });
+
+    const opcPlanes = planes.map(p => ({ v: p.id, t: lote(p.lote).nombre + ' · ' + p.cultivar }));
+    return {
+      app,
+      bloqueo: !app.caps.gestion, verPlanesTexto: app.caps.titular ? 'Ver planes' : '',
+      irRapida: () => app.go('rapida'), irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      editable,
+      cargando: app.modo === 'cargando', conError: app.modo === 'error', tres: 3, falso: false,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      sinResultados: app.modo === 'vacio' || (app.modo === 'normal' && total === 0),
+      textoVacio: editable ? 'Generar predicción' : '',
+      normal: app.modo === 'normal' && total > 0,
+      grupos,
+      cantSel: s.sel.length,
+      estiloComparar: 'font: inherit; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer; ' + (s.sel.length >= 2 ? 'border: 1px solid #2E6B37; background: #E1F0DC; color: #1C2419; font-weight: 600' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #5B6357'),
+      avisoComparar: s.avisoCmp,
+      abrirComparar: () => { if (s.sel.length < 2) { this.setState({ avisoCmp: true }); return; } this.setState({ modal: 'comparar' }); },
+      abrirNueva: () => { if (!app.caps.gestion) return; this.setState({ modal: 'nueva', n: { plan: (planes.find(p => p.sup_) || planes[0] || {}).id || '', nombre: '', paso: 1 } }); },
+      abrirExterna: () => this.setState({ modal: 'externa', x: { plan: planes[0] ? planes[0].id : '', fuente: 'Informe de asesor técnico', fecha: '2026-10-15', valor: '38', unidad: 'qq', listo: false, err: '' } }),
+      cerrar: () => this.setState({ modal: '' }),
+      verDetalle: s.modal === 'detalle' && !!xd, det,
+      verNueva: s.modal === 'nueva', nPaso1: n.paso === 1, nCalculando: n.paso === 2, nListo: n.paso === 3,
+      opcPlanes, nPlan: pn ? pn.id : '', nNombre: n.nombre,
+      onNPlan: e => this.setState({ n: Object.assign({}, n, { plan: e.target.value }) }), onNNombre: e => this.setState({ n: Object.assign({}, n, { nombre: e.target.value }) }),
+      chequeo, faltan, modeloTexto: MODELO[especie] || '—',
+      estiloGenerar: 'font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; color: #FFFFFF; cursor: ' + (faltan ? 'not-allowed' : 'pointer') + '; background: ' + (faltan ? '#A3B09D' : '#2E6B37'),
+      irEconomia: () => app.go('campana', { id: cv.id, tab: 'economia' }),
+      generar: () => {
+        if (faltan) return;
+        this.setState({ n: Object.assign({}, n, { paso: 2 }) });
+        this.t = setTimeout(() => {
+          const v = preds.filter(k => k.plan === pn.id && k.version === pn.version)[0];
+          const b = v ? [v.p10, v.p50, v.p90] : (BASE[especie] || [0, 0, 0]);
+          const nueva = { id: 'pr' + Date.now(), plan: pn.id, nombre: n.nombre || 'Predicción 22/10', fecha: '22/10/2026', modelo: (MODELO[especie] || '').split(' (')[0], p10: b[0], p50: b[1], p90: b[2], version: pn.version };
+          app.mutar(dd => { dd.predicciones.push(nueva); return dd; });
+          this.setState({ n: Object.assign({}, n, { paso: 3 }) });
+          app.aviso('Predicción «' + nueva.nombre + '» guardada.');
+        }, 1300);
+      },
+      verComparar: s.modal === 'comparar', cmpCols, cmpFilas, hayDiferencias: difs.length > 0, diferencias: 'Atención: ' + difs.join('; ') + '.',
+      verExterna: s.modal === 'externa',
+      xPlan: px ? px.id : '', xFuente: x.fuente, xFecha: x.fecha, xValor: x.valor, xUnidad: x.unidad,
+      onXPlan: e => setX({ plan: e.target.value }), onXFuente: e => setX({ fuente: e.target.value }), onXFecha: e => setX({ fecha: e.target.value }), onXValor: e => setX({ valor: e.target.value }), onXUnidad: e => setX({ unidad: e.target.value }),
+      xError: !!x.err, xErrorTexto: x.err,
+      xResultado: x.listo && x.unidad !== 'pct' && !!vx, xNoComparable: x.listo && x.unidad === 'pct',
+      xExt: kg(extKg), xPropia: vx ? kg(vx.p50) : '—',
+      xDif: vx ? ((extKg - vx.p50) >= 0 ? '+' : '−') + kg(Math.abs(extKg - vx.p50)) + ' (' + ((extKg - vx.p50) / vx.p50 * 100 >= 0 ? '+' : '−') + Math.abs((extKg - vx.p50) / vx.p50 * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' %)' : '',
+      xSupuestos: vx ? 'Externa: ' + x.fuente + ', ' + x.valor + ' ' + (x.unidad === 'qq' ? 'qq/ha (1 qq = 100 kg)' : x.unidad === 't' ? 't/ha' : 'kg/ha') + '. Propia: «' + vx.nombre + '», ' + vx.modelo + ', planificación v' + px.version + '.' : '',
+      compararExterna: () => {
+        if (!x.fuente || !x.fecha || !x.valor) { this.setState({ x: Object.assign({}, x, { err: 'Completá la fuente, la fecha y el rendimiento esperado (CUU26 2a).' }) }); return; }
+        if (!vx && x.unidad !== 'pct') { this.setState({ x: Object.assign({}, x, { listo: false, err: 'La recomendación quedó registrada. La comparación queda pendiente porque el lote no tiene predicciones (CUU26 4a).' }) }); return; }
+        this.setState({ x: Object.assign({}, x, { listo: true, err: '' }) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

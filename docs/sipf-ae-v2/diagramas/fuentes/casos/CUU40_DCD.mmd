@@ -1,0 +1,36 @@
+classDiagram
+    direction LR
+    class ControladorResponderConsulta {
+      +consultarPendientes() ConsultaContacto[*]
+      +responder(idConsulta : Integer, acepta : Boolean) String
+    }
+    class ServicioResponderConsulta {
+      <<Service>>
+      +consultarPendientes() ConsultaContacto[*]
+      +responder(idConsulta : Integer, acepta : Boolean) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class ConsultaContactoDao {
+      <<Repository>>
+      +buscarPendientesPorCuenta(cuenta : Cuenta) ConsultaContacto[*]
+      +getOne(idConsulta : Integer) ConsultaContacto
+      +save(cc : ConsultaContacto)
+    }
+    class ConsultaContacto {
+      -idConsulta : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +aceptar()
+      +rechazar()
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorResponderConsulta "1" --> "1" ServicioResponderConsulta : -servicio
+    ServicioResponderConsulta "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioResponderConsulta "*" --> "0..1" ConsultaContactoDao : -ccDao
+    ServicioResponderConsulta "*" --> "0..1" ConsultaContacto : -cc
+    ServicioResponderConsulta "*" --> "0..1" ServicioCorreo : -correo

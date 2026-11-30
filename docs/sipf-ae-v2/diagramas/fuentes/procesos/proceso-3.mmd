@@ -1,0 +1,48 @@
+flowchart LR
+    subgraph E["Entradas"]
+        direction TB
+        e1["Productor o usuario"]
+        e2["Establecimiento y lotes<br/>polígono, aptitud, antecesor e IP"]
+        e3["Supuestos económicos<br/>precios, costos y alquiler"]
+        e4[("Modelos predictivos<br/>habilitados")]
+        e5["Avisos de alquiler<br/>publicados por otros usuarios"]
+    end
+    subgraph A["Actividades principales"]
+        direction TB
+        a1["1. Carga de la base productiva<br/>loteo sobre el mapa"]
+        a2["2. Planificación de la campaña<br/>especie, cultivar, fecha y densidad"]
+        a3["3. Predicción de rendimiento y margen<br/>P10, P50 y P90"]
+        a4["4. Comparación de predicciones"]
+        a5["5. Simulación de escenarios<br/>parámetros modificables"]
+        a6["6. Seguimiento de la campaña<br/>clima, etapa, precios y alertas"]
+        a7["7. Mercado de alquileres<br/>publicación, consulta y evaluación"]
+        a1 --> a2 --> a3 --> a4 --> a5 --> a6
+        a1 --> a7
+        a7 -. "evalúa con" .-> a3
+    end
+    subgraph S["Salidas"]
+        direction TB
+        s1["Predicciones y escenarios guardados"]
+        s2["Comparaciones y reportes<br/>PDF, CSV o JSON según el plan"]
+        s3["Alertas por correo electrónico"]
+        s4["Evaluación de alquileres<br/>margen total y riesgo"]
+        s5["Avisos y consultas de contacto"]
+    end
+    e1 & e2 --> a1
+    e3 & e4 --> a3
+    e5 --> a7
+    a3 & a5 --> s1
+    a4 --> s2
+    a6 --> s3
+    a7 --> s4 & s5
+    class e1,e2,e3,e4,e5 ent
+    class a1,a2,a3,a4,a5,a6,a7 act
+    class s1,s2,s3,s4,s5 sal
+
+    classDef ent fill:#e8f2fd,stroke:#5b9bd5,color:#1d2a24
+    classDef act fill:#ffffff,stroke:#e0a040,color:#1d2a24
+    classDef sal fill:#ffffff,stroke:#5aa95a,color:#1d2a24
+    classDef dec fill:#fff8e6,stroke:#e0a040,color:#1d2a24
+    style E fill:#eef5fc,stroke:#5b9bd5
+    style A fill:#fff7ec,stroke:#e0a040
+    style S fill:#eff8ef,stroke:#5aa95a

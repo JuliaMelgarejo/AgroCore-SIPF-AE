@@ -1,0 +1,37 @@
+classDiagram
+    direction LR
+    class ControladorEnviarConsulta {
+      +enviarConsulta(idAviso : Integer, mensaje : String, consentimiento : Boolean) String
+    }
+    class ServicioEnviarConsulta {
+      <<Service>>
+      +enviarConsulta(idAviso : Integer, mensaje : String, consentimiento : Boolean) String
+    }
+    class AvisoAlquilerDao {
+      <<Repository>>
+      +getOne(idAviso : Integer) AvisoAlquiler
+    }
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      +estaPublicado() Boolean
+      +esDe(usuarioLogueado : Usuario) Boolean
+    }
+    class ConsultaContactoDao {
+      <<Repository>>
+      +existePendiente(av : AvisoAlquiler, usuarioLogueado : Usuario) Boolean
+      +save(cc : ConsultaContacto)
+    }
+    class ConsultaContacto {
+      -idConsulta : Integer = QQ@Id @GeneratedValueQQ
+      +create(av : AvisoAlquiler, interesado : Usuario, mensaje : String)
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorEnviarConsulta "1" --> "1" ServicioEnviarConsulta : -servicio
+    ServicioEnviarConsulta "*" --> "0..1" AvisoAlquilerDao : -avDao
+    ServicioEnviarConsulta "*" --> "0..1" AvisoAlquiler : -av
+    ServicioEnviarConsulta "*" --> "0..1" ConsultaContactoDao : -ccDao
+    ServicioEnviarConsulta "*" --> "0..1" ConsultaContacto : -cc
+    ServicioEnviarConsulta "*" --> "0..1" ServicioCorreo : -correo

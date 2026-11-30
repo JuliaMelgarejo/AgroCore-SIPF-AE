@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorCompararRecomendacionExterna
+    participant sv as sv:«Service»<br/>ServicioCompararRecomendacionExterna
+    participant reDao as reDao:«Repository»<br/>RecomendacionExternaDao
+    participant pl as pl:Planificacion
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarRecomendacion()
+    c->>+sv: confirmarRecomendacion()
+    sv->>reDao: save(rec : RecomendacionExterna)
+    sv->>+pl: getPredicciones()
+    pl-->>-sv: «predicciones : Prediccion[*]»
+    sv-->>-c: «predicciones : Prediccion[*]»
+    c-->>-UI: «predicciones : Prediccion[*]»
+    Note over UI: UI muestra al actor: predicciones de la<br/>planificación, o "La comparación queda<br/>pendiente"

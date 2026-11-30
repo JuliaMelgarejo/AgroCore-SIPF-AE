@@ -1,0 +1,43 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorContratarSuscripcion
+    participant sv as sv:«Service»<br/>ServicioContratarSuscripcion
+    participant pDao as pDao:«Repository»<br/>PlanDao
+    participant planElegido as planElegido:Plan
+    participant pasarela as pasarela:«Adapter»<br/>PasarelaPago
+    participant res as res:ResultadoPago
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant s as s:Suscripcion
+    participant pg as pg:Pago
+    participant cp as cp:Campania
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    Note over UI: UI recibe del actor: idPlan +<br/>datosMedioPago + campañas congeladas a<br/>reactivar
+    UI->>+c: contratarPlan(idPlan : Integer,<br/>datosMedioPago : String, idsReactivar :<br/>Integer[*])
+    c->>+sv: contratarPlan(idPlan : Integer,<br/>datosMedioPago : String, idsReactivar :<br/>Integer[*])
+    sv->>+pDao: getOne(idPlan : Integer)
+    pDao-->>-sv: «planElegido : Plan»
+    sv->>+planElegido: getPrecioMensualUsd()
+    planElegido-->>-sv: «precio : Real»
+    sv->>+pasarela: solicitarPago(precio : Real,<br/>datosMedioPago : String)
+    pasarela-->>-sv: «res : ResultadoPago»
+    sv->>+res: getEstado()
+    res-->>-sv: «estadoPago : String»
+    opt estadoPago == "confirmado"
+        sv->>+usuarioLogueado: getCuenta()
+        usuarioLogueado-->>-sv: «cuenta : Cuenta»
+        sv->>+cuenta: suscribir(planElegido : Plan, res :<br/>ResultadoPago)
+        cuenta->>s: create(planElegido : Plan, res :<br/>ResultadoPago)
+        cuenta->>pg: create(precio : Real, res :<br/>ResultadoPago)
+        cuenta-->>-sv:  
+        loop Para cada idCampania en idsReactivar, dentro del cupo
+            sv->>+cuenta: reactivarCampania(idCampania : Integer)
+            cuenta->>cp: reactivar()
+            cuenta-->>-sv:  
+        end
+        sv->>uDao: save(usuarioLogueado : Usuario)
+    end
+    Note over sv: respuesta = "Suscripción activa", "Pago<br/>rechazado" o "Pago pendiente de<br/>conciliación"
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta +<br/>prestaciones habilitadas

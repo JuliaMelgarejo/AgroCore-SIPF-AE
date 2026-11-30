@@ -1,0 +1,61 @@
+classDiagram
+    direction TB
+    class ControladorConsultarSeguimiento {
+      +consultarSeguimiento(idCampania : Integer) Seguimiento[*]
+    }
+    class ServicioConsultarSeguimiento {
+      <<Service>>
+      +consultarSeguimiento(idCampania : Integer) Seguimiento[*]
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +getOne(idCampania : Integer) Campania
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +getSeguimiento() Seguimiento
+    }
+    class Seguimiento {
+      -idSeguimiento : Integer = QQ@Id @GeneratedValueQQ
+      -etapaFenologica : String
+      -fechaActualizacion : Date
+      -fechaProximaEtapa : Date
+      -lluviaAcumuladaMm : Real
+      -lluviaNormalMm : Real
+      -margenActualizadoUsdHa : Real
+      -precioIndiferenciaUsdT : Real
+      -rendimientoReestimadoP50 : Real
+      +getEtapaFenologica() String
+      +getFechaProximaEtapa() Date
+      +getLluviaAcumuladaMm() Real
+      +getLluviaNormalMm() Real
+      +getMargenActualizadoUsdHa() Real
+      +getPrecioIndiferenciaUsdT() Real
+      +getRendimientoReestimadoP50() Real
+      +getAlertasActivas() Alerta[*]
+      +getFechaActualizacion() Date
+    }
+    ControladorConsultarSeguimiento "1" --> "1" ServicioConsultarSeguimiento : -servicio
+    ServicioConsultarSeguimiento "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioConsultarSeguimiento "*" --> "0..1" CampaniaDao : -caDao
+    ServicioConsultarSeguimiento "*" --> "0..1" Campania : -cp
+    ServicioConsultarSeguimiento "*" --> "0..1" Planificacion : -pl
+    ServicioConsultarSeguimiento "*" --> "0..1" Seguimiento : -seg

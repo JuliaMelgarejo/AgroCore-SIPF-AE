@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarAnalisisSuelo
+    participant sv as sv:«Service»<br/>ServicioRegistrarAnalisisSuelo
+    participant an as an:AnalisisSuelo
+    participant hz as hz:HorizonteSuelo
+    Note over UI: UI recibe del actor: profundidadDesdeCm<br/>+ profundidadHastaCm + ph +<br/>materiaOrganicaPct + densidadAparente +<br/>arcillaPct + arenaPct +<br/>capacidadRetencionMm
+    UI->>+c: agregarHorizonte(desde : Real, hasta :<br/>Real, mediciones : String)
+    c->>+sv: agregarHorizonte(desde : Real, hasta :<br/>Real, mediciones : String)
+    sv->>+an: agregarHorizonte(desde : Real, hasta :<br/>Real, mediciones : String)
+    an->>hz: create(desde : Real, hasta : Real,<br/>mediciones : String)
+    an->>+hz: validarRangos()
+    hz-->>-an: «valido : Boolean»
+    an-->>-sv: «valido : Boolean»
+    sv-->>-c: «valido : Boolean»
+    c-->>-UI: «valido : Boolean»
+    Note over UI: UI muestra al actor: horizonte agregado<br/>+ mediciones no informadas, o los<br/>valores fuera de rango

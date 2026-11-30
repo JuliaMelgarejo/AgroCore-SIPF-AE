@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDefinirAmbientes
+    participant sv as sv:«Service»<br/>ServicioDefinirAmbientes
+    participant lDao as lDao:«Repository»<br/>LoteDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarDistribucion()
+    c->>+sv: confirmarDistribucion()
+    sv->>lDao: save(lt : Lote)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

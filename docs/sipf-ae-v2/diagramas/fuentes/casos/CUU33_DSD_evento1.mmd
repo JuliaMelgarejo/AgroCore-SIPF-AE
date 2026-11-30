@@ -1,0 +1,50 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorActualizarSeguimiento
+    participant sv as sv:«Service»<br/>ServicioActualizarSeguimiento
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    participant nasa as nasa:«Adapter»<br/>ProveedorClima
+    participant ow as ow:«Adapter»<br/>ProveedorPronostico
+    participant rcDao as rcDao:«Repository»<br/>RegistroClimaticoDao
+    participant mercado as mercado:«Adapter»<br/>ProveedorPrecios
+    participant prDao as prDao:«Repository»<br/>PrecioReferenciaDao
+    participant pl as pl:Planificacion
+    participant seg as seg:Seguimiento
+    participant al as al:Alerta
+    participant correo as correo:«Adapter»<br/>ServicioCorreo
+    Note over UI: Temporizador: ejecución diaria<br/>programada
+    UI->>+c: actualizarSeguimiento(fecha : Date)
+    c->>+sv: actualizarSeguimiento(fecha : Date)
+    sv->>+plDao: buscarEnSeguimiento()
+    plDao-->>-sv: «planificaciones : Planificacion[*]»
+    sv->>+nasa: obtenerObservados(ubicaciones :<br/>String[*], fecha : Date)
+    nasa-->>-sv: «clima : RegistroClimatico[*]»
+    sv->>+ow: obtenerPronostico(ubicaciones :<br/>String[*])
+    ow-->>-sv: «pronostico : String»
+    sv->>rcDao: saveAll(clima : RegistroClimatico[*])
+    opt es el día semanal de precios
+        sv->>+mercado: obtenerPrecios(fecha : Date)
+        mercado-->>-sv: «precios : PrecioReferencia[*]»
+        sv->>prDao: saveAll(precios : PrecioReferencia[*])
+    end
+    loop Para cada pl en planificaciones
+        sv->>+pl: getSeguimiento()
+        pl-->>-sv: «seg : Seguimiento»
+        sv->>+seg: actualizar(clima : RegistroClimatico[*],<br/>pronostico : String, precios :<br/>PrecioReferencia[*])
+        Note over seg: Lluvia acumulada vs. normal, etapa por<br/>grados día u observada, reestimación al<br/>cambiar de etapa, margen actualizado y<br/>precio de indiferencia (RN16)
+        seg-->>-sv:  
+        sv->>+seg: evaluarAlertas()
+        loop Para cada condición cumplida
+            seg->>al: create(tipo : String, mensaje : String)
+        end
+        seg-->>-sv: «alertas : Alerta[*]»
+        loop Para cada al en alertas
+            sv->>+correo: enviar(email : String, asunto : String,<br/>cuerpo : String)
+            correo-->>-sv: «enviado : Boolean»
+            sv->>al: registrarEnvio(enviado : Boolean)
+        end
+        sv->>plDao: save(pl : Planificacion)
+    end
+    sv-->>-c: «resumen : String»
+    c-->>-UI: «resumen : String»
+    Note over UI: Temporizador: registra el resumen de la<br/>ejecución

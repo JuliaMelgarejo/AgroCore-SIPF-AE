@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>SIPF-AE · Prototipo navegable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div ref="{{ raiz }}" style="min-height: 100vh; background: #F6F7F3; color: #1C2419; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <sc-if value="{{ demoCompleta }}" hint-placeholder-val="{{ true }}">
+    <div role="region" aria-label="Controles de demostración del prototipo" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 8px 20px; background: #ECEFE8; border-bottom: 1px dashed #8A8F78; font-size: 13px">
+      <span style="font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6357">Prototipo · demo</span>
+      <label style="display: flex; align-items: center; gap: 6px">Plan
+        <select value="{{ plan }}" onChange="{{ cambiarPlan }}" style="font: inherit; padding: 4px 6px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+          <option value="Plano">Plano</option><option value="Básico">Básico</option><option value="Profesional">Profesional</option><option value="Empresarial">Empresarial</option>
+        </select>
+      </label>
+      <label style="display: flex; align-items: center; gap: 6px">Rol
+        <select value="{{ rol }}" onChange="{{ cambiarRol }}" style="font: inherit; padding: 4px 6px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+          <option value="titular">Titular de la cuenta</option><option value="miembro">Miembro (Empresarial)</option><option value="datos">Administrador de datos (interno)</option><option value="modelos">Responsable de modelos (interno)</option>
+        </select>
+      </label>
+      <label style="display: flex; align-items: center; gap: 6px">Datos
+        <select value="{{ modo }}" onChange="{{ cambiarModo }}" style="font: inherit; padding: 4px 6px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+          <option value="normal">Normales</option><option value="cargando">Cargando</option><option value="vacio">Sin registros</option><option value="error">Error de conexión</option>
+        </select>
+      </label>
+      <button type="button" onClick="{{ verLanding }}" style="font: inherit; padding: 4px 10px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF; color: #1C2419; cursor: pointer">Ver landing (sin sesión)</button>
+      <button type="button" onClick="{{ verCobertura }}" style="font: inherit; padding: 4px 10px; border: 1px solid #2E6B37; border-radius: 6px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Casos de uso → pantallas</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ demoCompacta }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; background: #ECEFE8; border-bottom: 1px dashed #8A8F78; font-size: 13px">
+      <button type="button" onClick="{{ alternarDemo }}" aria-expanded="{{ demoAbierta }}" style="font: inherit; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border: 0; background: transparent; color: #5B6357; cursor: pointer; min-height: 40px">
+        <span style="font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Prototipo · demo</span>
+        <span>{{ resumenDemo }}</span>
+      </button>
+      <sc-if value="{{ demoAbierta }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px 12px">
+          <label style="display: flex; flex-direction: column; gap: 2px">Plan
+            <select value="{{ plan }}" onChange="{{ cambiarPlan }}" style="font: inherit; padding: 8px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+              <option value="Plano">Plano</option><option value="Básico">Básico</option><option value="Profesional">Profesional</option><option value="Empresarial">Empresarial</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 2px">Rol
+            <select value="{{ rol }}" onChange="{{ cambiarRol }}" style="font: inherit; padding: 8px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+              <option value="titular">Titular</option><option value="miembro">Miembro</option><option value="datos">Adm. de datos</option><option value="modelos">Resp. de modelos</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 2px">Datos
+            <select value="{{ modo }}" onChange="{{ cambiarModo }}" style="font: inherit; padding: 8px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF">
+              <option value="normal">Normales</option><option value="cargando">Cargando</option><option value="vacio">Sin registros</option><option value="error">Error</option>
+            </select>
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 6px; justify-content: flex-end">
+            <button type="button" onClick="{{ verLanding }}" style="font: inherit; padding: 8px; border: 1px solid #BAC1B2; border-radius: 6px; background: #FFFFFF; color: #1C2419">Landing</button>
+          </div>
+          <button type="button" onClick="{{ verCobertura }}" style="grid-column: 1 / -1; font: inherit; padding: 10px; border: 0; border-radius: 6px; background: #2E6B37; color: #FFFFFF">Casos de uso → pantallas</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ vLanding }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Landing" app="{{ app }}" hint-size="100%,2900px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ vAcceso }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Acceso" app="{{ app }}" hint-size="100%,820px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ vConsola }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Consola" app="{{ app }}" hint-size="100%,900px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ vApp }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ estiloShell }}">
+
+      <sc-if value="{{ noCompacto }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Navegación principal" style="flex: 0 0 248px; box-sizing: border-box; background: #133019; color: #D9E4D5; display: flex; flex-direction: column; gap: 4px; padding: 22px 14px 18px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px">
+            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="13" height="13" rx="2" fill="#F2B53A"></rect><rect x="16" y="1" width="13" height="13" rx="2" fill="#2E6B37" stroke="#F2B53A" stroke-width="1.5"></rect><rect x="1" y="16" width="13" height="13" rx="2" fill="#8A6A45"></rect><rect x="16" y="16" width="13" height="13" rx="2" fill="#D9E4D5"></rect></svg>
+            <div style="display: flex; flex-direction: column; line-height: 1.1">
+              <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; color: #FFFFFF; font-weight: 600">AgroCore</span>
+              <span style="font-size: 12px; letter-spacing: 0.12em; color: #F2B53A">SIPF-AE</span>
+            </div>
+          </div>
+          <button type="button" onClick="{{ irInicio }}" aria-current="{{ acInicio }}" style="{{ nInicio }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>Inicio</button>
+          <button type="button" onClick="{{ irCampos }}" aria-current="{{ acCampos }}" style="{{ nCampos }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path></svg>Campos</button>
+          <button type="button" onClick="{{ irCultivares }}" aria-current="{{ acCultivares }}" style="{{ nCultivares }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"></path><path d="M12 8c-2-1-3-3-3-5 2 0 3 1.5 3 3"></path><path d="M12 8c2-1 3-3 3-5-2 0-3 1.5-3 3"></path><path d="M12 13c-2.5-.5-4-2.5-4-4.5 2.5.5 4 2 4 4.5z"></path><path d="M12 13c2.5-.5 4-2.5 4-4.5-2.5.5-4 2-4 4.5z"></path></svg>Cultivares</button>
+          <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ irRapida }}" aria-current="{{ acRapida }}" style="{{ nRapida }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Predicción rápida</button>
+          </sc-if>
+          <button type="button" onClick="{{ irCuenta }}" aria-current="{{ acCuenta }}" style="{{ nCuenta }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Cuenta y plan</button>
+
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 18px">
+            <div style="background: #1F4426; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <span style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #F2B53A">Plan</span>
+                <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 17px; color: #FFFFFF; font-weight: 600">{{ plan }}</span>
+              </div>
+              <sc-for list="{{ cupos }}" as="c" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ c.etiqueta }}</span><span style="color: #FFFFFF">{{ c.valor }}</span></div>
+                  <div style="height: 6px; border-radius: 3px; background: #133019; overflow: hidden"><div style="{{ c.barra }}"></div></div>
+                </div>
+              </sc-for>
+              <button type="button" onClick="{{ irPlan }}" style="font: inherit; font-size: 13px; align-self: flex-start; padding: 6px 0; border: 0; background: transparent; color: #F2B53A; text-decoration: underline; cursor: pointer">Ver planes y límites</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+              <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #F2B53A; color: #1C2419; display: flex; align-items: center; justify-content: center; font-weight: 700">{{ iniciales }}</span>
+              <div style="display: flex; flex-direction: column; line-height: 1.2; min-width: 0">
+                <span style="color: #FFFFFF; font-size: 14px">{{ nombreUsuario }}</span>
+                <span style="font-size: 12px">{{ rolTexto }}</span>
+              </div>
+            </div>
+            <button type="button" onClick="{{ cerrarSesion }}" style="font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid #2F5A36; border-radius: 8px; background: transparent; color: #D9E4D5; cursor: pointer">Cerrar sesión</button>
+          </div>
+        </nav>
+      </sc-if>
+
+      <sc-if value="{{ compacto }}" hint-placeholder-val="{{ false }}">
+        <header style="position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #133019; color: #FFFFFF">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="13" height="13" rx="2" fill="#F2B53A"></rect><rect x="16" y="1" width="13" height="13" rx="2" fill="#2E6B37" stroke="#F2B53A" stroke-width="1.5"></rect><rect x="1" y="16" width="13" height="13" rx="2" fill="#8A6A45"></rect><rect x="16" y="16" width="13" height="13" rx="2" fill="#D9E4D5"></rect></svg>
+            <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">AgroCore</span>
+            <span style="font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #1F4426; color: #F2B53A">{{ plan }}</span>
+          </div>
+          <button type="button" onClick="{{ alternarNotif }}" aria-label="{{ etiquetaNotif }}" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1F4426; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+            <sc-if value="{{ hayNotif }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: #A4442A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ cantNotif }}</span></sc-if>
+          </button>
+        </header>
+      </sc-if>
+
+      <main style="{{ estiloMain }}">
+        <sc-if value="{{ noCompacto }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 14px 32px 0">
+            <sc-if value="{{ esMiembro }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #DCE6EE; color: #3E5C76">Sesión de miembro: sin acceso a facturación, miembros ni API</span></sc-if>
+            <button type="button" onClick="{{ alternarNotif }}" aria-label="{{ etiquetaNotif }}" aria-expanded="{{ notifAbiertas }}" style="position: relative; width: 44px; height: 44px; border: 1px solid #D5DACD; border-radius: 22px; background: #FFFFFF; color: #1C2419; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+              <sc-if value="{{ hayNotif }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; border-radius: 9px; background: #A4442A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ cantNotif }}</span></sc-if>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ notifAbiertas }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Notificaciones" style="{{ estiloNotif }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">Notificaciones</h2>
+              <span style="font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #E1F0DC; color: #24502B">Mejora propuesta</span>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: #5B6357">La entrega solo prevé avisos por correo (RN12). Este panel muestra los mismos eventos dentro de la aplicación.</p>
+            <sc-if value="{{ sinNotif }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5B6357">No hay notificaciones nuevas.</p></sc-if>
+            <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3">
+              <button type="button" onClick="{{ n.abrir }}" style="font: inherit; text-align: left; display: flex; gap: 10px; padding: 10px; border: 1px solid #D5DACD; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">
+                <span aria-hidden="true" style="{{ n.punto }}"></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <span style="font-weight: 600">{{ n.titulo }}</span>
+                  <span style="font-size: 13px; color: #5B6357">{{ n.detalle }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <div style="{{ estiloContenido }}">
+          <sc-if value="{{ rInicio }}" hint-placeholder-val="{{ true }}"><dc-import name="Inicio" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCampanas }}" hint-placeholder-val="{{ false }}"><dc-import name="Campanas" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCampana }}" hint-placeholder-val="{{ false }}"><dc-import name="Campana" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rPredicciones }}" hint-placeholder-val="{{ false }}"><dc-import name="Predicciones" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rEscenarios }}" hint-placeholder-val="{{ false }}"><dc-import name="Escenarios" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rSeguimiento }}" hint-placeholder-val="{{ false }}"><dc-import name="Seguimiento" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCampos }}" hint-placeholder-val="{{ false }}"><dc-import name="Campos" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rPoligono }}" hint-placeholder-val="{{ false }}"><dc-import name="Poligono" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCultivares }}" hint-placeholder-val="{{ false }}"><dc-import name="Cultivares" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rAlquileres }}" hint-placeholder-val="{{ false }}"><dc-import name="Alquileres" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rEvaluar }}" hint-placeholder-val="{{ false }}"><dc-import name="Evaluacion" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rAvisos }}" hint-placeholder-val="{{ false }}"><dc-import name="MisAvisos" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCuenta }}" hint-placeholder-val="{{ false }}"><dc-import name="Cuenta" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rRapida }}" hint-placeholder-val="{{ false }}"><dc-import name="PrediccionRapida" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+          <sc-if value="{{ rCobertura }}" hint-placeholder-val="{{ false }}"><dc-import name="Cobertura" app="{{ app }}" hint-size="100%,900px"></dc-import></sc-if>
+        </div>
+      </main>
+
+      <sc-if value="{{ compacto }}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="Navegación principal" style="position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #133019; border-top: 1px solid #1F4426; padding: 4px 4px 8px">
+          <button type="button" onClick="{{ irInicio }}" aria-current="{{ acInicio }}" style="{{ tInicio }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>Inicio</button>
+          <button type="button" onClick="{{ irCampos }}" aria-current="{{ acCampos }}" style="{{ tCampos }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path></svg>Campos</button>
+          <button type="button" onClick="{{ irCultivares }}" aria-current="{{ acCultivares }}" style="{{ tCultivares }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"></path><path d="M12 8c-2-1-3-3-3-5 2 0 3 1.5 3 3"></path><path d="M12 8c2-1 3-3 3-5-2 0-3 1.5-3 3"></path><path d="M12 13c-2.5-.5-4-2.5-4-4.5 2.5.5 4 2 4 4.5z"></path><path d="M12 13c2.5-.5 4-2.5 4-4.5-2.5.5-4 2-4 4.5z"></path></svg>Cultivares</button>
+          <button type="button" onClick="{{ irMas }}" aria-current="{{ acMas }}" style="{{ tMas }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>Más</button>
+        </nav>
+      </sc-if>
+
+      <sc-if value="{{ masAbierto }}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-label="Más opciones" style="position: fixed; inset: 0; z-index: 40; background: rgba(35, 39, 28, 0.45); display: flex; align-items: flex-end">
+          <div style="width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 18px 18px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">Más</span>
+              <button type="button" onClick="{{ cerrarMas }}" aria-label="Cerrar" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: #1C2419">×</button>
+            </div>
+            <button type="button" onClick="{{ irCuenta }}" style="font: inherit; text-align: left; padding: 14px 12px; border: 0; border-radius: 10px; background: #F6F7F3; color: #1C2419">Cuenta y plan</button>
+            <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ irRapida }}" style="font: inherit; text-align: left; padding: 14px 12px; border: 0; border-radius: 10px; background: #F6F7F3; color: #1C2419">Predicción rápida</button></sc-if>
+            <button type="button" onClick="{{ verCobertura }}" style="font: inherit; text-align: left; padding: 14px 12px; border: 0; border-radius: 10px; background: #F6F7F3; color: #1C2419">Casos de uso → pantallas (prototipo)</button>
+            <button type="button" onClick="{{ cerrarSesion }}" style="font: inherit; text-align: left; padding: 14px 12px; border: 0; border-radius: 10px; background: #F6F7F3; color: #A4442A">Cerrar sesión</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hayToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" aria-live="polite" style="{{ estiloToast }}">
+      <span aria-hidden="true" style="{{ puntoToast }}"></span>
+      <span>{{ toastTexto }}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inicio":{"editor":"enum","options":["landing","inicio","campanas","campana","predicciones","escenarios","seguimiento","campos","poligono","cultivares","alquileres","evaluar","avisos","cuenta","rapida","cobertura","acceso"],"default":"inicio"},"parametros":{"editor":null},"planInicial":{"editor":"enum","options":["Plano","Básico","Profesional","Empresarial"],"default":"Profesional"},"$preview":{"width":1440,"height":1000}}'>
+function datosDemo() {
+  return {
+    ejemplo: true,
+    hoy: '22/10/2026',
+    ciclo: '2026/27',
+    cuenta: { titular: 'Martina Sosa', correo: 'martina.sosa@ejemplo.com', telefono: '+54 341 555-0142' },
+    establecimientos: [
+      { id: 'e1', nombre: 'La Esperanza', localidad: 'Casilda, Santa Fe', sup: 368, sau: 298, lotes: ['l1', 'l2', 'l3', 'l4'], destino: 'Producción propia' },
+      { id: 'e2', nombre: 'San José', localidad: 'Firmat, Santa Fe', sup: 236, sau: 230, lotes: ['l5', 'l6'], destino: 'Producción propia (lote Norte alquilado)' },
+      { id: 'e3', nombre: 'El Tala', localidad: 'Arequito, Santa Fe', sup: 182, sau: 170, lotes: ['l7', 'l8'], destino: 'Ofrecido en alquiler' }
+    ],
+    lotes: [
+      { id: 'l1', est: 'e1', nombre: 'El Bajo', sup: 96, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 72, ipFuente: 'Cartas de suelo INTA', ambientes: 2, analisis: 1 },
+      { id: 'l2', est: 'e1', nombre: 'Molino', sup: 118, aptitud: 'Agrícola', antecesor: 'Soja', ip: 68, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+      { id: 'l3', est: 'e1', nombre: 'Ruta 33', sup: 84, aptitud: 'Agrícola', antecesor: 'Trigo / Soja de segunda', ip: 61, ipFuente: 'Declarado por el usuario', ambientes: 0, analisis: 0 },
+      { id: 'l4', est: 'e1', nombre: 'Monte', sup: 62, aptitud: 'Ganadera', antecesor: 'Pastura', ip: null, ipFuente: 'Sin cobertura', ambientes: 0, analisis: 0 },
+      { id: 'l5', est: 'e2', nombre: 'Norte', sup: 120, aptitud: 'Agrícola', antecesor: 'Soja', ip: 75, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+      { id: 'l6', est: 'e2', nombre: 'Sur', sup: 110, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 70, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+      { id: 'l7', est: 'e3', nombre: 'Lote A', sup: 92, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 77, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+      { id: 'l8', est: 'e3', nombre: 'Lote B', sup: 78, aptitud: 'Agrícola', antecesor: 'Soja', ip: 71, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }
+    ],
+    campanas: [
+      { id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], alta: '02/09/2026' },
+      { id: 'c2', nombre: 'Maíz temprano 2026/27', especie: 'Maíz', ciclo: '2026/27', estado: 'En curso', lotes: ['l3', 'l5'], alta: '20/08/2026', siembra: '18/09/2026' },
+      { id: 'c3', nombre: 'Trigo 2026/27', especie: 'Trigo', ciclo: '2026/27', estado: 'En curso', lotes: ['l6'], alta: '15/05/2026', siembra: '05/06/2026' },
+      { id: 'c4', nombre: 'Soja de segunda 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l6'], alta: '01/10/2026', doble: true },
+      { id: 'c5', nombre: 'Soja de primera 2025/26', especie: 'Soja', ciclo: '2025/26', estado: 'Finalizada', lotes: ['l1', 'l2'], alta: '28/08/2025' }
+    ],
+    alertas: [
+      { id: 'a1', tipo: 'Déficit hídrico', campana: 'c2', lote: 'Ruta 33', plan: 'p3', detalle: 'Lluvia acumulada 39 % por debajo de la normal desde la siembra.', fecha: '19/10/2026', grave: true },
+      { id: 'a2', tipo: 'Golpe de calor pronosticado', campana: 'c3', lote: 'Sur', plan: 'p5', detalle: 'Máximas de 33 °C entre el 26 y el 28/10, durante el llenado de grano.', fecha: '22/10/2026', grave: true },
+      { id: 'a3', tipo: 'Precio bajo el de indiferencia', campana: 'c2', lote: 'Norte', plan: 'p4', detalle: 'Maíz pizarra USD 157/t; precio de indiferencia USD 160/t.', fecha: '19/10/2026', grave: false }
+    ],
+    planificaciones: [
+      { id: 'p1', campana: 'c1', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '05/11/2026', densidad: 320000, uDens: 'pl/ha', sup: 96, antecesor: 'Maíz', version: 2, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0, fuente: 'Futuro soja mayo 2027 · A3 Mercados · 19/10/2026' } },
+      { id: 'p2', campana: 'c1', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '10/11/2026', densidad: 300000, uDens: 'pl/ha', sup: 118, antecesor: 'Soja', version: 1, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 430, CA: 0, fuente: 'Futuro soja mayo 2027 · A3 Mercados · 19/10/2026' } },
+      { id: 'p3', campana: 'c2', lote: 'l3', cultivar: 'Litoral 125', fecha: '18/09/2026', densidad: 75000, uDens: 'pl/ha', sup: 84, antecesor: 'Trigo / Soja de segunda', version: 1, siembra: '18/09/2026', sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 0, fuente: 'Futuro maíz abril 2027 · A3 Mercados · 19/10/2026' } },
+      { id: 'p4', campana: 'c2', lote: 'l5', cultivar: 'Litoral 125', fecha: '20/09/2026', densidad: 78000, uDens: 'pl/ha', sup: 120, antecesor: 'Soja', version: 1, siembra: '20/09/2026', sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 380, fuente: 'Futuro maíz abril 2027 · A3 Mercados · 19/10/2026', alquiler: 'Contrato en USD 380/ha' } },
+      { id: 'p5', campana: 'c3', lote: 'l6', cultivar: 'Austral 7', fecha: '05/06/2026', densidad: 280, uDens: 'pl/m²', sup: 110, antecesor: 'Maíz', version: 1, siembra: '05/06/2026', cosechaPrevista: '10/12/2026', sup_: { P: 205, gp: 0.09, gt: 12, CD: 360, CA: 0, fuente: 'Pizarra trigo · BCR · 19/10/2026' } },
+      { id: 'p6', campana: 'c4', lote: 'l6', cultivar: 'Pampa 62 STS (GM VI)', fecha: '15/12/2026', densidad: 360000, uDens: 'pl/ha', sup: 110, antecesor: 'Trigo', version: 1, siembra: null, sup_: null },
+      { id: 'p7', campana: 'c5', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '02/11/2025', densidad: 320000, uDens: 'pl/ha', sup: 96, antecesor: 'Maíz', version: 1, siembra: '02/11/2025', sup_: { P: 290, gp: 0.08, gt: 12, CD: 410, CA: 0, fuente: 'Futuro soja mayo 2026 · A3 Mercados' }, cosecha: { fecha: '18/04/2026', rinde: 3420, humedad: 13.5, final: true } },
+      { id: 'p8', campana: 'c5', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '08/11/2025', densidad: 300000, uDens: 'pl/ha', sup: 118, antecesor: 'Maíz', version: 1, siembra: '08/11/2025', sup_: { P: 290, gp: 0.08, gt: 12, CD: 420, CA: 0, fuente: 'Futuro soja mayo 2026 · A3 Mercados' }, cosecha: { fecha: '24/04/2026', rinde: 3150, humedad: 13.5, final: true } }
+    ],
+    predicciones: [
+      { id: 'pr1', plan: 'p1', nombre: 'Base noviembre', fecha: '20/10/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 2900, p50: 3600, p90: 4200, version: 2 },
+      { id: 'pr2', plan: 'p1', nombre: 'Siembra temprana', fecha: '25/09/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 3000, p50: 3700, p90: 4300, version: 1 },
+      { id: 'pr3', plan: 'p2', nombre: 'Base', fecha: '20/10/2026', modelo: 'Soja · núcleo sur de Santa Fe · v3.2', p10: 2800, p50: 3450, p90: 4050, version: 1 },
+      { id: 'pr4', plan: 'p3', nombre: 'Al sembrar', fecha: '18/09/2026', modelo: 'Maíz · núcleo sur de Santa Fe · v2.4', p10: 7100, p50: 8400, p90: 9600, version: 1 },
+      { id: 'pr5', plan: 'p4', nombre: 'Al sembrar', fecha: '20/09/2026', modelo: 'Maíz · núcleo sur de Santa Fe · v2.4', p10: 7600, p50: 8900, p90: 10100, version: 1 },
+      { id: 'pr6', plan: 'p5', nombre: 'Inicio', fecha: '05/06/2026', modelo: 'Trigo · núcleo sur de Santa Fe · v1.8', p10: 2900, p50: 3500, p90: 4100, version: 1 },
+      { id: 'pr7', plan: 'p7', nombre: 'Base', fecha: '30/10/2025', modelo: 'Soja · núcleo sur de Santa Fe · v3.1', p10: 3000, p50: 3600, p90: 4150, version: 1 }
+    ],
+    escenarios: [
+      { id: 'es1', campana: 'c1', pred: 'pr1', nombre: 'Precio bajo', cambios: { P: 270 } },
+      { id: 'es2', campana: 'c1', pred: 'pr3', nombre: 'Densidad alta', cambios: { densidad: 360000 } },
+      { id: 'es3', campana: 'c2', pred: 'pr5', nombre: 'Precio de cosecha', cambios: { P: 160 } }
+    ],
+    seguimiento: {
+      p3: { etapa: 'V8', desde: '20/10/2026', etapas: [['VE', '25/09', 'hecha'], ['V4', '08/10', 'hecha'], ['V8', '20/10', 'actual'], ['VT', '≈ 28/11', 'futura'], ['R1', '≈ 03/12', 'futura'], ['R6', '≈ 10/02', 'futura']], lluvia: 86, normal: 142, rReest: 8100, mercado: 157, mercadoFuente: 'Pizarra maíz · BCR · 19/10' },
+      p4: { etapa: 'V9', desde: '21/10/2026', etapas: [['VE', '27/09', 'hecha'], ['V4', '10/10', 'hecha'], ['V9', '21/10', 'actual'], ['VT', '≈ 30/11', 'futura'], ['R1', '≈ 05/12', 'futura'], ['R6', '≈ 12/02', 'futura']], lluvia: 112, normal: 140, rReest: 8300, mercado: 157, mercadoFuente: 'Pizarra maíz · BCR · 19/10' },
+      p5: { etapa: 'Llenado de grano', desde: '15/10/2026', etapas: [['Macollaje', '15/07', 'hecha'], ['Encañazón', '25/08', 'hecha'], ['Espigazón', '28/09', 'hecha'], ['Antesis', '05/10', 'hecha'], ['Llenado', '15/10', 'actual'], ['Madurez', '≈ 20/11', 'futura'], ['Cosecha', '≈ 10/12', 'futura']], lluvia: 168, normal: 190, rReest: 3300, mercado: 205, mercadoFuente: 'Pizarra trigo · BCR · 19/10' }
+    },
+    fuentes: [
+      { nombre: 'NASA POWER', dato: 'Clima observado', ultimo: '21/10/2026', estado: 'ok' },
+      { nombre: 'OpenWeather', dato: 'Pronóstico', ultimo: '22/10/2026', estado: 'ok' },
+      { nombre: 'BCR', dato: 'Precios pizarra', ultimo: '19/10/2026', estado: 'ok' },
+      { nombre: 'A3 Mercados', dato: 'Futuros', ultimo: '12/10/2026', estado: 'pendiente' }
+    ],
+    aplicaciones: [
+      { plan: 'p3', insumo: 'Atrazina 90 %', fecha: '20/09/2026', dosis: '1,5 kg/ha', costo: 9 },
+      { plan: 'p3', insumo: 'Urea', fecha: '15/10/2026', dosis: '150 kg/ha', costo: 98 },
+      { plan: 'p5', insumo: 'Fosfato diamónico', fecha: '05/06/2026', dosis: '80 kg/ha', costo: 62 }
+    ],
+    observaciones: [
+      { plan: 'p3', fecha: '16/10/2026', tipo: 'Lluvia', valor: '12 mm' },
+      { plan: 'p5', fecha: '05/10/2026', tipo: 'Etapa', valor: 'Antesis' }
+    ],
+    avisos: [
+      { id: 'a1', titulo: 'Campo agrícola en Chañar Ladeado', zona: 'Caseros, Santa Fe', aprox: 'Zona rural a unos 6 km de Chañar Ladeado', exacta: 'Camino rural 14, km 3,2', sau: 172, precio: 12, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '01/05/2027', acceso: 'Ripio, 4 km a ruta asfaltada', infra: 'Aguada, galpón', publicado: '14/10/2026', lotes: [['A', 64, 'Agrícola', 'Maíz', 78], ['B', 58, 'Agrícola', 'Soja', 74], ['C', 50, 'Agrícola', 'Soja', 66]], consulta: 'pendiente', enviada: '21/10/2026' },
+      { id: 'a2', titulo: 'Lotes agrícolas en Arteaga', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al norte de Arteaga', exacta: 'Ruta provincial 92, acceso por camino 7', sau: 95, precio: 320, unidad: 'USD/ha', contrato: 'Accidental por cosecha', plazo: '2 cosechas', doble: 'No', disponible: '01/11/2026', acceso: 'Tierra, 9 km a ruta asfaltada', infra: 'Sin mejoras', publicado: '18/10/2026', lotes: [['1', 55, 'Agrícola', 'Soja', 70], ['2', 40, 'Agrícola', 'Maíz', 68]], consulta: '' },
+      { id: 'a3', titulo: 'Fracción en Bigand', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al este de Bigand', exacta: 'Camino a Bombal, km 5', sau: 140, precio: 10, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '15/04/2027', acceso: 'Mejorado, 2 km a ruta asfaltada', infra: 'Aguada', publicado: '02/10/2026', lotes: [['Norte', 80, 'Agrícola', 'Maíz', 72], ['Sur', 60, 'Agrícola', 'Soja', 69]], consulta: 'aceptada', enviada: '05/10/2026', contacto: 'Raúl Benítez · raul.benitez@ejemplo.com · +54 3464 555-0187' },
+      { id: 'a4', titulo: 'Campo mixto en Los Molinos', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al sur de Los Molinos', exacta: 'Camino vecinal 3, km 1,5', sau: 160, precio: 11, unidad: 'qq soja/ha', contrato: 'Arrendamiento', plazo: '3 cosechas', doble: 'Sí', disponible: '01/06/2027', acceso: 'Ripio, 6 km a ruta asfaltada', infra: 'Casa, galpón, manga', publicado: '09/10/2026', lotes: [['1', 70, 'Agrícola', 'Soja', 71], ['2', 90, 'Agrícola', 'Maíz', 73]], consulta: '' }
+    ],
+    misAvisos: [
+      { id: 'm1', est: 'e3', titulo: 'El Tala · 170 ha agrícolas', estado: 'Publicado', publicado: '10/10/2026', precio: '11 qq soja/ha', consultas: 2 },
+      { id: 'm2', est: null, titulo: 'La Querencia · 90 ha', estado: 'Borrador', publicado: '', precio: 'USD 300/ha', consultas: 0, nota: 'Falta aceptar la declaración jurada de titularidad (CUU29 1b).' }
+    ],
+    consultasRecibidas: [
+      { id: 'q1', aviso: 'm1', fecha: '20/10/2026', mensaje: '¿Admiten doble cultivo trigo y soja de segunda? Me interesa para la campaña 2027/28.', estado: 'pendiente', interesado: 'Pablo Ríos · pablo.rios@ejemplo.com · +54 341 555-0170' },
+      { id: 'q2', aviso: 'm1', fecha: '12/10/2026', mensaje: 'Quisiera coordinar una visita al campo.', estado: 'aceptada', interesado: 'Laura Quiroga · laura.quiroga@ejemplo.com · +54 3465 555-0123' }
+    ],
+    candidatos: [
+      { campana: 'c1', aviso: 'a1', nombre: 'Campo agrícola en Chañar Ladeado', mbTotal: 27698, mbHa: 161, riesgo: 2, fecha: '21/10/2026' }
+    ],
+    miembros: [
+      { nombre: 'Martina Sosa', correo: 'martina.sosa@ejemplo.com', rol: 'Titular', estado: 'Activo' },
+      { nombre: 'Diego Ferreyra', correo: 'diego.ferreyra@ejemplo.com', rol: 'Miembro', estado: 'Activo' },
+      { nombre: 'Ana Gómez', correo: 'ana.gomez@ejemplo.com', rol: 'Miembro', estado: 'Invitación enviada' }
+    ],
+    credenciales: [
+      { nombre: 'Integración ERP', prefijo: 'sipf_live_7Fh2', alta: '03/09/2026', estado: 'Activa', uso: '21/10/2026' },
+      { nombre: 'Pruebas', prefijo: 'sipf_live_Qa91', alta: '12/08/2026', estado: 'Revocada', uso: '20/08/2026' }
+    ],
+    consultasRecibidasPendientes: 1
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      plan: props.planInicial || 'Profesional',
+      rol: 'titular',
+      modo: 'normal',
+      ruta: props.inicio || 'inicio',
+      params: props.parametros || {},
+      datos: datosDemo(),
+      rapidaUsada: false,
+      toast: null,
+      notifAbiertas: false,
+      demoAbierta: false,
+      masAbierto: false,
+      ancho: 1440
+    };
+    this.raiz = React.createRef();
+  }
+
+  componentDidMount() {
+    const el = this.raiz.current;
+    if (el && window.ResizeObserver) {
+      this.ro = new ResizeObserver(e => {
+        const w = Math.round(e[0].contentRect.width);
+        if (Math.abs(w - this.state.ancho) > 4) this.setState({ ancho: w });
+      });
+      this.ro.observe(el);
+    }
+  }
+
+  componentWillUnmount() {
+    if (this.ro) this.ro.disconnect();
+    clearTimeout(this.tToast);
+  }
+
+  caps(plan, rol) {
+    const pago = plan !== 'Plano';
+    return {
+      plan, rol, pago,
+      gestion: pago,
+      maxActivas: plan === 'Básico' ? 2 : (pago ? Infinity : 0),
+      maxAltas: plan === 'Básico' ? 4 : (pago ? Infinity : 0),
+      maxEscenarios: plan === 'Básico' ? 1 : plan === 'Profesional' ? 5 : plan === 'Empresarial' ? Infinity : 0,
+      compararEscenarios: plan === 'Profesional' || plan === 'Empresarial',
+      formatos: plan === 'Profesional' ? ['PDF'] : plan === 'Empresarial' ? ['PDF', 'CSV', 'JSON'] : [],
+      seguimiento: pago,
+      soporte: pago,
+      miembros: plan === 'Empresarial',
+      api: plan === 'Empresarial',
+      titular: rol === 'titular',
+      rapida: plan === 'Plano'
+    };
+  }
+
+  vista(datos, plan, elegidas) {
+    const activasOrden = ['c2', 'c3', 'c1', 'c4'];
+    const maxAct = plan === 'Básico' ? 2 : plan === 'Plano' ? 0 : Infinity;
+    const base = elegidas && elegidas.length ? elegidas.concat(activasOrden.filter(x => elegidas.indexOf(x) < 0 && maxAct === Infinity)) : activasOrden;
+    const permitidas = base.slice(0, maxAct === Infinity ? base.length : maxAct);
+    const campanas = datos.campanas.filter(c => c.estado !== 'Eliminada').map(c => {
+      const activaReal = c.estado === 'En planificación' || c.estado === 'En curso';
+      const congelada = activaReal && activasOrden.indexOf(c.id) >= 0 && permitidas.indexOf(c.id) < 0;
+      const congeladaNueva = activaReal && activasOrden.indexOf(c.id) < 0 && plan === 'Plano';
+      return Object.assign({}, c, { congelada: congelada || congeladaNueva, activa: activaReal && !(congelada || congeladaNueva) });
+    });
+    const activas = campanas.filter(c => c.activa).length;
+    const altas = datos.campanas.filter(c => c.ciclo === datos.ciclo).length;
+    return { campanas, activas, altas };
+  }
+
+  aviso(texto, tipo) {
+    clearTimeout(this.tToast);
+    this.setState({ toast: { texto, tipo: tipo || 'ok' } });
+    this.tToast = setTimeout(() => this.setState({ toast: null }), 4200);
+  }
+
+  ir(ruta, params) {
+    this.setState({ ruta, params: params || {}, notifAbiertas: false, masAbierto: false });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  renderVals() {
+    const s = this.state;
+    const compacto = s.ancho < 760;
+    const interno = s.rol === 'datos' || s.rol === 'modelos';
+    const miembroSinPlan = s.rol === 'miembro' && s.plan !== 'Empresarial';
+    const caps = this.caps(s.plan, s.rol);
+    const vista = this.vista(s.datos, s.plan, s.elegidas);
+    const ruta = s.ruta;
+    const vLanding = ruta === 'landing';
+    const vAcceso = !vLanding && (ruta === 'acceso' || (miembroSinPlan && !interno));
+    const vConsola = !vLanding && !vAcceso && interno;
+    const vApp = !vLanding && !vAcceso && !vConsola;
+
+    const app = {
+      plan: s.plan, rol: s.rol, modo: s.modo, compacto, caps, datos: s.datos, vista, ruta, params: s.params,
+      rapidaUsada: s.rapidaUsada,
+      motivoAcceso: miembroSinPlan ? 'miembroSinPlan' : '',
+      go: (r, p) => this.ir(r, p),
+      aviso: (t, tipo) => this.aviso(t, tipo),
+      mutar: fn => this.setState(st => ({ datos: fn(JSON.parse(JSON.stringify(st.datos))) })),
+      usarRapida: () => this.setState({ rapidaUsada: true }),
+      cambiarPlan: (p, elegidas) => this.setState({ plan: p, elegidas: elegidas || null }),
+      cambiarRol: r => this.setState({ rol: r }),
+      demo: (cambios, ruta, params) => { this.setState(cambios); this.ir(ruta, params); },
+      iniciarSesion: () => this.ir(interno ? 'consola' : 'inicio'),
+      cerrarSesion: () => this.ir('landing')
+    };
+
+    const activo = r => {
+      const grupos = { inicio: ['inicio', 'campanas', 'campana', 'predicciones', 'escenarios', 'seguimiento', 'alquileres', 'evaluar', 'avisos'], campanas: ['campanas', 'campana', 'predicciones', 'escenarios', 'seguimiento'], campos: ['campos', 'poligono'], alquileres: ['alquileres', 'evaluar', 'avisos'], cultivares: ['cultivares'], rapida: ['rapida'], cuenta: ['cuenta'], mas: ['cuenta', 'rapida', 'cobertura'] };
+      return (grupos[r] || [r]).indexOf(ruta) >= 0;
+    };
+    const estNav = r => 'font: inherit; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; text-align: left; cursor: pointer; ' + (activo(r) ? 'background: #F2B53A; color: #1C2419; font-weight: 600' : 'background: transparent; color: #D9E4D5');
+    const estTab = r => 'font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border: 0; border-radius: 10px; cursor: pointer; ' + (activo(r) ? 'background: #1F4426; color: #F2B53A; font-weight: 700' : 'background: transparent; color: #D9E4D5');
+
+    const fmt = n => n === Infinity ? 'sin límite' : String(n);
+    const barra = (v, m) => {
+      const pct = m === Infinity ? 18 : m === 0 ? 100 : Math.min(100, Math.round(v / m * 100));
+      const lleno = m !== Infinity && v >= m;
+      return 'height: 100%; width: ' + pct + '%; background: ' + (lleno ? '#D9A441' : '#F2B53A');
+    };
+    let cupos = [];
+    if (caps.pago) {
+      cupos.push({ etiqueta: 'Campañas activas', valor: vista.activas + (caps.maxActivas === Infinity ? '' : ' de ' + caps.maxActivas), barra: barra(vista.activas, caps.maxActivas) });
+      if (caps.maxAltas !== Infinity) cupos.push({ etiqueta: 'Altas del ciclo ' + s.datos.ciclo, valor: vista.altas + ' de ' + caps.maxAltas, barra: barra(vista.altas, caps.maxAltas) });
+      cupos.push({ etiqueta: 'Escenarios por campaña', valor: fmt(caps.maxEscenarios), barra: barra(0, caps.maxEscenarios) });
+    } else {
+      cupos.push({ etiqueta: 'Predicción rápida', valor: s.rapidaUsada ? 'usada' : 'disponible', barra: barra(s.rapidaUsada ? 1 : 0, 1) });
+    }
+
+    const alertasVisibles = caps.seguimiento ? s.datos.alertas.filter(a => vista.campanas.find(c => c.id === a.campana && c.activa)) : [];
+    const notifs = alertasVisibles.map(a => ({
+      titulo: a.tipo + ' · ' + a.lote,
+      detalle: a.detalle + ' (' + a.fecha + ')',
+      punto: 'flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 5px; background: ' + (a.grave ? '#A4442A' : '#D9A441'),
+      abrir: () => this.ir('seguimiento', { id: a.campana })
+    }));
+    if (s.datos.consultasRecibidasPendientes > 0) notifs.push({ titulo: 'Consulta nueva sobre tu aviso El Tala', detalle: 'Recibida el 20/10/2026. Aceptala para compartir los datos de contacto.', punto: 'flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 5px; background: #3E5C76', abrir: () => this.ir('avisos', { tab: 'recibidas' }) });
+
+    const nombre = s.rol === 'miembro' ? 'Diego Ferreyra' : s.datos.cuenta.titular;
+    const toast = s.toast;
+    const colToast = toast && toast.tipo === 'error' ? '#A4442A' : toast && toast.tipo === 'aviso' ? '#D9A441' : '#F2B53A';
+
+    return {
+      raiz: this.raiz,
+      plan: s.plan, rol: s.rol, modo: s.modo,
+      demoCompleta: !compacto, demoCompacta: compacto, demoAbierta: s.demoAbierta,
+      resumenDemo: s.plan + ' · ' + ({ titular: 'Titular', miembro: 'Miembro', datos: 'Adm. datos', modelos: 'Resp. modelos' })[s.rol] + ' · ' + ({ normal: 'datos normales', cargando: 'cargando', vacio: 'sin registros', error: 'error' })[s.modo],
+      alternarDemo: () => this.setState({ demoAbierta: !s.demoAbierta }),
+      cambiarPlan: e => this.setState({ plan: e.target.value, elegidas: null }),
+      cambiarRol: e => { const r = e.target.value; const internoN = r === 'datos' || r === 'modelos'; this.setState({ rol: r, ruta: internoN ? 'consola' : (s.ruta === 'consola' || s.ruta === 'acceso' ? 'inicio' : s.ruta), params: internoN ? {} : s.params }); },
+      cambiarModo: e => this.setState({ modo: e.target.value }),
+      verLanding: () => this.ir('landing'),
+      verCobertura: () => { if (interno) this.setState({ rol: 'titular' }); this.ir('cobertura'); },
+      vLanding, vAcceso, vConsola, vApp,
+      app,
+      compacto, noCompacto: !compacto,
+      estiloShell: compacto ? 'display: flex; flex-direction: column; flex: 1; min-height: 0' : 'display: flex; flex-wrap: wrap; flex: 1; align-items: stretch',
+      estiloMain: compacto ? 'flex: 1; min-width: 0; display: flex; flex-direction: column' : 'flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column',
+      estiloContenido: compacto ? 'padding: 16px 14px 28px; box-sizing: border-box; width: 100%' : 'padding: 8px 32px 48px; box-sizing: border-box; width: 100%; max-width: 1240px',
+      estiloNotif: compacto ? 'margin: 12px 14px 0; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #D5DACD; display: flex; flex-direction: column; gap: 8px' : 'margin: 10px 32px 0 auto; width: 380px; max-width: calc(100% - 64px); padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #D5DACD; box-shadow: 0 10px 30px rgba(35, 39, 28, 0.14); display: flex; flex-direction: column; gap: 8px',
+      irInicio: () => this.ir('inicio'), irCampanas: () => this.ir('campanas'), irCampos: () => this.ir('campos'), irAlquileres: () => this.ir('alquileres'),
+      irCultivares: () => this.ir('cultivares'), irRapida: () => this.ir('rapida'), irCuenta: () => this.ir('cuenta'), irPlan: () => this.ir('cuenta', { tab: 'plan' }),
+      irMas: () => this.setState({ masAbierto: true }), cerrarMas: () => this.setState({ masAbierto: false }), masAbierto: s.masAbierto && compacto,
+      acInicio: activo('inicio') ? 'page' : 'false', acCampanas: activo('campanas') ? 'page' : 'false', acCampos: activo('campos') ? 'page' : 'false', acAlquileres: activo('alquileres') ? 'page' : 'false', acCultivares: activo('cultivares') ? 'page' : 'false', acRapida: activo('rapida') ? 'page' : 'false', acCuenta: activo('cuenta') ? 'page' : 'false', acMas: activo('mas') ? 'page' : 'false',
+      nInicio: estNav('inicio'), nCampanas: estNav('campanas'), nCampos: estNav('campos'), nAlquileres: estNav('alquileres'), nCultivares: estNav('cultivares'), nRapida: estNav('rapida'), nCuenta: estNav('cuenta'),
+      tInicio: estTab('inicio'), tCultivares: estTab('cultivares'), tCampanas: estTab('campanas'), tCampos: estTab('campos'), tAlquileres: estTab('alquileres'), tMas: estTab('mas'),
+      esPlano: s.plan === 'Plano', esMiembro: s.rol === 'miembro',
+      cupos,
+      iniciales: nombre.split(' ').map(x => x[0]).join(''), nombreUsuario: nombre,
+      rolTexto: s.rol === 'miembro' ? 'Miembro de la cuenta' : 'Titular de la cuenta',
+      cerrarSesion: () => this.ir('landing'),
+      notifAbiertas: s.notifAbiertas, alternarNotif: () => this.setState({ notifAbiertas: !s.notifAbiertas }),
+      notifs, hayNotif: notifs.length > 0, sinNotif: notifs.length === 0, cantNotif: notifs.length,
+      etiquetaNotif: 'Notificaciones: ' + notifs.length + ' nuevas',
+      rInicio: ruta === 'inicio', rCampanas: ruta === 'campanas', rCampana: ruta === 'campana', rPredicciones: ruta === 'predicciones', rEscenarios: ruta === 'escenarios', rSeguimiento: ruta === 'seguimiento',
+      rCampos: ruta === 'campos', rPoligono: ruta === 'poligono', rCultivares: ruta === 'cultivares', rAlquileres: ruta === 'alquileres', rEvaluar: ruta === 'evaluar', rAvisos: ruta === 'avisos',
+      rCuenta: ruta === 'cuenta', rRapida: ruta === 'rapida', rCobertura: ruta === 'cobertura',
+      hayToast: !!toast, toastTexto: toast ? toast.texto : '',
+      estiloToast: 'position: fixed; z-index: 60; ' + (compacto ? 'left: 12px; right: 12px; bottom: 76px;' : 'right: 24px; bottom: 24px; max-width: 420px;') + ' display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #1C2419; color: #FFFFFF; box-shadow: 0 10px 30px rgba(35, 39, 28, 0.3)',
+      puntoToast: 'flex: 0 0 10px; height: 10px; border-radius: 5px; background: ' + colToast
+    };
+  }
+}
+</script>
+</body>
+</html>

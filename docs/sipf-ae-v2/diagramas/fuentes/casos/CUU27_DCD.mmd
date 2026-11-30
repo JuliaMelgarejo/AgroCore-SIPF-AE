@@ -1,0 +1,65 @@
+classDiagram
+    direction LR
+    class ControladorSimularEscenarios {
+      +elegirPredicciones(idCampania : Integer, ids : Integer[*]) EscenarioSimulado[*]
+      +modificarParametros(idEscenario : Integer, parametros : String) EscenarioSimulado
+    }
+    class ServicioSimularEscenarios {
+      <<Service>>
+      -cp : Campania
+      +elegirPredicciones(idCampania : Integer, ids : Integer[*]) EscenarioSimulado[*]
+      +modificarParametros(idEscenario : Integer, parametros : String) EscenarioSimulado
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +getOne(idCampania : Integer) Campania
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +estaActiva() Boolean
+      +contarEscenarios() Integer
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +admiteEscenarios(cp : Campania, cantidad : Integer) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -limiteEscenariosPorCampania : Integer
+      +getLimiteEscenariosPorCampania() Integer
+    }
+    class PrediccionDao {
+      <<Repository>>
+      +getOne(id : Integer) Prediccion
+    }
+    class EscenarioSimulado {
+      -idEscenario : Integer = QQ@Id @GeneratedValueQQ
+      +create(base : Prediccion)
+      +requiereModelo(parametros : String) Boolean
+      +reestimar(parametros : String)
+      +recalcularMargen(parametros : String) Real
+    }
+    class EscenarioSimuladoDao {
+      <<Repository>>
+      +save(es : EscenarioSimulado)
+      +getOne(idEscenario : Integer) EscenarioSimulado
+    }
+    class Modelo {
+      -idModelo : Integer = QQ@Id @GeneratedValueQQ
+      +estimar(entradas : String) Real[3]
+    }
+    ControladorSimularEscenarios "1" --> "1" ServicioSimularEscenarios : -servicio
+    ServicioSimularEscenarios "*" --> "0..1" CampaniaDao : -caDao
+    ServicioSimularEscenarios "*" --> "0..1" Campania : -cp
+    ServicioSimularEscenarios "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioSimularEscenarios "*" --> "0..1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    Cuenta "*" --> "1" Campania : -cp
+    ServicioSimularEscenarios "*" --> "0..1" PrediccionDao : -pdDao
+    ServicioSimularEscenarios "*" --> "0..1" EscenarioSimulado : -es
+    ServicioSimularEscenarios "*" --> "0..1" EscenarioSimuladoDao : -esDao
+    EscenarioSimulado "*" --> "1" Modelo : -modeloActual

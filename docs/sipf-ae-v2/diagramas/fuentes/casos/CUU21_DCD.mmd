@@ -1,0 +1,46 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarCosecha {
+      +ingresarCosecha(idCampania : Integer, idLote : Integer, fecha : Date, superficieHa : Real, rendimientoKgHa : Real, humedadPct : Real, esFinal : Boolean) Cosecha
+      +confirmarCosecha(adversidades : String) Boolean
+    }
+    class ServicioRegistrarCosecha {
+      <<Service>>
+      -co : Cosecha
+      +ingresarCosecha(idCampania : Integer, idLote : Integer, fecha : Date, superficieHa : Real, rendimientoKgHa : Real, humedadPct : Real, esFinal : Boolean) Cosecha
+      +confirmarCosecha(adversidades : String) Boolean
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorCampaniaYLote(idCampania : Integer, idLote : Integer) Planificacion
+      +save(pl : Planificacion)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      -superficieSembradaHa : Real
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getSuperficieSembradaHa() Real
+      +getEspecie() Especie
+      +agregarCosecha(co : Cosecha)
+      +getCampania() Campania
+    }
+    class Especie {
+      -idEspecie : Integer = QQ@Id @GeneratedValueQQ
+      -humedadBasePct : Real
+      +getHumedadBasePct() Real
+    }
+    class Cosecha {
+      -idCosecha : Integer = QQ@Id @GeneratedValueQQ
+      +create(fecha : Date, superficieHa : Real, rendimientoKgHa : Real, humedadPct : Real, esFinal : Boolean)
+      +calcularRendimientoBase(humedadBasePct : Real) Real
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +todasConCosechaFinal() Boolean
+    }
+    ControladorRegistrarCosecha "1" --> "1" ServicioRegistrarCosecha : -servicio
+    ServicioRegistrarCosecha "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioRegistrarCosecha "*" --> "0..1" Planificacion : -pl
+    ServicioRegistrarCosecha "*" --> "0..1" Especie : -esp
+    ServicioRegistrarCosecha "*" --> "0..1" Cosecha : -co
+    ServicioRegistrarCosecha "*" --> "0..1" Campania : -cp

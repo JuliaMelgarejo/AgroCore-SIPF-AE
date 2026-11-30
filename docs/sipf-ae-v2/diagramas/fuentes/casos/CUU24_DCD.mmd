@@ -1,0 +1,36 @@
+classDiagram
+    direction TB
+    class ControladorActualizarFuente {
+      +solicitarActualizacion(idFuente : Integer, datos : String, desde : Date, hasta : Date) LoteCarga
+      +confirmarIncorporacion() String
+    }
+    class ServicioActualizarFuente {
+      <<Service>>
+      -f : FuenteDato
+      -lote : LoteCarga
+      +solicitarActualizacion(idFuente : Integer, datos : String, desde : Date, hasta : Date) LoteCarga
+      +confirmarIncorporacion() String
+    }
+    class FuenteDatoDao {
+      <<Repository>>
+      +getOne(idFuente : Integer) FuenteDato
+      +save(f : FuenteDato)
+    }
+    class ProveedorExterno {
+      <<Adapter>>
+      +obtener(f : FuenteDato, datos : String, desde : Date, hasta : Date) String[*]
+    }
+    class LoteCarga {
+      +create(registros : String[*], f : FuenteDato)
+      +validar() String
+      +incorporarValidos() Integer
+    }
+    class FuenteDato {
+      -idFuente : Integer = QQ@Id @GeneratedValueQQ
+      +registrarActualizacion(fecha : Date, incorporados : Integer)
+    }
+    ControladorActualizarFuente "1" --> "1" ServicioActualizarFuente : -servicio
+    ServicioActualizarFuente "*" --> "0..1" FuenteDatoDao : -fDao
+    ServicioActualizarFuente "*" --> "0..1" ProveedorExterno : -prov
+    ServicioActualizarFuente "*" --> "0..1" LoteCarga : -lote
+    ServicioActualizarFuente "*" --> "0..1" FuenteDato : -f

@@ -1,0 +1,55 @@
+classDiagram
+    direction TB
+    class ControladorGestionarMiembros {
+      +consultarMiembros() Usuario[*]
+      +agregarMiembro(nombre : String, apellido : String, email : String) String
+      +darDeBajaMiembro(idUsuario : Integer) String
+    }
+    class ServicioGestionarMiembros {
+      <<Service>>
+      +consultarMiembros() Usuario[*]
+      +agregarMiembro(nombre : String, apellido : String, email : String) String
+      +darDeBajaMiembro(idUsuario : Integer) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+      +create(nombre : String, apellido : String, email : String, cuenta : Cuenta)
+      +generarTokenRestablecimiento() String
+      +perteneceA(cuenta : Cuenta) Boolean
+      +inhabilitar()
+      +cerrarSesionActiva()
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+      +getUsuarios() Usuario[*]
+      +admiteNuevoMiembro() Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -maxUsuarios : Integer
+      +incluyePrestacion(prestacion : String) Boolean
+      +getMaxUsuarios() Integer
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +existePorEmail(email : String) Boolean
+      +save(nuevoMiembro : Usuario)
+      +getOne(idUsuario : Integer) Usuario
+      +save(m : Usuario)
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorGestionarMiembros "1" --> "1" ServicioGestionarMiembros : -servicio
+    ServicioGestionarMiembros "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioGestionarMiembros "*" --> "0..1" Cuenta : -cuenta
+    ServicioGestionarMiembros "*" --> "0..1" Plan : -planVigente
+    ServicioGestionarMiembros "*" --> "0..1" UsuarioDao : -uDao
+    ServicioGestionarMiembros "*" --> "0..1" Usuario : -nuevoMiembro
+    ServicioGestionarMiembros "*" --> "0..1" ServicioCorreo : -correo
+    ServicioGestionarMiembros "*" --> "0..1" Usuario : -m

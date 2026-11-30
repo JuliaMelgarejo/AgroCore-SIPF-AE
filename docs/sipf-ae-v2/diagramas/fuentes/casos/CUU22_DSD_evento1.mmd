@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarHistorial
+    participant sv as sv:«Service»<br/>ServicioConsultarHistorial
+    participant lDao as lDao:«Repository»<br/>LoteDao
+    participant lt as lt:Lote
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    Note over UI: UI recibe del actor: idLote + fechaDesde<br/>+ fechaHasta
+    UI->>+c: consultarHistorial(idLote : Integer,<br/>desde : Date, hasta : Date)
+    c->>+sv: consultarHistorial(idLote : Integer,<br/>desde : Date, hasta : Date)
+    sv->>+lDao: getOne(idLote : Integer)
+    lDao-->>-sv: «lt : Lote»
+    sv->>+lt: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    lt-->>-sv: «accesible : Boolean»
+    sv->>+plDao: buscarPorLoteYPeriodo(lt : Lote, desde :<br/>Date, hasta : Date)
+    plDao-->>-sv: «planificaciones : Planificacion[*]»
+    sv-->>-c: «planificaciones : Planificacion[*]»
+    c-->>-UI: «planificaciones : Planificacion[*]»
+    Note over UI: UI muestra al actor: campaña + cultivar<br/>+ aplicaciones + cosechas + predicciones<br/>de cada planificación

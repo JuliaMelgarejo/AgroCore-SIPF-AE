@@ -1,0 +1,37 @@
+classDiagram
+    direction TB
+    class ControladorHabilitarModelo {
+      +evaluar(idModelo : Integer, idEspecie : Integer, conjunto : String) EvaluacionModelo
+      +habilitar(ambito : String) String
+    }
+    class ServicioHabilitarModelo {
+      <<Service>>
+      -candidato : Modelo
+      +evaluar(idModelo : Integer, idEspecie : Integer, conjunto : String) EvaluacionModelo
+      +habilitar(ambito : String) String
+    }
+    class ModeloDao {
+      <<Repository>>
+      +getOne(idModelo : Integer) Modelo
+      +buscarHabilitadoPorEspecie(idEspecie : Integer) Modelo
+      +save(candidato : Modelo)
+    }
+    class Modelo {
+      -idModelo : Integer = QQ@Id @GeneratedValueQQ
+      +esConjuntoIndependiente(conjunto : String) Boolean
+      +evaluar(conjunto : String) EvaluacionModelo
+      +retirar()
+      +habilitar(ambito : String)
+    }
+    class EvaluacionModelo {
+      -idEvaluacion : Integer = QQ@Id @GeneratedValueQQ
+      -precision : Real
+      +create(metricas : String, poblacion : String, periodo : String)
+      +getPrecision() Real
+    }
+    ControladorHabilitarModelo "1" --> "1" ServicioHabilitarModelo : -servicio
+    ServicioHabilitarModelo "*" --> "0..1" ModeloDao : -mDao
+    ServicioHabilitarModelo "*" --> "0..1" Modelo : -candidato
+    Modelo "*" --> "0..1" EvaluacionModelo : -ev
+    ServicioHabilitarModelo "*" --> "0..1" EvaluacionModelo : -ev
+    ServicioHabilitarModelo "*" --> "0..1" Modelo : -anterior

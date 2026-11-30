@@ -1,0 +1,78 @@
+classDiagram
+    direction LR
+    class ControladorEvaluarAlquiler {
+      +identificarCandidato(idCampania : Integer, idAviso : Integer, contorno : Poligono, lotes : String, precio : Real, unidad : String) Establecimiento
+      +completarLotes(datos : String) Boolean
+      +evaluar() EvaluacionAlquiler
+    }
+    class ServicioEvaluarAlquiler {
+      <<Service>>
+      -cand : Establecimiento
+      -cp : Campania
+      +identificarCandidato(idCampania : Integer, idAviso : Integer, contorno : Poligono, lotes : String, precio : Real, unidad : String) Establecimiento
+      +completarLotes(datos : String) Boolean
+      +evaluar() EvaluacionAlquiler
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +puedeEvaluarAlquiler() Boolean
+    }
+    class AvisoAlquilerDao {
+      <<Repository>>
+      +getOne(idAviso : Integer) AvisoAlquiler
+    }
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      +copiarComoCandidato() Establecimiento
+    }
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      +create(contorno : Poligono, lotes : String, esCandidato : Boolean)
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +getOne(idCampania : Integer) Campania
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +agregarCandidato(cand : Establecimiento)
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +crearPlanificacion(cp : Campania, datos : String) Planificacion
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +create(datos : String)
+      +getSupuestos() SupuestoEconomico
+    }
+    class SupuestoEconomico {
+      -idSupuesto : Integer = QQ@Id @GeneratedValueQQ
+      +convertirAlquiler(precioQqHa : Real, precioSojaUsdT : Real, fuente : String)
+    }
+    class EvaluacionAlquiler {
+      +create(cand : Establecimiento)
+      +calcular()
+    }
+    class EstablecimientoDao {
+      <<Repository>>
+      +save(cand : Establecimiento)
+    }
+    ControladorEvaluarAlquiler "1" --> "1" ServicioEvaluarAlquiler : -servicio
+    ServicioEvaluarAlquiler "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioEvaluarAlquiler "*" --> "0..1" Cuenta : -cuenta
+    ServicioEvaluarAlquiler "*" --> "0..1" AvisoAlquilerDao : -avDao
+    ServicioEvaluarAlquiler "*" --> "0..1" AvisoAlquiler : -av
+    ServicioEvaluarAlquiler "*" --> "0..1" Establecimiento : -cand
+    ServicioEvaluarAlquiler "*" --> "0..1" CampaniaDao : -caDao
+    ServicioEvaluarAlquiler "*" --> "0..1" Campania : -cp
+    ServicioEvaluarAlquiler "*" --> "0..1" Lote : -lc
+    Lote "*" --> "0..1" Planificacion : -pl
+    ServicioEvaluarAlquiler "*" --> "0..1" Planificacion : -pl
+    ServicioEvaluarAlquiler "*" --> "0..1" SupuestoEconomico : -sup
+    ServicioEvaluarAlquiler "*" --> "0..1" EvaluacionAlquiler : -ev
+    ServicioEvaluarAlquiler "*" --> "0..1" EstablecimientoDao : -eDao

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Límite del plan o falta de permiso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<section aria-label="{{ titulo }}" style="{{ estiloCaja }}">
+  <span aria-hidden="true" style="{{ estiloIcono }}">
+    <sc-if value="{{ esCandado }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg></sc-if>
+    <sc-if value="{{ esCopo }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M3.3 7l17.4 10"></path><path d="M20.7 7L3.3 17"></path><path d="M9 4l3 2 3-2"></path><path d="M9 20l3-2 3 2"></path></svg></sc-if>
+    <sc-if value="{{ esEscudo }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9.5 12.5l1.8 1.8 3.6-3.8"></path></svg></sc-if>
+  </span>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0">
+    <span style="{{ estiloEtiqueta }}">{{ etiqueta }}</span>
+    <h3 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600; color: #1C2419">{{ titulo }}</h3>
+    <p style="margin: 0; font-size: 15px; color: #2F3A2D; text-wrap: pretty">{{ texto }}</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px">
+      <sc-if value="{{ hayAccion }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ accion }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ accionTexto }}</button></sc-if>
+      <sc-if value="{{ haySecundaria }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ secundaria }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">{{ secundariaTexto }}</button></sc-if>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tipo":{"editor":"enum","options":["limite","permiso","congelada"],"default":"limite"},"titulo":{"editor":"text","default":"Alcanzaste el cupo de campañas activas del plan Básico"},"texto":{"editor":"text","default":"El plan Básico admite 2 campañas activas a la vez y 4 altas por ciclo agrícola. Finalizá una campaña o pasá a Profesional para seguir sin límite."},"accionTexto":{"editor":"text","default":"Ver planes"},"secundariaTexto":{"editor":"text","default":"Ir a mis campañas"},"alAccion":{"editor":null},"alSecundaria":{"editor":null},"$preview":{"width":720,"height":220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const tipo = p.tipo || 'limite';
+    const fondo = tipo === 'permiso' ? '#DCE6EE' : tipo === 'congelada' ? '#E7EBF0' : '#F5E7B8';
+    const tinta = tipo === 'permiso' ? '#3E5C76' : tipo === 'congelada' ? '#3E5C76' : '#7A5A0C';
+    const etiquetas = { limite: 'Límite del plan', permiso: 'Sin permiso', congelada: 'Campaña congelada · solo lectura' };
+    const accionTexto = p.accionTexto ?? 'Ver planes';
+    const secundariaTexto = p.secundariaTexto ?? 'Ir a mis campañas';
+    return {
+      titulo: p.titulo ?? 'Alcanzaste el cupo de campañas activas del plan Básico',
+      texto: p.texto ?? 'El plan Básico admite 2 campañas activas a la vez y 4 altas por ciclo agrícola. Finalizá una campaña o pasá a Profesional para seguir sin límite.',
+      etiqueta: etiquetas[tipo] || etiquetas.limite,
+      accionTexto, secundariaTexto,
+      hayAccion: !!accionTexto, haySecundaria: !!secundariaTexto,
+      accion: () => p.alAccion && p.alAccion(),
+      secundaria: () => p.alSecundaria && p.alSecundaria(),
+      esCandado: tipo === 'limite', esCopo: tipo === 'congelada', esEscudo: tipo === 'permiso',
+      estiloCaja: 'display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 20px; border-radius: 14px; background: ' + fondo + '; font-family: \'Source Sans 3\', Calibri, Arial, sans-serif; color: #1C2419',
+      estiloIcono: 'flex: 0 0 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; color: ' + tinta,
+      estiloEtiqueta: 'font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ' + tinta
+    };
+  }
+}
+</script>
+</body>
+</html>

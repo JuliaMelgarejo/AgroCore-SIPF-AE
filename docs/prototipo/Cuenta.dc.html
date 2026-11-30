@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuenta y plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <header style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 14px; color: #5B6357">CUU03 · CUU04 · CUU07 · CUU31 · CUU32</span>
+    <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Cuenta y plan</h1>
+  </header>
+  <nav aria-label="Secciones de la cuenta" style="overflow-x: auto; border-bottom: 1px solid #D5DACD">
+    <div role="tablist" style="display: flex; gap: 4px; min-width: max-content">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.ir }}" style="{{ t.estilo }}">{{ t.texto }}</button></sc-for>
+    </div>
+  </nav>
+
+  <sc-if value="{{ sinPermiso }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="permiso" titulo="Solo el titular de la cuenta puede gestionar esta sección" texto="Tu usuario es miembro de una cuenta Empresarial: podés trabajar con campañas, campos y alquileres, pero la suscripción, los miembros y las credenciales de API son del titular." accionTexto="" secundariaTexto="" hint-size="100%,170px"></dc-import>
+  </sc-if>
+
+  <!-- PLAN -->
+  <sc-if value="{{ tPlan }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <sc-if value="{{ hayPendiente }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #DCE6EE; color: #1C2419">
+          <span>{{ pendienteTexto }}</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" onClick="{{ anularPendiente }}" style="font: inherit; min-height: 40px; padding: 0 12px; border: 1px solid #3E5C76; border-radius: 10px; background: transparent; color: #3E5C76; cursor: pointer">Anular el cambio</button>
+            <button type="button" onClick="{{ aplicarPendiente }}" style="font: inherit; min-height: 40px; padding: 0 12px; border: 1px dashed #3E5C76; border-radius: 10px; background: transparent; color: #3E5C76; cursor: pointer">Demo: simular fin del período</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <section style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 20px; border-radius: 16px; background: #133019; color: #FFFFFF">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B53A">Plan vigente</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 28px; font-weight: 600">{{ plan }} · {{ precioActual }}</span>
+          <span style="font-size: 14px; color: #D9E4D5">{{ periodoTexto }}</span>
+        </div>
+        <sc-if value="{{ esPago }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirCancelar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #4D8155; border-radius: 10px; background: transparent; color: #FFFFFF; cursor: pointer">Cancelar suscripción</button></sc-if>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px">
+        <sc-for list="{{ planes }}" as="p" hint-placeholder-count="4">
+          <article style="{{ p.caja }}">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ p.nombre }}</h2><sc-if value="{{ p.actual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #2E6B37; color: #FFFFFF">Actual</span></sc-if></div>
+            <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600">{{ p.precio }}<span style="font-family: 'Source Sans 3', Arial; font-size: 14px; color: #5B6357"> {{ p.periodo }}</span></span>
+            <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; flex: 1"><sc-for list="{{ p.rasgos }}" as="r" hint-placeholder-count="4"><li>{{ r }}</li></sc-for></ul>
+            <button type="button" onClick="{{ p.accion }}" disabled="{{ p.deshabilitado }}" style="{{ p.estiloBoton }}">{{ p.boton }}</button>
+          </article>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5B6357">Precios mensuales en USD, sin impuestos. Se cobran por adelantado con Mercado Pago y se renuevan automáticamente. Subir de plan es inmediato y se cobra la diferencia proporcional; bajar rige al terminar el período (RN10).</p>
+    </div>
+  </sc-if>
+
+  <!-- MIEMBROS -->
+  <sc-if value="{{ tMiembros }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ sinEmpresarial }}" hint-placeholder-val="{{ false }}"><dc-import name="Limite" tipo="limite" titulo="Los miembros están en el plan Empresarial" texto="Empresarial admite hasta 5 usuarios (el titular y 4 miembros), cada uno con su propia sesión (RN08)." accionTexto="Ver planes" secundariaTexto="" alAccion="{{ irPlanTab }}" hint-size="100%,180px"></dc-import></sc-if>
+      <sc-if value="{{ conEmpresarial }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+          <section aria-labelledby="t-mie" style="flex: 999 1 460px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <h2 id="t-mie" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Usuarios de la cuenta · {{ usados }} de 5</h2>
+            <sc-for list="{{ miembros }}" as="m" hint-placeholder-count="3">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+                <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ m.nombre }}</span><span style="font-size: 14px; color: #5B6357">{{ m.correo }} · {{ m.rol }}</span></span>
+                <span style="{{ m.chip }}">{{ m.estado }}</span>
+                <sc-if value="{{ m.puedeBaja }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ m.baja }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px solid #E2B5A6; border-radius: 10px; background: transparent; color: #A4442A; cursor: pointer">Dar de baja</button></sc-if>
+              </div>
+            </sc-for>
+          </section>
+          <form onSubmit="{{ invitar }}" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <h2 style="margin: 0; font-size: 16px">Invitar a un miembro</h2>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Nombre y apellido</span><input type="text" value="{{ iNombre }}" onChange="{{ onINombre }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Correo electrónico</span><input type="email" value="{{ iCorreo }}" onChange="{{ onICorreo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <sc-if value="{{ iError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ iErrorTexto }}</p></sc-if>
+            <button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Enviar invitación</button>
+            <span style="font-size: 13px; color: #5B6357">Recibe un correo para establecer su contraseña.</span>
+          </form>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- API -->
+  <sc-if value="{{ tApi }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ sinEmpresarial }}" hint-placeholder-val="{{ false }}"><dc-import name="Limite" tipo="limite" titulo="El acceso por API está en el plan Empresarial" texto="Las credenciales permiten integrar SIPF-AE con otros sistemas de la empresa (RN09)." accionTexto="Ver planes" secundariaTexto="" alAccion="{{ irPlanTab }}" hint-size="100%,180px"></dc-import></sc-if>
+      <sc-if value="{{ conEmpresarial }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+          <p style="margin: 0; color: #5B6357; max-width: 640px">La clave completa se muestra una sola vez al generarla; después solo se ve su prefijo (RN09).</p>
+          <form onSubmit="{{ generar }}" style="display: flex; gap: 8px; flex-wrap: wrap"><label style="position: absolute; left: -9999px" for="nombre-cred">Nombre de la credencial</label><input id="nombre-cred" type="text" value="{{ cNombre }}" onChange="{{ onCNombre }}" placeholder="Nombre de la credencial" style="font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Generar credencial</button></form>
+        </div>
+        <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+          <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px">
+            <thead><tr style="text-align: left; color: #5B6357; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 12px 16px">Nombre</th><th scope="col" style="padding: 12px">Prefijo</th><th scope="col" style="padding: 12px">Alta</th><th scope="col" style="padding: 12px">Último uso</th><th scope="col" style="padding: 12px">Estado</th><th scope="col" style="padding: 12px 16px"><span style="position: absolute; left: -9999px">Acciones</span></th></tr></thead>
+            <tbody><sc-for list="{{ credenciales }}" as="k" hint-placeholder-count="2"><tr style="border-top: 1px solid #E2E6DC"><td style="padding: 12px 16px; font-weight: 600">{{ k.nombre }}</td><td style="padding: 12px; font-family: monospace">{{ k.prefijo }}…</td><td style="padding: 12px">{{ k.alta }}</td><td style="padding: 12px">{{ k.uso }}</td><td style="padding: 12px"><span style="{{ k.chip }}">{{ k.estado }}</span></td><td style="padding: 8px 16px; text-align: right"><sc-if value="{{ k.activa }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ k.revocar }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px solid #E2B5A6; border-radius: 10px; background: transparent; color: #A4442A; cursor: pointer">Revocar</button></sc-if></td></tr></sc-for></tbody>
+          </table>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- PERFIL -->
+  <sc-if value="{{ tPerfil }}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px">
+      <section style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 style="margin: 0; font-size: 16px">Datos del usuario</h2>
+        <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 6px 12px; font-size: 14px">
+          <dt style="color: #5B6357">Nombre</dt><dd style="margin: 0">{{ nombre }}</dd>
+          <dt style="color: #5B6357">Correo</dt><dd style="margin: 0">{{ correo }}</dd>
+          <dt style="color: #5B6357">Teléfono</dt><dd style="margin: 0">+54 341 555-0142</dd>
+          <dt style="color: #5B6357">CUIL o CUIT</dt><dd style="margin: 0">27-•••••••-4</dd>
+          <dt style="color: #5B6357">Rol</dt><dd style="margin: 0">{{ rolTexto }}</dd>
+        </dl>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 style="margin: 0; font-size: 16px">Sesión</h2>
+        <span style="font-size: 14px">Sesión activa en este dispositivo desde hoy 08:12. Cada usuario puede tener una sola sesión a la vez (RN08).</span>
+        <button type="button" onClick="{{ cerrarSesion }}" style="font: inherit; align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cerrar sesión</button>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 style="margin: 0; font-size: 16px">Términos, datos y soporte</h2>
+        <span style="font-size: 14px">Términos y condiciones v2.0 aceptados el 02/09/2026.</span>
+        <span style="font-size: 14px">Si cancelás la suscripción, tus datos se conservan durante dos años (RN11).</span>
+        <span style="font-size: 14px">{{ soporteTexto }}</span>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- MODAL PAGO / CAMBIO / CANCELACIÓN -->
+  <sc-if value="{{ hayModal }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-mod" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-mod" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ mTitulo }}</h2>
+
+        <sc-if value="{{ mPago }}" hint-placeholder-val="{{ true }}">
+          <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 12px; font-size: 15px; padding: 14px; border-radius: 12px; background: #F6F7F3">
+            <dt style="color: #5B6357">Plan</dt><dd style="margin: 0; font-weight: 600">{{ mPlan }}</dd>
+            <dt style="color: #5B6357">{{ mEtiquetaMonto }}</dt><dd style="margin: 0; font-weight: 600">{{ mMonto }}</dd>
+            <dt style="color: #5B6357">Cálculo</dt><dd style="margin: 0">{{ mCalculo }}</dd>
+            <dt style="color: #5B6357">Medio de pago</dt><dd style="margin: 0">Mercado Pago (tarjeta, débito u otros medios)</dd>
+          </dl>
+          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer"><input type="checkbox" checked="{{ acepto }}" onChange="{{ onAcepto }}" style="width: 20px; height: 20px; margin-top: 2px; accent-color: #2E6B37"><span>Acepto las condiciones de la suscripción y la renovación automática.</span></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; padding: 10px; border: 1px dashed #8A8F78; border-radius: 10px"><span>Demo: respuesta de la pasarela</span><select value="{{ resultadoDemo }}" onChange="{{ onResultadoDemo }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"><option value="ok">Pago aprobado</option><option value="rechazado">Pago rechazado</option><option value="pendiente">Sin confirmación (pendiente de conciliación)</option></select></label>
+          <sc-if value="{{ mError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ mErrorTexto }}</p></sc-if>
+          <sc-if value="{{ mInfo }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #DCE6EE; color: #3E5C76; font-size: 14px">{{ mInfoTexto }}</p></sc-if>
+        </sc-if>
+
+        <sc-if value="{{ mProcesando }}" hint-placeholder-val="{{ false }}"><div aria-busy="true" style="padding: 24px; text-align: center; color: #5B6357">Esperando la confirmación de Mercado Pago… No cierres esta ventana.</div></sc-if>
+
+        <sc-if value="{{ mReactivar }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0">{{ textoReactivar }}</p>
+          <sc-for list="{{ opcCampanas }}" as="c" hint-placeholder-count="3"><label style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid #D5DACD; cursor: pointer"><input type="checkbox" checked="{{ c.sel }}" onChange="{{ c.alternar }}" style="width: 20px; height: 20px; accent-color: #2E6B37"><span>{{ c.nombre }}</span></label></sc-for>
+          <sc-if value="{{ excede }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">Elegí como máximo {{ cupo }}.</p></sc-if>
+        </sc-if>
+
+        <sc-if value="{{ mCancelar }}" hint-placeholder-val="{{ false }}">
+          <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px">
+            <li>La cancelación rige al terminar el período pagado, el 31/10/2026.</li>
+            <li>Desde esa fecha la cuenta pasa al plan Plano y las campañas activas quedan congeladas, en solo lectura.</li>
+            <li>Tus datos se conservan durante dos años; se reactivan al contratar un plan pago con cupo (RN11 y RN22).</li>
+          </ul>
+        </sc-if>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">{{ mCancelarTexto }}</button>
+          <sc-if value="{{ hayConfirmar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ confirmarModal }}" style="{{ mEstiloConfirmar }}">{{ mConfirmarTexto }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hayClave }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-clave" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-clave" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Credencial «{{ claveNombre }}» generada</h2>
+        <p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">Copiala ahora: es la única vez que se muestra completa. Solo guardamos su resumen criptográfico.</p>
+        <code style="display: block; padding: 14px; border-radius: 10px; background: #1C2419; color: #F2B53A; font-size: 14px; word-break: break-all">{{ clave }}</code>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ copiarClave }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Copiar</button>
+          <button type="button" onClick="{{ cerrarClave }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Ya la guardé</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hayConfirm }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="t-c2" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-c2" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ cTitulo }}</h2>
+        <p style="margin: 0">{{ cTexto }}</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cCancelar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{ cAceptar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #A4442A; color: #FFFFFF; cursor: pointer">{{ cBoton }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":900}}'>
+const PLANES = [
+  { id: 'Plano', precio: 0, rasgos: ['1 predicción rápida, sin guardar', 'Mercado de alquileres: publicar, buscar y consultar', 'Sin seguimiento ni soporte'] },
+  { id: 'Básico', precio: 25, rasgos: ['2 campañas activas y 4 altas por ciclo', 'Predicciones guardadas y comparadas', '1 escenario simulado por campaña', 'Seguimiento diario con alertas', 'Soporte con respuesta en 24 h'] },
+  { id: 'Profesional', precio: 60, rasgos: ['Todo lo de Básico', 'Campañas activas sin límite', '5 escenarios por campaña y comparación', 'Reportes en PDF'] },
+  { id: 'Empresarial', precio: 150, rasgos: ['Todo lo de Profesional', 'Escenarios sin límite', 'Hasta 5 usuarios', 'Reportes en PDF, CSV y JSON', 'Acceso por API'] }
+];
+const MAX_ACT = { 'Plano': 0, 'Básico': 2, 'Profesional': Infinity, 'Empresarial': Infinity };
+function appDemo() {
+  return {
+    plan: 'Profesional', rol: 'titular', modo: 'normal', compacto: false, params: { tab: 'plan' },
+    caps: { pago: true, titular: true, miembros: false, api: false, soporte: true },
+    datos: {
+      cuenta: { titular: 'Martina Sosa', correo: 'martina.sosa@ejemplo.com' },
+      miembros: [{ nombre: 'Martina Sosa', correo: 'martina.sosa@ejemplo.com', rol: 'Titular', estado: 'Activo' }, { nombre: 'Diego Ferreyra', correo: 'diego.ferreyra@ejemplo.com', rol: 'Miembro', estado: 'Activo' }, { nombre: 'Ana Gómez', correo: 'ana.gomez@ejemplo.com', rol: 'Miembro', estado: 'Invitación enviada' }],
+      credenciales: [{ nombre: 'Integración ERP', prefijo: 'sipf_live_7Fh2', alta: '03/09/2026', estado: 'Activa', uso: '21/10/2026' }, { nombre: 'Pruebas', prefijo: 'sipf_live_Qa91', alta: '12/08/2026', estado: 'Revocada', uso: '20/08/2026' }]
+    },
+    vista: { activas: 4, campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', activa: true, congelada: false }, { id: 'c2', nombre: 'Maíz temprano 2026/27', activa: true, congelada: false }, { id: 'c3', nombre: 'Trigo 2026/27', activa: true, congelada: false }, { id: 'c4', nombre: 'Soja de segunda 2026/27', activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}, cambiarPlan: () => {}, cerrarSesion: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = (props.app && props.app.params) || {};
+    this.state = { tab: p.tab || 'plan', modal: null, acepto: false, demoRes: 'ok', err: '', info: '', sel: [], pendiente: null, inv: { nombre: '', correo: '' }, invErr: '', cNombre: '', clave: null, confirm: null, local: null, planLocal: null };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = s.local && !this.props.app ? s.local : app.datos;
+    const mutar = fn => { if (this.props.app) app.mutar(fn); else this.setState({ local: fn(JSON.parse(JSON.stringify(d))) }); };
+    const plan = this.props.app ? app.plan : (s.planLocal || app.plan);
+    const aplicarPlan = (p, elegidas) => { if (this.props.app) app.cambiarPlan(p, elegidas); else this.setState({ planLocal: p }); };
+    const caps = app.caps;
+    const titular = app.rol !== 'miembro';
+    const idx = id => PLANES.findIndex(p => p.id === id);
+    const actual = PLANES[idx(plan)] || PLANES[2];
+    const tabsDef = [['plan', 'Plan y facturación'], ['miembros', 'Miembros'], ['api', 'Credenciales de API'], ['perfil', 'Perfil y sesión']];
+    const tabs = tabsDef.map(t => ({ texto: t[1], sel: s.tab === t[0] ? 'true' : 'false', ir: () => this.setState({ tab: t[0] }),
+      estilo: 'font: inherit; min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid ' + (s.tab === t[0] ? '#2E6B37' : 'transparent') + '; background: transparent; cursor: pointer; white-space: nowrap; ' + (s.tab === t[0] ? 'color: #1C2419; font-weight: 700' : 'color: #5B6357') }));
+    const restringida = !titular && (s.tab === 'plan' || s.tab === 'miembros' || s.tab === 'api');
+    const congeladas = app.vista.campanas.filter(c => c.congelada);
+    const activas = app.vista.campanas.filter(c => c.activa);
+    const ajuste = (nuevo) => (nuevo.precio - actual.precio) * 10 / 31;
+    const abrirPago = (p, tipo) => this.setState({ modal: { tipo, plan: p.id, fase: 'pago' }, acepto: false, err: '', info: '', demoRes: 'ok' });
+    const planes = PLANES.map(p => {
+      const esActual = p.id === plan;
+      let boton = 'Plan actual', accion = () => {}, desh = true, prim = false;
+      if (!esActual && plan === 'Plano' && p.precio > 0) { boton = 'Contratar ' + p.id; accion = () => abrirPago(p, 'contratar'); desh = false; prim = true; }
+      else if (!esActual && p.precio > actual.precio) { boton = 'Pasar a ' + p.id; accion = () => abrirPago(p, 'subir'); desh = false; prim = true; }
+      else if (!esActual && p.id !== 'Plano' && p.precio < actual.precio) { boton = 'Bajar a ' + p.id; accion = () => this.setState({ modal: { tipo: 'bajar', plan: p.id, fase: activas.length > MAX_ACT[p.id] ? 'elegir' : 'confirmar' }, sel: activas.slice(0, MAX_ACT[p.id]).map(c => c.id) }); desh = false; }
+      else if (!esActual && p.id === 'Plano') { boton = 'Cancelar suscripción'; accion = () => this.setState({ modal: { tipo: 'cancelar', fase: 'confirmar' } }); desh = false; }
+      return { nombre: p.id, precio: p.precio ? 'USD ' + p.precio : 'Gratis', periodo: p.precio ? 'por mes' : 'sin medio de pago', rasgos: p.rasgos, actual: esActual, boton, accion, deshabilitado: desh,
+        caja: 'display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: ' + (esActual ? '#E1F0DC' : '#FFFFFF') + '; border: ' + (esActual ? '2px solid #2E6B37' : '1px solid #E2E6DC'),
+        estiloBoton: 'font: inherit; font-weight: 600; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: ' + (desh ? 'default' : 'pointer') + '; ' + (desh ? 'border: 0; background: transparent; color: #24502B' : prim ? 'border: 0; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: transparent; color: #1C2419') };
+    });
+    const m = s.modal;
+    const nuevo = m && m.plan ? PLANES[idx(m.plan)] : null;
+    let mTitulo = '', mConfirmarTexto = '', mCancelarTexto = 'Cancelar', mEtiquetaMonto = '', mMonto = '', mCalculo = '';
+    if (m) {
+      if (m.tipo === 'contratar') { mTitulo = 'Contratar el plan ' + m.plan; mEtiquetaMonto = 'Importe del primer mes'; mMonto = 'USD ' + nuevo.precio + ' + impuestos'; mCalculo = 'Período del 22/10 al 21/11/2026; se renueva automáticamente (CUU07).'; mConfirmarTexto = 'Pagar con Mercado Pago'; }
+      if (m.tipo === 'subir') { mTitulo = 'Pasar de ' + plan + ' a ' + m.plan; mEtiquetaMonto = 'Ajuste a pagar hoy'; mMonto = 'USD ' + ajuste(nuevo).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' + impuestos'; mCalculo = '(USD ' + nuevo.precio + ' − USD ' + actual.precio + ') × 10 días restantes ÷ 31 días del período. El cambio es inmediato (RN10).'; mConfirmarTexto = 'Pagar ajuste'; }
+      if (m.tipo === 'bajar') { mTitulo = 'Bajar a ' + m.plan; mConfirmarTexto = m.fase === 'elegir' ? 'Confirmar campañas y cambio' : 'Programar el cambio'; }
+      if (m.tipo === 'cancelar') { mTitulo = '¿Cancelar la suscripción?'; mConfirmarTexto = 'Cancelar suscripción'; mCancelarTexto = 'Mantener mi plan'; }
+      if (m.fase === 'reactivar') { mTitulo = 'Elegí las campañas a reactivar'; mConfirmarTexto = 'Reactivar y terminar'; mCancelarTexto = 'Dejar todas congeladas'; }
+    }
+    const cupoNuevo = m && m.plan ? MAX_ACT[m.plan] : 0;
+    const lista = m && m.fase === 'reactivar' ? congeladas : activas;
+    const opcCampanas = lista.map(c => ({ nombre: c.nombre, sel: s.sel.indexOf(c.id) >= 0, alternar: () => this.setState({ sel: s.sel.indexOf(c.id) >= 0 ? s.sel.filter(x => x !== c.id) : s.sel.concat([c.id]) }) }));
+    const excede = cupoNuevo !== Infinity && s.sel.length > cupoNuevo;
+    const exito = () => {
+      const p = m.plan;
+      if (congeladas.length && m.tipo !== 'bajar') { this.setState({ modal: Object.assign({}, m, { fase: 'reactivar' }), sel: congeladas.slice(0, MAX_ACT[p] === Infinity ? congeladas.length : MAX_ACT[p]).map(c => c.id) }); return; }
+      aplicarPlan(p); this.setState({ modal: null }); app.aviso('Plan ' + p + ' activo. Se habilitaron sus prestaciones.');
+    };
+    const confirmarModal = () => {
+      if (!m) return;
+      if (m.fase === 'pago') {
+        if (!s.acepto) { this.setState({ err: 'Aceptá las condiciones para continuar.' }); return; }
+        this.setState({ modal: Object.assign({}, m, { fase: 'procesando' }), err: '', info: '' });
+        this.t = setTimeout(() => {
+          if (s.demoRes === 'rechazado') this.setState({ modal: Object.assign({}, m, { fase: 'pago' }), err: 'Mercado Pago rechazó el pago. Tu plan no cambió; probá con otro medio (' + (m.tipo === 'subir' ? 'CUU03 6a' : 'CUU07 4a') + ').' });
+          else if (s.demoRes === 'pendiente') this.setState({ modal: Object.assign({}, m, { fase: 'pago' }), info: 'Mercado Pago todavía no confirmó el pago. Quedó pendiente de conciliación: no se iniciará otro cobro y te avisamos cuando se acredite (' + (m.tipo === 'subir' ? 'CUU03 6b' : 'CUU07 4b') + ').' });
+          else exito();
+        }, 1300);
+        return;
+      }
+      if (m.fase === 'reactivar') {
+        if (excede) return;
+        aplicarPlan(m.plan, s.sel.length ? s.sel : ['ninguna']);
+        this.setState({ modal: null });
+        app.aviso('Plan ' + m.plan + ' activo. ' + s.sel.length + ' campañas reactivadas (CUU07 4d).');
+        return;
+      }
+      if (m.tipo === 'bajar') {
+        if (excede) return;
+        this.setState({ modal: null, pendiente: { tipo: 'bajar', plan: m.plan, sel: s.sel } });
+        app.aviso('Cambio a ' + m.plan + ' programado para el 31/10/2026.');
+        return;
+      }
+      if (m.tipo === 'cancelar') { this.setState({ modal: null, pendiente: { tipo: 'cancelar', plan: 'Plano' } }); app.aviso('Cancelación programada para el 31/10/2026.', 'aviso'); }
+    };
+    const pend = s.pendiente;
+    const miembros = (d.miembros || []).map((x, i) => ({ nombre: x.nombre, correo: x.correo, rol: x.rol, estado: x.estado, puedeBaja: x.rol !== 'Titular' && x.estado !== 'Inhabilitado',
+      chip: 'font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; ' + (x.estado === 'Activo' ? 'background: #E1F0DC; color: #24502B' : x.estado === 'Inhabilitado' ? 'background: #E7EBE3; color: #5B6357' : 'background: #F5E7B8; color: #7A5A0C'),
+      baja: () => this.setState({ confirm: { titulo: '¿Dar de baja a ' + x.nombre + '?', texto: 'Se inhabilita su usuario y se cierra su sesión. Los registros que creó quedan en la cuenta (CUU31 3a).', boton: 'Dar de baja', hacer: () => { mutar(dd => { dd.miembros[i].estado = 'Inhabilitado'; return dd; }); app.aviso(x.nombre + ' fue dado de baja.'); } } }) }));
+    const usados = (d.miembros || []).filter(x => x.estado !== 'Inhabilitado').length;
+    const creds = (d.credenciales || []).map((k, i) => ({ nombre: k.nombre, prefijo: k.prefijo, alta: k.alta, uso: k.uso, estado: k.estado, activa: k.estado === 'Activa',
+      chip: 'font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; ' + (k.estado === 'Activa' ? 'background: #E1F0DC; color: #24502B' : 'background: #E7EBE3; color: #5B6357'),
+      revocar: () => this.setState({ confirm: { titulo: '¿Revocar «' + k.nombre + '»?', texto: 'Desde este momento se rechazan los accesos que usen esta credencial (CUU32 3a).', boton: 'Revocar', hacer: () => { mutar(dd => { dd.credenciales[i].estado = 'Revocada'; return dd; }); app.aviso('Credencial revocada.'); } } }) }));
+    const conf = s.confirm;
+    return {
+      tabs, sinPermiso: restringida,
+      tPlan: s.tab === 'plan' && !restringida, tMiembros: s.tab === 'miembros' && !restringida, tApi: s.tab === 'api' && !restringida, tPerfil: s.tab === 'perfil',
+      plan, precioActual: actual.precio ? 'USD ' + actual.precio + ' por mes' : 'gratis', esPago: plan !== 'Plano',
+      periodoTexto: plan === 'Plano' ? 'Sin suscripción. Contratá un plan pago para guardar campañas, predecir y seguir tus lotes.' : 'Período actual: 01/10 al 31/10/2026 · próxima renovación 01/11/2026 · Mercado Pago',
+      planes,
+      hayPendiente: !!pend, pendienteTexto: pend ? (pend.tipo === 'cancelar' ? 'Cancelación programada: el 31/10/2026 la cuenta pasa al plan Plano y las campañas activas se congelan.' : 'Cambio programado a ' + pend.plan + ' para el 31/10/2026, sin cargo. Las campañas que no elegiste quedarán congeladas.') : '',
+      anularPendiente: () => { this.setState({ pendiente: null }); app.aviso('Se anuló el cambio programado.'); },
+      aplicarPendiente: () => { aplicarPlan(pend.plan, pend.sel);this.setState({ pendiente: null }); app.aviso('Fin del período simulado: la cuenta pasó a ' + pend.plan + '.', 'aviso'); },
+      abrirCancelar: () => this.setState({ modal: { tipo: 'cancelar', fase: 'confirmar' } }),
+      hayModal: !!m, mTitulo, mConfirmarTexto, mCancelarTexto,
+      mPago: !!m && m.fase === 'pago', mProcesando: !!m && m.fase === 'procesando', mReactivar: !!m && (m.fase === 'reactivar' || m.fase === 'elegir'), mCancelar: !!m && m.tipo === 'cancelar',
+      hayConfirmar: !!m && m.fase !== 'procesando',
+      mPlan: nuevo ? nuevo.id : '', mEtiquetaMonto, mMonto, mCalculo,
+      acepto: s.acepto, onAcepto: e => this.setState({ acepto: e.target.checked, err: '' }),
+      resultadoDemo: s.demoRes, onResultadoDemo: e => this.setState({ demoRes: e.target.value, err: '', info: '' }),
+      mError: !!s.err, mErrorTexto: s.err, mInfo: !!s.info, mInfoTexto: s.info,
+      textoReactivar: m && m.fase === 'reactivar' ? 'Tenés ' + congeladas.length + ' campañas congeladas. El plan ' + m.plan + (cupoNuevo === Infinity ? ' no tiene límite: podés reactivarlas todas.' : ' admite ' + cupoNuevo + ' activas.') : (m ? 'El plan ' + m.plan + ' admite ' + cupoNuevo + ' campañas activas y tenés ' + activas.length + '. Elegí cuáles siguen activas; las demás quedarán congeladas en la fecha efectiva (CUU03 3b.1a).' : ''),
+      opcCampanas, excede, cupo: cupoNuevo === Infinity ? 'todas' : String(cupoNuevo),
+      mEstiloConfirmar: 'font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; color: #FFFFFF; cursor: pointer; background: ' + (m && m.tipo === 'cancelar' ? '#A4442A' : '#2E6B37'),
+      cerrarModal: () => { if (m && m.fase === 'reactivar') { aplicarPlan(m.plan, ['ninguna']);app.aviso('Plan ' + m.plan + ' activo. Las campañas siguen congeladas.'); } this.setState({ modal: null }); },
+      confirmarModal,
+      sinEmpresarial: !caps.miembros, conEmpresarial: !!caps.miembros, irPlanTab: () => this.setState({ tab: 'plan' }),
+      miembros, usados,
+      iNombre: s.inv.nombre, iCorreo: s.inv.correo, onINombre: e => this.setState({ inv: Object.assign({}, s.inv, { nombre: e.target.value }), invErr: '' }), onICorreo: e => this.setState({ inv: Object.assign({}, s.inv, { correo: e.target.value }), invErr: '' }),
+      iError: !!s.invErr, iErrorTexto: s.invErr,
+      invitar: e => {
+        e.preventDefault();
+        if (!s.inv.nombre || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.inv.correo)) { this.setState({ invErr: 'Completá el nombre y un correo válido (CUU31 4b).' }); return; }
+        if ((d.miembros || []).some(x => x.correo.toLowerCase() === s.inv.correo.toLowerCase())) { this.setState({ invErr: 'Ese correo ya pertenece a otro usuario (CUU31 4b).' }); return; }
+        if (usados >= 5) { this.setState({ invErr: 'La cuenta ya tiene 5 usuarios, el máximo del plan Empresarial (CUU31 4a).' }); return; }
+        mutar(dd => { dd.miembros.push({ nombre: s.inv.nombre, correo: s.inv.correo, rol: 'Miembro', estado: 'Invitación enviada' }); return dd; });
+        this.setState({ inv: { nombre: '', correo: '' } });
+        app.aviso('Invitación enviada a ' + s.inv.correo + '.');
+      },
+      credenciales: creds, cNombre: s.cNombre, onCNombre: e => this.setState({ cNombre: e.target.value }),
+      generar: e => {
+        e.preventDefault();
+        const nombre = s.cNombre || 'Nueva credencial';
+        const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        let k = 'sipf_live_'; for (let i = 0; i < 40; i++) k += abc[Math.floor(Math.random() * abc.length)];
+        mutar(dd => { dd.credenciales.unshift({ nombre, prefijo: k.slice(0, 14), alta: '22/10/2026', estado: 'Activa', uso: 'sin uso' }); return dd; });
+        this.setState({ clave: { nombre, k }, cNombre: '' });
+      },
+      hayClave: !!s.clave, claveNombre: s.clave ? s.clave.nombre : '', clave: s.clave ? s.clave.k : '',
+      copiarClave: () => { try { navigator.clipboard.writeText(s.clave.k); app.aviso('Clave copiada.'); } catch (er) { app.aviso('No se pudo copiar: seleccioná el texto y copialo.', 'aviso'); } },
+      cerrarClave: () => this.setState({ clave: null }),
+      hayConfirm: !!conf, cTitulo: conf ? conf.titulo : '', cTexto: conf ? conf.texto : '', cBoton: conf ? conf.boton : '',
+      cCancelar: () => this.setState({ confirm: null }), cAceptar: () => { conf.hacer(); this.setState({ confirm: null }); },
+      nombre: app.rol === 'miembro' ? 'Diego Ferreyra' : d.cuenta.titular, correo: app.rol === 'miembro' ? 'diego.ferreyra@ejemplo.com' : d.cuenta.correo,
+      rolTexto: app.rol === 'miembro' ? 'Miembro de la cuenta Empresarial' : 'Titular de la cuenta',
+      soporteTexto: caps.soporte ? 'Soporte: respuesta dentro de las 24 horas.' : 'El plan Plano no incluye soporte técnico.',
+      cerrarSesion: () => app.cerrarSesion && app.cerrarSesion()
+    };
+  }
+}
+</script>
+</body>
+</html>

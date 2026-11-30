@@ -1,0 +1,57 @@
+classDiagram
+    direction TB
+    class ControladorIniciarSesion {
+      +iniciarSesion(email : String, password : String) String
+      +solicitarRestablecimiento(email : String) String
+      +cerrarSesionAnterior() String
+    }
+    class ServicioIniciarSesion {
+      <<Service>>
+      -usuarioActual : Usuario
+      +iniciarSesion(email : String, password : String) String
+      +solicitarRestablecimiento(email : String) String
+      +cerrarSesionAnterior() String
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +buscarPorEmail(email : String) Usuario
+      +save(u : Usuario)
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +validarAcceso(password : String) Boolean
+      +tieneSesionActiva() Boolean
+      +getPrestacionesHabilitadas() String[*]
+      +iniciarSesion() Sesion
+      +generarTokenRestablecimiento() String
+      +cerrarSesionActiva()
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +estaHabilitada() Boolean
+      +getPlanVigente() Plan
+      +admiteUsuario(u : Usuario) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -maxUsuarios : Integer
+      -prestaciones : String[*]
+      +getMaxUsuarios() Integer
+      +getPrestaciones() String[*]
+    }
+    class Sesion {
+      -idSesion : Integer = QQ@Id @GeneratedValueQQ
+      +create()
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorIniciarSesion "1" --> "1" ServicioIniciarSesion : -servicio
+    ServicioIniciarSesion "*" --> "0..1" UsuarioDao : -uDao
+    ServicioIniciarSesion "*" --> "0..1" Usuario : -u
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    Usuario "*" --> "1" Plan : -planVigente
+    Usuario "*" --> "0..1" Sesion : -s
+    ServicioIniciarSesion "*" --> "0..1" ServicioCorreo : -correo

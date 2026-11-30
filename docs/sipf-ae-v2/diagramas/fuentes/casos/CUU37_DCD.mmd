@@ -1,0 +1,29 @@
+classDiagram
+    direction TB
+    class ControladorEliminarCampania {
+      +solicitarEliminacion(idCampania : Integer) String
+      +confirmarEliminacion() String
+    }
+    class ServicioEliminarCampania {
+      <<Service>>
+      +solicitarEliminacion(idCampania : Integer) String
+      +confirmarEliminacion() String
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +getOne(idCampania : Integer) Campania
+      +save(cp : Campania)
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +eliminar()
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +detenerSeguimiento()
+    }
+    ControladorEliminarCampania "1" --> "1" ServicioEliminarCampania : -servicio
+    ServicioEliminarCampania "*" --> "0..1" CampaniaDao : -caDao
+    ServicioEliminarCampania "*" --> "0..1" Campania : -cp
+    Campania "*" --> "1" Planificacion : -pl

@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarResultados
+    participant sv as sv:«Service»<br/>ServicioConsultarResultados
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    Note over UI: UI recibe del actor: solicitud de<br/>campañas
+    UI->>+c: consultarCampanias()
+    c->>+sv: consultarCampanias()
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+caDao: buscarPorCuenta(cuenta : Cuenta)
+    caDao-->>-sv: «campanias : Campania[*]»
+    sv-->>-c: «campanias : Campania[*]»
+    c-->>-UI: «campanias : Campania[*]»
+    Note over UI: UI muestra al actor: nombre +<br/>cicloAgricola + especie + estado de cada<br/>campaña, o "Sin campañas"

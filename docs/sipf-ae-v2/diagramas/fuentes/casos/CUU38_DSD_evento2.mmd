@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDelimitarPoligono
+    participant sv as sv:«Service»<br/>ServicioDelimitarPoligono
+    participant imp as imp:«Adapter»<br/>ImportadorGeometria
+    participant pol as pol:Poligono
+    participant contenedor as contenedor:Poligono
+    participant v as v:Poligono
+    Note over UI: UI recibe del actor: vértices dibujados<br/>o archivo KML/KMZ/SHP
+    UI->>+c: validarPoligono(geometria : String,<br/>esArchivo : Boolean)
+    c->>+sv: validarPoligono(geometria : String,<br/>esArchivo : Boolean)
+    opt esArchivo == true
+        sv->>+imp: convertir(archivo : String)
+        imp-->>-sv: «geometria : String»
+    end
+    sv->>pol: create(geometria : String)
+    sv->>+pol: esValido()
+    pol-->>-sv: «valido : Boolean»
+    Note over pol: valido = polígono cerrado AND sin<br/>autointersecciones
+    opt valido == true AND contenedor IS NOT NULL
+        sv->>+contenedor: contiene(pol : Poligono)
+        contenedor-->>-sv: «dentro : Boolean»
+    end
+    loop Para cada v en vecinos
+        sv->>+v: seSuperponeCon(pol : Poligono)
+        v-->>-sv: «superpone : Boolean»
+    end
+    opt valido AND dentro AND NOT superpone
+        sv->>+pol: calcularSuperficieHa()
+        pol-->>-sv: «superficieHa : Real»
+    end
+    sv-->>-c: «superficieHa : Real»
+    c-->>-UI: «superficieHa : Real»
+    Note over UI: UI muestra al actor: polígono +<br/>superficie en ha, o la validación<br/>incumplida con la zona resaltada

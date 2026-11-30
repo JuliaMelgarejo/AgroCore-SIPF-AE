@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorComparar
+    participant sv as sv:«Service»<br/>ServicioComparar
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant pdDao as pdDao:«Repository»<br/>PrediccionDao
+    participant p as p:Prediccion
+    participant seleccion as «multiobjeto»<br/>seleccion:Prediccion
+    Note over UI: UI recibe del actor: tipo (predicciones<br/>o escenarios simulados) + ids<br/>seleccionados
+    UI->>+c: seleccionar(tipo : String, ids :<br/>Integer[*])
+    c->>+sv: seleccionar(tipo : String, ids :<br/>Integer[*])
+    sv->>+usuarioLogueado: habilitaPrestacion(tipoComparacion :<br/>String)
+    usuarioLogueado->>+cuenta: habilitaPrestacion(prestacion : String)
+    cuenta->>+planVigente: incluyePrestacion(prestacion : String)
+    planVigente-->>-cuenta: «habilitada : Boolean»
+    cuenta-->>-usuarioLogueado: «habilitada : Boolean»
+    usuarioLogueado-->>-sv: «habilitada : Boolean»
+    Note over sv: tipoComparacion =<br/>"comparacionPredicciones" o<br/>"comparacionEscenarios"
+    opt habilitada == true
+        loop Para cada id en ids
+            sv->>+pdDao: getOne(id : Integer)
+            pdDao-->>-sv: «p : Prediccion»
+            sv->>+p: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+            p-->>-sv: «accesible : Boolean»
+            opt accesible == true
+                sv->>seleccion: add(p : Prediccion)
+            end
+        end
+    end
+    Note over sv: Para escenarios simulados se usa esDao<br/>con la misma secuencia
+    sv-->>-c: «cantidad : Integer»
+    c-->>-UI: «cantidad : Integer»
+    Note over UI: UI muestra al actor: elementos<br/>seleccionados, o la restricción del plan<br/>(*t5)

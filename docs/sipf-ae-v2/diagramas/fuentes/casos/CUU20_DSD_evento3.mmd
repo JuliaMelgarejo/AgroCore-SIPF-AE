@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorEvaluarAlquiler
+    participant sv as sv:«Service»<br/>ServicioEvaluarAlquiler
+    participant ev as ev:EvaluacionAlquiler
+    participant eDao as eDao:«Repository»<br/>EstablecimientoDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: evaluar()
+    c->>+sv: evaluar()
+    Note over sv: Por cada planificación del candidato se<br/>obtiene una predicción mediante CUU16<br/>(planes pagos) o CUU28 (Plano)
+    sv->>ev: create(cand : Establecimiento)
+    sv->>+ev: calcular()
+    Note over ev: margen total = suma(margen por ha x<br/>superficie de cada lote), margen por ha<br/>útil = margen total / superficie<br/>agrícola útil, riesgo = P10 <<br/>rendimiento de indiferencia
+    ev-->>-sv:  
+    opt cuenta con plan pago
+        sv->>eDao: save(cand : Establecimiento)
+    end
+    sv-->>-c: «ev : EvaluacionAlquiler»
+    c-->>-UI: «ev : EvaluacionAlquiler»
+    Note over UI: UI muestra al actor: margen bruto total<br/>+ margen por ha útil + rendimiento de<br/>indiferencia + riesgo P10 + supuestos<br/>(datos del aviso vs. del usuario)

@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarObservacion
+    participant sv as sv:«Service»<br/>ServicioRegistrarObservacion
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    participant pl as pl:Planificacion
+    participant seg as seg:Seguimiento
+    participant ob as ob:ObservacionCampo
+    Note over UI: UI recibe del actor: idCampania + idLote<br/>+ tipo + fecha + valor (mm) o etapa
+    UI->>+c: registrarObservacion(idCampania :<br/>Integer, idLote : Integer, tipo :<br/>String, fecha : Date, valor : Real,<br/>etapa : String)
+    c->>+sv: registrarObservacion(idCampania :<br/>Integer, idLote : Integer, tipo :<br/>String, fecha : Date, valor : Real,<br/>etapa : String)
+    sv->>+plDao: buscarPorCampaniaYLote(idCampania :<br/>Integer, idLote : Integer)
+    plDao-->>-sv: «pl : Planificacion»
+    sv->>+pl: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    pl-->>-sv: «accesible : Boolean»
+    sv->>+pl: getSeguimiento()
+    pl-->>-sv: «seg : Seguimiento»
+    sv->>+seg: admiteObservacion(tipo : String, fecha :<br/>Date, etapa : String)
+    seg-->>-sv: «admite : Boolean»
+    opt accesible AND admite
+        sv->>+seg: agregarObservacion(tipo : String, fecha<br/>: Date, valor : Real, etapa : String)
+        seg->>ob: create(tipo : String, fecha : Date,<br/>valor : Real, etapa : String)
+        seg-->>-sv:  
+        sv->>seg: recalcular()
+        sv->>plDao: save(pl : Planificacion)
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta +<br/>seguimiento actualizado

@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorEliminarCampania
+    participant sv as sv:«Service»<br/>ServicioEliminarCampania
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    Note over UI: UI recibe del actor: idCampania
+    UI->>+c: solicitarEliminacion(idCampania :<br/>Integer)
+    c->>+sv: solicitarEliminacion(idCampania :<br/>Integer)
+    sv->>+caDao: getOne(idCampania : Integer)
+    caDao-->>-sv: «cp : Campania»
+    sv->>+cp: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    cp-->>-sv: «accesible : Boolean»
+    sv-->>-c: «consecuencias : String»
+    c-->>-UI: «consecuencias : String»
+    Note over UI: UI muestra al actor: consecuencias de la<br/>eliminación

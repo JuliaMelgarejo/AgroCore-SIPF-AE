@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorActualizarFuente
+    participant sv as sv:«Service»<br/>ServicioActualizarFuente
+    participant lote as lote:LoteCarga
+    participant f as f:FuenteDato
+    participant fDao as fDao:«Repository»<br/>FuenteDatoDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarIncorporacion()
+    c->>+sv: confirmarIncorporacion()
+    sv->>+lote: incorporarValidos()
+    lote-->>-sv: «incorporados : Integer»
+    sv->>f: registrarActualizacion(fecha : Date,<br/>incorporados : Integer)
+    sv->>fDao: save(f : FuenteDato)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta + fecha<br/>de actualización

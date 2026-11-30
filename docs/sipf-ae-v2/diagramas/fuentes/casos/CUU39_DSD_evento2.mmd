@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarAviso
+    participant sv as sv:«Service»<br/>ServicioGestionarAviso
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    participant av as av:AvisoAlquiler
+    participant cc as cc:ConsultaContacto
+    participant correo as correo:«Adapter»<br/>ServicioCorreo
+    Note over UI: UI recibe del actor: idAviso + acción +<br/>nuevas condiciones (si modifica)
+    UI->>+c: aplicarAccion(idAviso : Integer, accion<br/>: String, condiciones : String)
+    c->>+sv: aplicarAccion(idAviso : Integer, accion<br/>: String, condiciones : String)
+    sv->>+avDao: getOne(idAviso : Integer)
+    avDao-->>-sv: «av : AvisoAlquiler»
+    sv->>+av: admiteAccion(accion : String)
+    av-->>-sv: «admite : Boolean»
+    opt admite == true
+        sv->>av: aplicar(accion : String, condiciones :<br/>String)
+        opt accion == "dar de baja"
+            loop Para cada cc pendiente de av
+                sv->>cc: rechazar()
+                sv->>+correo: enviar(email : String, asunto : String,<br/>cuerpo : String)
+                correo-->>-sv: «enviado : Boolean»
+            end
+        end
+        sv->>avDao: save(av : AvisoAlquiler)
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: aviso actualizado,<br/>o las acciones disponibles

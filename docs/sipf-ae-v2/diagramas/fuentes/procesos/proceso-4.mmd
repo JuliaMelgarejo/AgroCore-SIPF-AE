@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph E["Entradas"]
+        direction TB
+        e1["Reportes de errores"]
+        e2["Consultas de usuarios<br/>respuesta en 24 h en planes pagos"]
+        e3["Desvíos entre predicción<br/>y cosecha registrada"]
+        e4["Observaciones de campo"]
+        e5["Nuevas tecnologías y fuentes"]
+    end
+    subgraph A["Actividades principales"]
+        direction TB
+        a1["1. Recepción, diagnóstico y<br/>resolución de incidencias"]
+        a2["2. Registro y clasificación<br/>de sugerencias"]
+        a3["3. Evaluación técnica<br/>de mejoras"]
+        a4["4. Reentrenamiento de modelos<br/>con los nuevos datos (Proceso 1)"]
+        a5["5. Despliegue de<br/>nuevas versiones"]
+        a1 --> a2 --> a3 --> a5
+        a4 --> a5
+    end
+    subgraph S["Salidas"]
+        direction TB
+        s1["Incidencias resueltas"]
+        s2["Plan de mejoras priorizado"]
+        s3["Nuevas versiones de la plataforma<br/>y de los modelos habilitados"]
+    end
+    e1 & e2 --> a1
+    e5 --> a3
+    e3 & e4 --> a4
+    a1 --> s1
+    a3 --> s2
+    a5 --> s3
+    class e1,e2,e3,e4,e5 ent
+    class a1,a2,a3,a4,a5 act
+    class s1,s2,s3 sal
+
+    classDef ent fill:#e8f2fd,stroke:#5b9bd5,color:#1d2a24
+    classDef act fill:#ffffff,stroke:#e0a040,color:#1d2a24
+    classDef sal fill:#ffffff,stroke:#5aa95a,color:#1d2a24
+    classDef dec fill:#fff8e6,stroke:#e0a040,color:#1d2a24
+    style E fill:#eef5fc,stroke:#5b9bd5
+    style A fill:#fff7ec,stroke:#e0a040
+    style S fill:#eff8ef,stroke:#5aa95a

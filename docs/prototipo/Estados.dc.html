@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema visual y estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 28px; padding: 32px; box-sizing: border-box; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3; min-height: 100vh">
+  <header style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 14px; color: #5B6357">AgroCore · SIPF-AE</span>
+    <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 34px; font-weight: 600; color: #24502B">Sistema visual y estados</h1>
+    <p style="margin: 0; max-width: 760px; color: #5B6357">Colores, tipografía y componentes compartidos por todas las pantallas. Los estados de abajo son los mismos componentes que usa el prototipo.</p>
+  </header>
+
+  <section aria-labelledby="t-col" style="display: flex; flex-direction: column; gap: 12px">
+    <h2 id="t-col" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Color</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+      <sc-for list="{{ colores }}" as="c" hint-placeholder-count="12">
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid #E2E6DC; background: #FFFFFF">
+          <span style="{{ c.muestra }}"></span>
+          <span style="padding: 8px 10px 0; font-weight: 700; font-size: 14px">{{ c.nombre }}</span>
+          <span style="padding: 0 10px; font-family: monospace; font-size: 13px">{{ c.hex }}</span>
+          <span style="padding: 2px 10px 10px; font-size: 12px; color: #5B6357">{{ c.uso }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-tip" style="display: flex; flex-wrap: wrap; gap: 24px">
+    <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="t-tip" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Tipografía</h2>
+      <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 34px; font-weight: 600; color: #2E6B37">Poppins 34 · títulos de pantalla</span>
+      <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Poppins 22 · secciones y cifras clave</span>
+      <span style="font-size: 17px; font-weight: 700">Source Sans 3 · 17 negrita · títulos de tarjeta</span>
+      <span style="font-size: 15px">Source Sans 3 · 15 · texto, formularios y tablas</span>
+      <span style="font-size: 13px; color: #5B6357">Source Sans 3 · 13 · ayudas, fuentes y fechas de dato</span>
+    </div>
+    <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Botones y controles</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <button type="button" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF">Primario</button>
+        <button type="button" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419">Secundario</button>
+        <button type="button" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #A4442A; color: #FFFFFF">Destructivo</button>
+        <button type="button" disabled style="font: inherit; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #E7EBE3; color: #8A8F78">No disponible</button>
+        <button type="button" style="font: inherit; font-size: 13px; min-height: 36px; padding: 0 10px; border: 1px dashed #8A8F78; border-radius: 8px; background: transparent; color: #5B6357">Demo</button>
+      </div>
+      <span style="font-size: 13px; color: #5B6357">Área táctil mínima de 44 px. El botón «Demo» solo existe en el prototipo para forzar caminos alternativos.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-chip" style="display: flex; flex-direction: column; gap: 12px">
+    <h2 id="t-chip" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Etiquetas de estado y procedencia</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="10"><span style="{{ c.estilo }}">{{ c.texto }}</span></sc-for>
+    </div>
+    <span style="font-size: 13px; color: #5B6357">La procedencia (Declarado, INTA, SoilGrids, NASA POWER) acompaña cada dato que alimenta una predicción, para que se pueda auditar.</span>
+  </section>
+
+  <section aria-labelledby="t-inc" style="display: flex; flex-wrap: wrap; gap: 24px">
+    <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+      <h2 id="t-inc" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Rango de rendimiento</h2>
+      <div aria-hidden="true" style="position: relative; height: 34px; border-radius: 8px; background: #ECEFE7">
+        <span style="position: absolute; top: 8px; bottom: 8px; left: 22%; width: 52%; border-radius: 6px; background: linear-gradient(90deg, #F2B53A, #4D8155 50%, #F2B53A)"></span>
+        <span style="position: absolute; top: 2px; bottom: 2px; left: 49%; width: 3px; background: #1C2419"></span>
+        <span style="position: absolute; top: 0; bottom: 0; left: 30%; border-left: 2px dashed #A4442A"></span>
+      </div>
+      <span style="font-size: 14px">Banda: P10 a P90. Trazo negro: P50. Línea roja punteada: rinde de indiferencia (RN15). Siempre va con los valores en texto.</span>
+    </div>
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #133019; color: #D9E4D5">
+      <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600; color: #FFFFFF">Cupos del plan</h2>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Campañas activas</span><span>2 de 2</span></div>
+      <div style="height: 6px; border-radius: 3px; background: #1F4426; overflow: hidden"><span style="display: block; height: 100%; width: 100%; background: #D9A441"></span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Altas del ciclo 2026/27</span><span>3 de 4</span></div>
+      <div style="height: 6px; border-radius: 3px; background: #1F4426; overflow: hidden"><span style="display: block; height: 100%; width: 75%; background: #F2B53A"></span></div>
+      <span style="font-size: 13px">El cupo lleno se marca en ámbar antes de que el usuario choque con el límite.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-est" style="display: flex; flex-direction: column; gap: 14px">
+    <h2 id="t-est" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Estados de pantalla</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">CARGA · esqueleto con la forma del contenido</span><dc-import name="Cargando" texto="Cargando campañas…" cantidad="3" hint-size="100%,200px"></dc-import></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">ERROR · *t4, sin anunciar éxito</span><dc-import name="ErrorEstado" titulo="No pudimos guardar los supuestos" texto="La conexión se cortó antes de confirmar. Tus datos anteriores siguen igual." detalle="Código de referencia 7F2-114" hint-size="100%,200px"></dc-import></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">LISTA VACÍA · explica y propone el primer paso</span><dc-import name="Vacio" titulo="Todavía no registraste lotes" texto="Dibujá el primer lote sobre el mapa para poder planificarlo y predecir su rendimiento." accionTexto="Registrar lote" conImagen="{{ true }}" hint-size="100%,320px"></dc-import></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">LÍMITE DEL PLAN · *t5</span><dc-import name="Limite" tipo="limite" hint-size="100%,190px"></dc-import></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">SIN PERMISO · *t2</span><dc-import name="Limite" tipo="permiso" titulo="Solo el titular puede gestionar la suscripción" texto="Tu usuario es miembro de la cuenta. Pedile al titular que haga el cambio." accionTexto="" secundariaTexto="" hint-size="100%,170px"></dc-import></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #5B6357">CAMPAÑA CONGELADA · solo lectura (RN22)</span><dc-import name="Limite" tipo="congelada" titulo="Esta campaña está congelada" texto="Superaba el cupo de tu plan actual. Podés consultarla, pero no modificarla. Se reactiva al pasar a un plan con cupo." accionTexto="Ver planes" secundariaTexto="" hint-size="100%,180px"></dc-import></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-conf" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px">
+      <h2 id="t-conf" style="margin: 0 0 6px; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Confirmación</h2>
+      <div role="img" aria-label="Ejemplo de diálogo de confirmación" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(35, 39, 28, 0.18)">
+        <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">¿Eliminar la campaña Soja de segunda 2026/27?</span>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px"><li>Se ocultan sus planificaciones, predicciones y escenarios.</li><li>Libera un cupo de campaña activa, pero no devuelve el alta del ciclo.</li></ul>
+        <span style="display: flex; gap: 10px; align-items: center; font-size: 15px"><span style="width: 20px; height: 20px; border-radius: 4px; border: 2px solid #8A8F78"></span>Entiendo que no se puede deshacer</span>
+        <span style="display: flex; justify-content: flex-end; gap: 10px"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px">Cancelar</span><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #E7EBE3; color: #8A8F78; font-weight: 600">Eliminar</span></span>
+      </div>
+      <span style="font-size: 13px; color: #5B6357">Lista las consecuencias concretas y, si no se puede deshacer, pide una confirmación explícita antes de habilitar el botón.</span>
+    </div>
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0 0 6px; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Avisos breves y alertas</h2>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #1C2419; color: #FFFFFF"><span style="flex: 0 0 10px; height: 10px; border-radius: 5px; background: #F2B53A"></span>Supuestos guardados.</div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #1C2419; color: #FFFFFF"><span style="flex: 0 0 10px; height: 10px; border-radius: 5px; background: #D9A441"></span>Cancelación programada para el 31/10/2026.</div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: #F6DFD6; color: #5E2414"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em">DÉFICIT HÍDRICO</span><span style="font-weight: 700">Lote Ruta 33</span><span style="font-size: 14px">Lluvia acumulada 39 % por debajo de la normal desde la siembra.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: #F5E7B8; color: #4F3A06"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em">PRECIO BAJO EL DE INDIFERENCIA</span><span style="font-weight: 700">Lote Norte</span><span style="font-size: 14px">El precio de referencia quedó por debajo del que cubre los costos.</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+const COLORES = [
+  ['Niebla', '#F6F7F3', 'Fondo de la aplicación'], ['Blanco', '#FFFFFF', 'Tarjetas y diálogos'], ['Rocío', '#D9E4D5', 'Texto sobre fondo oscuro'], ['Ámbar', '#F2B53A', 'Selección, acento y llamadas a la acción'],
+  ['Bosque', '#2E6B37', 'Acción principal y títulos'], ['Monte', '#133019', 'Barra lateral y encabezados'], ['Tierra', '#1C2419', 'Texto principal'], ['Pasto seco', '#5B6357', 'Texto secundario'],
+  ['Trigo', '#D9A441', 'Advertencia y cupo lleno'], ['Arcilla', '#A4442A', 'Error y acciones destructivas'], ['Cielo', '#3E5C76', 'Información y mejoras propuestas'], ['Corteza', '#3A2A1C', 'Consola interna']
+];
+const CHIPS = [
+  ['En planificación', '#E7EBE3', '#5B6357'], ['En curso', '#E1F0DC', '#24502B'], ['Finalizada', '#DCE6EE', '#3E5C76'], ['Congelada', '#F5E7B8', '#7A5A0C'],
+  ['Declarado', '#EFE4D4', '#7A5230'], ['INTA', '#E1F0DC', '#24502B'], ['SoilGrids', '#DCE6EE', '#3E5C76'], ['NASA POWER', '#DCE6EE', '#3E5C76'],
+  ['Requiere plan Profesional', '#F5E7B8', '#7A5A0C'], ['Mejora propuesta', '#DCE6EE', '#3E5C76']
+];
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colores: COLORES.map(c => ({ nombre: c[0], hex: c[1], uso: c[2], muestra: 'display: block; height: 64px; background: ' + c[1] })),
+      chips: CHIPS.map(c => ({ texto: c[0], estilo: 'font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: ' + c[1] + '; color: ' + c[2] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

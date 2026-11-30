@@ -1,0 +1,31 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarse {
+      +registrarse(nombre : String, apellido : String, cuit : String, email : String, telefono : String, password : String, aceptaTyC : Boolean) String
+    }
+    class ServicioRegistrarse {
+      <<Service>>
+      +registrarse(nombre : String, apellido : String, cuit : String, email : String, telefono : String, password : String, aceptaTyC : Boolean) String
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +existePorEmailOCuit(email : String, cuit : String) Boolean
+      +save(titular : Usuario)
+    }
+    class PlanDao {
+      <<Repository>>
+      +buscarPorNombre(nombre : String) Plan
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +create(plano : Plan)
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, apellido : String, cuit : String, email : String, telefono : String, password : String, nuevaCuenta : Cuenta)
+    }
+    ControladorRegistrarse "1" --> "1" ServicioRegistrarse : -servicio
+    ServicioRegistrarse "*" --> "0..1" UsuarioDao : -uDao
+    ServicioRegistrarse "*" --> "0..1" PlanDao : -pDao
+    ServicioRegistrarse "*" --> "0..1" Cuenta : -nuevaCuenta
+    ServicioRegistrarse "*" --> "0..1" Usuario : -titular

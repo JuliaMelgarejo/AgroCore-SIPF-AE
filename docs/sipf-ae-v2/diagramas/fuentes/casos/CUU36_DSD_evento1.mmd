@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorFinalizarCampania
+    participant sv as sv:«Service»<br/>ServicioFinalizarCampania
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    Note over UI: UI recibe del actor: idCampania
+    UI->>+c: seleccionarCampania(idCampania :<br/>Integer)
+    c->>+sv: seleccionarCampania(idCampania :<br/>Integer)
+    sv->>+caDao: getOne(idCampania : Integer)
+    caDao-->>-sv: «cp : Campania»
+    sv->>+cp: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    cp-->>-sv: «accesible : Boolean»
+    sv->>+cp: getPlanificaciones()
+    cp-->>-sv: «planificaciones : Planificacion[*]»
+    sv-->>-c: «planificaciones : Planificacion[*]»
+    c-->>-UI: «planificaciones : Planificacion[*]»
+    Note over UI: UI muestra al actor: lotes de la campaña<br/>+ cosecha final registrada (sí o no)

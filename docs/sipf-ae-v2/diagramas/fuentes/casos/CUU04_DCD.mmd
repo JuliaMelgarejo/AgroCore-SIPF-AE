@@ -1,0 +1,40 @@
+classDiagram
+    direction TB
+    class ControladorCancelarSuscripcion {
+      +solicitarCancelacion() Date
+      +confirmarCancelacion() String
+    }
+    class ServicioCancelarSuscripcion {
+      <<Service>>
+      +solicitarCancelacion() Date
+      +confirmarCancelacion() String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +getFechaEfectivaCancelacion() Date
+      +cancelarSuscripcion()
+    }
+    class Suscripcion {
+      -idSuscripcion : Integer = QQ@Id @GeneratedValueQQ
+      -fechaFinPeriodo : Date
+      +getFechaFinPeriodo() Date
+      +cancelarRenovacion()
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +programarCongelamiento(fecha : Date)
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +save(usuarioLogueado : Usuario)
+    }
+    ControladorCancelarSuscripcion "1" --> "1" ServicioCancelarSuscripcion : -servicio
+    ServicioCancelarSuscripcion "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioCancelarSuscripcion "*" --> "0..1" Cuenta : -cuenta
+    Cuenta "*" --> "0..1" Suscripcion : -suscripcionActual
+    Cuenta "*" --> "1" Campania : -cp
+    ServicioCancelarSuscripcion "*" --> "0..1" UsuarioDao : -uDao

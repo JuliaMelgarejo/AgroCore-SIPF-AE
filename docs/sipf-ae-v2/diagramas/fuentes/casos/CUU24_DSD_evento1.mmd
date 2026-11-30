@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorActualizarFuente
+    participant sv as sv:«Service»<br/>ServicioActualizarFuente
+    participant fDao as fDao:«Repository»<br/>FuenteDatoDao
+    participant prov as prov:«Adapter»<br/>ProveedorExterno
+    participant lote as lote:LoteCarga
+    Note over UI: UI recibe del actor: idFuente + datos +<br/>período
+    UI->>+c: solicitarActualizacion(idFuente :<br/>Integer, datos : String, desde : Date,<br/>hasta : Date)
+    c->>+sv: solicitarActualizacion(idFuente :<br/>Integer, datos : String, desde : Date,<br/>hasta : Date)
+    sv->>+fDao: getOne(idFuente : Integer)
+    fDao-->>-sv: «f : FuenteDato»
+    sv->>+prov: obtener(f : FuenteDato, datos : String,<br/>desde : Date, hasta : Date)
+    prov-->>-sv: «registros : String[*]»
+    sv->>lote: create(registros : String[*], f :<br/>FuenteDato)
+    sv->>+lote: validar()
+    lote-->>-sv: «resumen : String»
+    Note over lote: Clasifica cada registro en válido,<br/>observado, rechazado o ya incorporado
+    sv-->>-c: «lote : LoteCarga»
+    c-->>-UI: «lote : LoteCarga»
+    Note over UI: UI muestra al actor: cantidad de<br/>registros válidos, observados,<br/>rechazados y ya incorporados

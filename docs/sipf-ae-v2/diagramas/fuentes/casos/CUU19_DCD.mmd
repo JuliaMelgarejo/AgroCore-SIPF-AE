@@ -1,0 +1,34 @@
+classDiagram
+    direction TB
+    class ControladorConsultarAvisos {
+      +buscarAvisos(criterios : String) AvisoAlquiler[*]
+      +seleccionarAviso(idAviso : Integer) AvisoAlquiler
+    }
+    class ServicioConsultarAvisos {
+      <<Service>>
+      +buscarAvisos(criterios : String) AvisoAlquiler[*]
+      +seleccionarAviso(idAviso : Integer) AvisoAlquiler
+    }
+    class AvisoAlquilerDao {
+      <<Repository>>
+      +buscarPublicados(criterios : String) AvisoAlquiler[*]
+      +getOne(idAviso : Integer) AvisoAlquiler
+    }
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      -precio : Real
+      -unidadPrecio : String
+      +getUbicacionAproximada() String
+      +getSuperficieAgricolaUtilHa() Real
+      +getPrecio() Real
+      +getUnidadPrecio() String
+      +getEstablecimiento() Establecimiento
+    }
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      +getLotes() Lote[*]
+    }
+    ControladorConsultarAvisos "1" --> "1" ServicioConsultarAvisos : -servicio
+    ServicioConsultarAvisos "*" --> "0..1" AvisoAlquilerDao : -avDao
+    ServicioConsultarAvisos "*" --> "0..1" AvisoAlquiler : -av
+    ServicioConsultarAvisos "*" --> "0..1" Establecimiento : -est

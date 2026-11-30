@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarCampania
+    participant sv as sv:«Service»<br/>ServicioRegistrarCampania
+    participant lDao as lDao:«Repository»<br/>LoteDao
+    participant cvDao as cvDao:«Repository»<br/>CultivarDao
+    participant lt as lt:Lote
+    participant cv as cv:Cultivar
+    participant nuevaCampania as nuevaCampania:Campania
+    participant pl as pl:Planificacion
+    Note over UI: UI recibe del actor: idLote + idCultivar<br/>+ fechaSiembra + densidadSiembra +<br/>superficieSembradaHa + antecesor
+    UI->>+c: agregarLote(idLote : Integer, idCultivar<br/>: Integer, fechaSiembra : Date, densidad<br/>: Real, superficieHa : Real, antecesor :<br/>String)
+    c->>+sv: agregarLote(idLote : Integer, idCultivar<br/>: Integer, fechaSiembra : Date, densidad<br/>: Real, superficieHa : Real, antecesor :<br/>String)
+    sv->>+lDao: getOne(idLote : Integer)
+    lDao-->>-sv: «lt : Lote»
+    sv->>+cvDao: getOne(idCultivar : Integer)
+    cvDao-->>-sv: «cv : Cultivar»
+    sv->>+lt: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    lt-->>-sv: «accesible : Boolean»
+    sv->>+cv: esDeEspecie(idEspecie : Integer)
+    cv-->>-sv: «compatible : Boolean»
+    sv->>+lt: admitePlanificacion(fechaSiembra : Date)
+    lt-->>-sv: «sinSuperposicion : Boolean»
+    Note over lt: sinSuperposicion = la fecha de siembra<br/>es posterior a la cosecha prevista o<br/>registrada de toda planificación del<br/>lote
+    opt accesible AND compatible AND sinSuperposicion
+        sv->>+nuevaCampania: agregarPlanificacion(lt : Lote, cv :<br/>Cultivar, fechaSiembra : Date, densidad<br/>: Real, superficieHa : Real, antecesor :<br/>String)
+        nuevaCampania->>pl: create(lt : Lote, cv : Cultivar,<br/>fechaSiembra : Date, densidad : Real,<br/>superficieHa : Real, antecesor : String)
+        nuevaCampania-->>-sv:  
+    end
+    sv-->>-c: «valido : Boolean»
+    c-->>-UI: «valido : Boolean»
+    Note over UI: UI muestra al actor: planificación<br/>agregada, o el dato que impide agregarla

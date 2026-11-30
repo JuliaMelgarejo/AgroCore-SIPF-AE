@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarMiembros
+    participant sv as sv:«Service»<br/>ServicioGestionarMiembros
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant nuevoMiembro as nuevoMiembro:Usuario
+    participant correo as correo:«Adapter»<br/>ServicioCorreo
+    Note over UI: UI recibe del actor: nombre + apellido +<br/>email
+    UI->>+c: agregarMiembro(nombre : String, apellido<br/>: String, email : String)
+    c->>+sv: agregarMiembro(nombre : String, apellido<br/>: String, email : String)
+    sv->>+uDao: existePorEmail(email : String)
+    uDao-->>-sv: «existe : Boolean»
+    sv->>+cuenta: admiteNuevoMiembro()
+    cuenta->>+planVigente: getMaxUsuarios()
+    planVigente-->>-cuenta: «maxUsuarios : Integer»
+    cuenta-->>-sv: «admite : Boolean»
+    opt existe == false AND admite == true
+        sv->>nuevoMiembro: create(nombre : String, apellido :<br/>String, email : String, cuenta : Cuenta)
+        sv->>+nuevoMiembro: generarTokenRestablecimiento()
+        nuevoMiembro-->>-sv: «token : String»
+        sv->>uDao: save(nuevoMiembro : Usuario)
+        sv->>+correo: enviar(email : String, asunto : String,<br/>cuerpo : String)
+        correo-->>-sv: «enviado : Boolean»
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta: "Miembro<br/>invitado", "Máximo de usuarios<br/>alcanzado" o "Correo ya registrado"

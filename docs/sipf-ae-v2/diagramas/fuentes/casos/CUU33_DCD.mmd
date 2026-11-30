@@ -1,0 +1,64 @@
+classDiagram
+    direction LR
+    class ControladorActualizarSeguimiento {
+      +actualizarSeguimiento(fecha : Date) String
+    }
+    class ServicioActualizarSeguimiento {
+      <<Service>>
+      +actualizarSeguimiento(fecha : Date) String
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarEnSeguimiento() Planificacion[*]
+      +save(pl : Planificacion)
+    }
+    class ProveedorClima {
+      <<Adapter>>
+      +obtenerObservados(ubicaciones : String[*], fecha : Date) RegistroClimatico[*]
+    }
+    class ProveedorPronostico {
+      <<Adapter>>
+      +obtenerPronostico(ubicaciones : String[*]) String
+    }
+    class RegistroClimaticoDao {
+      <<Repository>>
+      +saveAll(clima : RegistroClimatico[*])
+    }
+    class ProveedorPrecios {
+      <<Adapter>>
+      +obtenerPrecios(fecha : Date) PrecioReferencia[*]
+    }
+    class PrecioReferenciaDao {
+      <<Repository>>
+      +saveAll(precios : PrecioReferencia[*])
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +getSeguimiento() Seguimiento
+    }
+    class Seguimiento {
+      -idSeguimiento : Integer = QQ@Id @GeneratedValueQQ
+      +actualizar(clima : RegistroClimatico[*], pronostico : String, precios : PrecioReferencia[*])
+      +evaluarAlertas() Alerta[*]
+    }
+    class Alerta {
+      -idAlerta : Integer = QQ@Id @GeneratedValueQQ
+      +create(tipo : String, mensaje : String)
+      +registrarEnvio(enviado : Boolean)
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorActualizarSeguimiento "1" --> "1" ServicioActualizarSeguimiento : -servicio
+    ServicioActualizarSeguimiento "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioActualizarSeguimiento "*" --> "0..1" ProveedorClima : -nasa
+    ServicioActualizarSeguimiento "*" --> "0..1" ProveedorPronostico : -ow
+    ServicioActualizarSeguimiento "*" --> "0..1" RegistroClimaticoDao : -rcDao
+    ServicioActualizarSeguimiento "*" --> "0..1" ProveedorPrecios : -mercado
+    ServicioActualizarSeguimiento "*" --> "0..1" PrecioReferenciaDao : -prDao
+    ServicioActualizarSeguimiento "*" --> "0..1" Planificacion : -pl
+    ServicioActualizarSeguimiento "*" --> "0..1" Seguimiento : -seg
+    Seguimiento "*" --> "0..1" Alerta : -al
+    ServicioActualizarSeguimiento "*" --> "0..1" ServicioCorreo : -correo
+    ServicioActualizarSeguimiento "*" --> "0..1" Alerta : -al

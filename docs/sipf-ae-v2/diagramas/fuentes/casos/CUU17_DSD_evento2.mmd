@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorComparar
+    participant sv as sv:«Service»<br/>ServicioComparar
+    participant comp as comp:Comparacion
+    participant p as p:Prediccion
+    Note over UI: UI recibe del actor: solicitud de<br/>comparación
+    UI->>+c: comparar()
+    c->>+sv: comparar()
+    sv->>comp: create(seleccion : Prediccion[*])
+    sv->>+comp: evaluarCompatibilidad()
+    comp-->>-sv: «comparable : Boolean»
+    opt comparable == true
+        sv->>+comp: calcularIndicadores()
+        loop Para cada p en seleccion
+            comp->>+p: getRendimientoP10()
+            p-->>-comp: «rendimientoP10 : Real»
+            comp->>+p: getRendimientoP50()
+            p-->>-comp: «rendimientoP50 : Real»
+            comp->>+p: getRendimientoP90()
+            p-->>-comp: «rendimientoP90 : Real»
+            comp->>+p: getMargenBrutoUsdHa()
+            p-->>-comp: «margenBrutoUsdHa : Real»
+            comp->>+p: getSuperficieHa()
+            p-->>-comp: «superficieHa : Real»
+            comp->>+p: getRendimientoIndiferenciaKgHa()
+            p-->>-comp: «rendimientoIndiferenciaKgHa : Real»
+        end
+        comp-->>-sv:  
+        Note over comp: margen total = margen por ha x<br/>superficie, riesgo = P10 < rendimiento<br/>de indiferencia, agrega por<br/>establecimiento candidato cuando<br/>corresponde
+    end
+    sv-->>-c: «comp : Comparacion»
+    c-->>-UI: «comp : Comparacion»
+    Note over UI: UI muestra al actor: indicadores<br/>comparables + diferencias de supuestos +<br/>alerta de riesgo cuando P10 <<br/>indiferencia, o la incompatibilidad

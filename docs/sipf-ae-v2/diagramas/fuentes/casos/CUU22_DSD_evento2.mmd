@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarHistorial
+    participant sv as sv:«Service»<br/>ServicioConsultarHistorial
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    participant pl as pl:Planificacion
+    participant co as co:Cosecha
+    participant pr as pr:Prediccion
+    Note over UI: UI recibe del actor: idPlanificacion +<br/>idPrediccion
+    UI->>+c: contrastar(idPlanificacion : Integer,<br/>idPrediccion : Integer)
+    c->>+sv: contrastar(idPlanificacion : Integer,<br/>idPrediccion : Integer)
+    sv->>+plDao: getOne(idPlanificacion : Integer)
+    plDao-->>-sv: «pl : Planificacion»
+    sv->>+pl: getPrediccion(idPrediccion : Integer)
+    pl-->>-sv: «pr : Prediccion»
+    sv->>+pl: getCosechaFinal()
+    pl-->>-sv: «co : Cosecha»
+    opt pr IS NOT NULL AND co IS NOT NULL
+        sv->>+co: getRendimientoBaseKgHa()
+        co-->>-sv: «rendimientoBaseKgHa : Real»
+        sv->>+pr: getRendimientoP50()
+        pr-->>-sv: «rendimientoP50 : Real»
+        Note over sv: desvioKgHa = rendimientoBaseKgHa -<br/>rendimientoP50
+    end
+    sv-->>-c: «desvioKgHa : Real»
+    c-->>-UI: «desvioKgHa : Real»
+    Note over UI: UI muestra al actor: observado +<br/>estimado (P10, P50, P90) + desvío +<br/>fecha y supuestos de la predicción

@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorCambiarPlan
+    participant sv as sv:«Service»<br/>ServicioCambiarPlan
+    participant pDao as pDao:«Repository»<br/>PlanDao
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant suscripcionActual as suscripcionActual:Suscripcion
+    participant nuevoPlan as nuevoPlan:Plan
+    Note over UI: UI recibe del actor: idPlan
+    UI->>+c: seleccionarPlan(idPlan : Integer)
+    c->>+sv: seleccionarPlan(idPlan : Integer)
+    sv->>+pDao: getOne(idPlan : Integer)
+    pDao-->>-sv: «nuevoPlan : Plan»
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+cuenta: calcularAjusteCambio(nuevoPlan : Plan)
+    cuenta->>+suscripcionActual: calcularAjuste(nuevoPlan : Plan)
+    suscripcionActual-->>-cuenta: «ajuste : Real»
+    cuenta-->>-sv: «ajuste : Real»
+    Note over suscripcionActual: Si nuevoPlan es de mayor precio: ajuste<br/>= (precioNuevo - precioActual) x<br/>díasRestantes / díasDelPeríodo, si no,<br/>ajuste = 0 y la fecha efectiva es<br/>fechaFinPeriodo
+    opt nuevoPlan es de menor precio
+        sv->>+cuenta: getCampaniasActivas()
+        cuenta-->>-sv: «activas : Campania[*]»
+        sv->>+nuevoPlan: getLimiteCampaniasActivas()
+        nuevoPlan-->>-sv: «limiteCampaniasActivas : Integer»
+    end
+    sv-->>-c: «condiciones : String»
+    c-->>-UI: «condiciones : String»
+    Note over UI: UI muestra al actor: fecha efectiva +<br/>ajuste a pagar + campañas activas a<br/>elegir si superan el cupo

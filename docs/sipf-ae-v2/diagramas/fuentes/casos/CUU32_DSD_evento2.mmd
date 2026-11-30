@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarCredencialesApi
+    participant sv as sv:«Service»<br/>ServicioGestionarCredencialesApi
+    participant nueva as nueva:CredencialApi
+    participant caDao as caDao:«Repository»<br/>CredencialApiDao
+    Note over UI: UI recibe del actor: nombre
+    UI->>+c: generarCredencial(nombre : String)
+    c->>+sv: generarCredencial(nombre : String)
+    sv->>nueva: create(nombre : String, cuenta : Cuenta)
+    sv->>+nueva: generarClave()
+    nueva-->>-sv: «clave : String»
+    Note over nueva: Guarda prefijo y hashClave, la clave<br/>completa no se persiste
+    sv->>caDao: save(nueva : CredencialApi)
+    sv-->>-c: «clave : String»
+    c-->>-UI: «clave : String»
+    Note over UI: UI muestra al actor: clave completa<br/>(única vez) + advertencia de resguardo

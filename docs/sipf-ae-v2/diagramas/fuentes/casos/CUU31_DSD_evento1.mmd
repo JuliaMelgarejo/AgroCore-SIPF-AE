@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarMiembros
+    participant sv as sv:«Service»<br/>ServicioGestionarMiembros
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    Note over UI: UI recibe del actor: solicitud de<br/>miembros
+    UI->>+c: consultarMiembros()
+    c->>+sv: consultarMiembros()
+    sv->>+usuarioLogueado: habilitaPrestacion("miembros")
+    usuarioLogueado->>+cuenta: habilitaPrestacion(prestacion : String)
+    cuenta->>+planVigente: incluyePrestacion(prestacion : String)
+    planVigente-->>-cuenta: «habilitada : Boolean»
+    cuenta-->>-usuarioLogueado: «habilitada : Boolean»
+    usuarioLogueado-->>-sv: «habilitada : Boolean»
+    opt habilitada == true
+        sv->>+cuenta: getUsuarios()
+        cuenta-->>-sv: «miembros : Usuario[*]»
+        sv->>+planVigente: getMaxUsuarios()
+        planVigente-->>-sv: «maxUsuarios : Integer»
+    end
+    sv-->>-c: «miembros : Usuario[*]»
+    c-->>-UI: «miembros : Usuario[*]»
+    Note over UI: UI muestra al actor: nombre + email +<br/>rol + estado de cada usuario + lugares<br/>disponibles

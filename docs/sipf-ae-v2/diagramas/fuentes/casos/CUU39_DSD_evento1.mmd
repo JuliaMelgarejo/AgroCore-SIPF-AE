@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarAviso
+    participant sv as sv:«Service»<br/>ServicioGestionarAviso
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    Note over UI: UI recibe del actor: solicitud de avisos
+    UI->>+c: consultarAvisos()
+    c->>+sv: consultarAvisos()
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+avDao: buscarPorCuenta(cuenta : Cuenta)
+    avDao-->>-sv: «avisos : AvisoAlquiler[*]»
+    sv-->>-c: «avisos : AvisoAlquiler[*]»
+    c-->>-UI: «avisos : AvisoAlquiler[*]»
+    Note over UI: UI muestra al actor: avisos con estado +<br/>consultas recibidas

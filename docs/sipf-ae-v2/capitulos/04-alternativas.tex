@@ -1,0 +1,100 @@
+% !TeX root = ../main.tex
+\section{Propuesta de alternativas de solución}
+
+\textbf{Introducción}
+
+AgroCore tiene como objetivo reducir la incertidumbre en la toma de decisiones del sector agropecuario. Para ello propone SIPF-AE, una plataforma orientada a centralizar información agrícola, predecir el rendimiento y el margen bruto, simular escenarios productivo-económicos y acompañar las campañas.
+
+Para el análisis se consideraron dos alternativas: el desarrollo de una plataforma propia adaptada a las necesidades de la start-up, y el uso de herramientas ya existentes en el ecosistema AgTech que ofrecen funcionalidades de gestión agrícola, información de mercado y conexión entre productores. La comparación permite evaluar ventajas, limitaciones, costos, escalabilidad y nivel de adaptación a los objetivos de AgroCore.
+
+\subsection{Alternativa 1: desarrollo propio de SIPF-AE}
+
+La primera alternativa consiste en desarrollar e implementar una plataforma propia, SIPF-AE, diseñada para productores agropecuarios y organizaciones del sector agrícola.
+
+El sistema integra información climática, económica y productiva en una única plataforma, y permite predecir el rendimiento y el margen bruto de cada lote, simular escenarios, hacer el seguimiento de la campaña con alertas y evaluar establecimientos para alquilar.
+
+A diferencia de las plataformas orientadas solo a la gestión agrícola o al monitoreo, SIPF-AE incorpora análisis predictivo y simulación económica adaptados al mercado agropecuario argentino.
+
+\textbf{Backend.} Alternativas consideradas: Python + FastAPI, Python + Flask, Node.js + Express y Java + Spring Boot.
+
+\textbf{Frontend.} Alternativas consideradas: React + TypeScript, Angular, Vue.js y Next.js. Los mapas para dibujar contornos y lotes se sirven con teselas de MapTiler Cloud.
+
+\textbf{Aprendizaje automático y análisis predictivo.} Scikit-learn, XGBoost, TensorFlow y PyTorch, que permiten implementar los modelos de predicción fenológica y de rendimiento.
+
+\textbf{Infraestructura y despliegue.} Docker, GitHub, GitLab, AWS, Google Cloud Platform y Microsoft Azure. La base de datos es PostgreSQL con la extensión PostGIS para guardar y validar polígonos, y las alertas se envían con Amazon SES.
+
+\textbf{APIs y fuentes externas de información.}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item NASA POWER: clima diario observado.
+\item OpenWeather: pronóstico meteorológico.
+\item SoilGrids: propiedades del suelo por coordenadas.
+\item Cartas de suelo del INTA: unidades de suelo e Índice de Productividad, con cobertura parcial.
+\item Bolsa de Comercio de Rosario (BCR): precios pizarra.
+\item A3 Mercados (surgido de la fusión de Matba Rofex y MAE): futuros agrícolas.
+\end{itemize}
+
+\textbf{Recursos humanos necesarios.} Como AgroCore es una start-up de tres integrantes, cada uno asume varios perfiles: desarrollador backend, desarrollador frontend, científico de datos, analista funcional, administrador de base de datos y asesor agronómico.
+
+\textbf{Tecnología necesaria.} Computadoras de desarrollo, servidor en la nube, base de datos centralizada, APIs climáticas y económicas, herramientas de análisis predictivo, frameworks de desarrollo web, herramientas de visualización de datos, control de versiones y conexión estable a internet.
+
+\subsection{Alternativa 2: utilización de plataformas AgTech existentes}
+
+La segunda alternativa consiste en utilizar plataformas digitales existentes en el mercado AgTech, orientadas a la gestión agrícola, la información de mercado y la conexión entre productores y servicios rurales.
+
+Como referencia se analizaron herramientas difundidas en el sector, como miRedAgro, Sima e iAgro, que ofrecen información climática, publicación de alquileres y servicios, gestión de campos y análisis básicos de rentabilidad.
+
+Estas plataformas resuelven parcialmente algunas necesidades, principalmente el acceso a información y la conexión entre productores y servicios. Sin embargo, presentan limitaciones de personalización, de simulación predictiva y de análisis integrado de variables económicas y fenológicas.
+
+\textbf{Referencia de las alternativas}
+
+\textbf{miRedAgro}
+\begin{center}
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{figuras/segunda-entrega/segunda-entrega-image9.png}
+\end{center}
+\textbf{Sima}
+\begin{center}
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{figuras/segunda-entrega/segunda-entrega-image4.png}
+\end{center}
+\textbf{iAgro}
+\begin{center}
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{figuras/segunda-entrega/segunda-entrega-image6.png}
+\end{center}
+
+\textbf{Entorno tecnológico de plataformas similares:} aplicaciones web y móviles, sistemas de geolocalización, APIs climáticas, bases de datos centralizadas y tableros interactivos.
+
+\textbf{Recursos humanos necesarios:} equipo técnico externo, soporte de la plataforma y usuarios capacitados para operarla.
+
+\textbf{Tecnología necesaria:} acceso a internet, dispositivos móviles o computadoras, y suscripciones o licencias de uso.
+
+\textbf{Funciones incluidas:} consulta de información agrícola, precios de mercado, gestión básica de campos, publicación de servicios y alquileres, e información climática.
+
+\textbf{Funciones excluidas:} predicción fenológica y de rendimiento propia, simulación económica personalizada, seguimiento de la campaña con alertas sobre el margen, evaluación de alquileres lote por lote e integración específica de variables regionales.
+
+\subsection{Comparación de alternativas}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|L{0.40\textwidth}|L{0.22\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Característica} & \textbf{SIPF-AE} & \textbf{Plataformas existentes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Característica} & \textbf{SIPF-AE} & \textbf{Plataformas existentes} \\
+\hline
+\endhead
+Integración de datos agrícolas & Sí & Parcial \\ \hline
+Predicción fenológica y de rendimiento & Sí & Limitada \\ \hline
+Simulación económica & Sí & Básica \\ \hline
+Seguimiento de la campaña con alertas & Sí & Parcial \\ \hline
+Evaluación de alquileres lote por lote & Sí & Limitada \\ \hline
+Adaptación regional & Alta & Media \\ \hline
+Escalabilidad & Alta & Dependiente del proveedor \\ \hline
+Costos iniciales & Medios & Bajos \\ \hline
+Personalización & Alta & Limitada \\ \hline
+Dependencia externa & Media & Alta \\ \hline
+\end{longtable}
+\endgroup
+
+El cronograma del desarrollo propio, calculado a partir del tamaño del sistema, se presenta en la sección~\ref{sec:gantt}.

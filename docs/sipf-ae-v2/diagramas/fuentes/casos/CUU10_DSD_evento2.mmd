@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDefinirAmbientes
+    participant sv as sv:«Service»<br/>ServicioDefinirAmbientes
+    participant lt as lt:Lote
+    participant amb as amb:Ambiente
+    Note over UI: UI recibe del actor: nombre + potencial<br/>+ contorno (obtenido mediante CUU38)
+    UI->>+c: agregarAmbiente(nombre : String,<br/>potencial : String, contorno : Poligono)
+    c->>+sv: agregarAmbiente(nombre : String,<br/>potencial : String, contorno : Poligono)
+    sv->>+lt: agregarAmbiente(nombre : String,<br/>potencial : String, contorno : Poligono)
+    lt->>amb: create(nombre : String, potencial :<br/>String, contorno : Poligono)
+    lt-->>-sv:  
+    sv->>+lt: getSuperficieSinAsignar()
+    lt-->>-sv: «sinAsignarHa : Real»
+    sv-->>-c: «sinAsignarHa : Real»
+    c-->>-UI: «sinAsignarHa : Real»
+    Note over UI: UI muestra al actor: distribución de<br/>ambientes + superficie sin asignar

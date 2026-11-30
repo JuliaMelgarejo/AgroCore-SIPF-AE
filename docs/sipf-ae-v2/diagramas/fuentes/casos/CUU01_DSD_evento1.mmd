@@ -1,0 +1,44 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorIniciarSesion
+    participant sv as sv:«Service»<br/>ServicioIniciarSesion
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    participant u as u:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant s as s:Sesion
+    Note over UI: UI recibe del actor: email + password
+    UI->>+c: iniciarSesion(email : String, password :<br/>String)
+    c->>+sv: iniciarSesion(email : String, password :<br/>String)
+    sv->>+uDao: buscarPorEmail(email : String)
+    uDao-->>-sv: «u : Usuario»
+    opt u IS NOT NULL
+        sv->>+u: validarAcceso(password : String)
+        u->>+cuenta: estaHabilitada()
+        cuenta-->>-u: «habilitada : Boolean»
+        u-->>-sv: «valido : Boolean»
+    end
+    opt valido == true
+        sv->>+u: tieneSesionActiva()
+        u-->>-sv: «activa : Boolean»
+        opt activa == false
+            sv->>+u: getPrestacionesHabilitadas()
+            u->>+cuenta: getPlanVigente()
+            cuenta-->>-u: «planVigente : Plan»
+            u->>+cuenta: admiteUsuario(u : Usuario)
+            cuenta->>+planVigente: getMaxUsuarios()
+            planVigente-->>-cuenta: «maxUsuarios : Integer»
+            cuenta-->>-u: «admitido : Boolean»
+            u->>+planVigente: getPrestaciones()
+            planVigente-->>-u: «prestaciones : String[*]»
+            u-->>-sv: «prestaciones : String[*]»
+            sv->>+u: iniciarSesion()
+            u->>s: create()
+            u-->>-sv: «s : Sesion»
+            sv->>uDao: save(u : Usuario)
+        end
+    end
+    Note over sv: respuesta = "Sesión iniciada",<br/>"Credenciales inválidas", "Sesión activa<br/>en otro dispositivo" o "Acceso de<br/>miembro no habilitado"
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta +<br/>prestaciones del plan vigente

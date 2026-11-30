@@ -1,0 +1,154 @@
+% Diagrama de despliegue de SIPF-AE (UML 2), dibujado con TikZ.
+% Se incluye desde capitulos/13-despliegue.tex; las bibliotecas calc y babel de TikZ se cargan en main.tex.
+% Coordenadas en centímetros; el capítulo escala el dibujo al alto de la página.
+
+% Colores
+\colorlet{dspCli}{blue!6}       \colorlet{dspCliB}{blue!45!black}
+\colorlet{dspSrv}{orange!8}     \colorlet{dspSrvB}{orange!55!black}
+\colorlet{dspDoc}{orange!3}
+\colorlet{dspCon}{white}
+\colorlet{dspExt}{green!7}      \colorlet{dspExtB}{green!35!black}
+\colorlet{dspBak}{black!5}      \colorlet{dspBakB}{black!60}
+
+% Nodo UML (caja 3D): {x1}{y1}{x2}{y2}{profundidad}{relleno}{borde}{encabezado}
+\newcommand{\dspNodo}[8]{%
+  \filldraw[draw=#7, fill=#6] (#1,#2) rectangle (#3,#4);
+  \filldraw[draw=#7, fill=#6!88!black] (#1,#4) -- ++(#5,#5) -- ($(#3,#4)+(#5,#5)$) -- (#3,#4) -- cycle;
+  \filldraw[draw=#7, fill=#6!78!black] (#3,#4) -- ($(#3,#4)+(#5,#5)$) -- ($(#3,#2)+(#5,#5)$) -- (#3,#2) -- cycle;
+  \node[anchor=north west, align=left, inner sep=3pt] at (#1,#4) {#8};
+}
+% Artefacto UML: {x}{y} esquina superior izquierda, {ancho del texto en cm}{texto}
+\newcommand{\dspArt}[4]{%
+  \node[draw=black!75, fill=white, anchor=north west, align=left,
+        text width=#3cm, inner sep=3pt] (dspA) at (#1,#2) {#4};
+  \begin{scope}[shift={($(dspA.north east)+(-0.36,-0.09)$)}]
+    \draw[black!75, fill=white] (0,0) -- (0.17,0) -- (0.25,-0.08) -- (0.25,-0.3) -- (0,-0.3) -- cycle;
+    \draw[black!75] (0.17,0) -- (0.17,-0.08) -- (0.25,-0.08);
+  \end{scope}
+}
+% Sistema externo: {posición de 0 a 8, de arriba hacia abajo}{encabezado}
+\newcommand{\dspExterno}[2]{%
+  \pgfmathsetmacro{\dspTop}{17.0-#1*1.85}
+  \pgfmathsetmacro{\dspBot}{\dspTop-1.5}
+  \pgfmathsetmacro{\dspMid}{\dspTop-0.75}
+  \dspNodo{25.1}{\dspBot}{30.9}{\dspTop}{0.2}{dspExt}{dspExtB}{#2}
+  \draw[via] (24.1,\dspMid) -- (25.1,\dspMid);
+  \fill (24.1,\dspMid) circle (1.6pt);
+}
+
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    via/.style={draw=black!80, line width=0.6pt},
+    etq/.style={font=\sffamily\scriptsize, align=center, inner sep=1pt},
+  ]
+
+  % ------------------------------------------------------------- Clientes
+  \dspNodo{0}{13.1}{5.6}{17.0}{0.25}{dspCli}{dspCliB}%
+    {«device»\\\textbf{Computadora}\\(usuario o personal de AgroCore)}
+  \dspNodo{0.3}{13.35}{5.2}{15.75}{0.15}{dspCon}{dspCliB}%
+    {«executionEnvironment»\\\textbf{Navegador web}}
+  \dspArt{0.5}{14.85}{4.3}{«artifact»\\\textbf{Cliente web SIPF-AE}\\React, TypeScript y Tailwind}
+
+  \dspNodo{0}{8.78}{5.6}{12.33}{0.25}{dspCli}{dspCliB}%
+    {«device»\\\textbf{Dispositivo móvil}}
+  \dspNodo{0.3}{9.05}{5.2}{11.43}{0.15}{dspCon}{dspCliB}%
+    {«executionEnvironment»\\\textbf{Navegador móvil}}
+  \dspArt{0.5}{10.53}{4.3}{«artifact»\\\textbf{Cliente web SIPF-AE}\\diseño adaptable}
+
+  \dspNodo{0}{3.6}{5.6}{6.5}{0.25}{dspCli}{dspCliB}%
+    {«device»\\\textbf{Servidor de la empresa o}\\\textbf{cooperativa (plan Empresarial)}}
+  \dspArt{0.3}{5.25}{4.55}{«artifact»\\\textbf{Sistema de gestión propio}\\integración por API (CUU32)}
+
+  % ------------------------------------------------------- Servidor cloud
+  \dspNodo{8.2}{3.35}{22.9}{17.0}{0.25}{dspSrv}{dspSrvB}%
+    {«device»\\\textbf{Servidor en la nube}\\\{SO = Linux\}}
+  \dspNodo{8.5}{3.6}{22.4}{15.55}{0.15}{dspDoc}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Docker Engine (Docker Compose)}}
+
+  % Contenedor de tareas programadas
+  \dspNodo{8.8}{12.2}{14.4}{14.6}{0.15}{dspCon}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Contenedor de tareas} (cron)}
+  \dspArt{9.0}{13.7}{5.0}{«artifact»\\\textbf{tareas programadas}\\seguimiento diario (CUU33)}
+
+  % Contenedor proxy inverso
+  \dspNodo{8.8}{9.35}{14.4}{11.75}{0.15}{dspCon}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Contenedor proxy inverso} (Nginx)}
+  \dspArt{9.0}{10.85}{5.0}{«artifact»\\\textbf{nginx.conf}\\certificado TLS de agrocore.ar}
+
+  % Contenedor de predicción
+  \dspNodo{8.8}{3.85}{14.4}{8.9}{0.15}{dspCon}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Contenedor de predicción} (Python 3)}
+  \dspArt{9.0}{7.95}{5.0}{«artifact»\\\textbf{servicio-prediccion}\\API interna: estima P10, P50 y P90}
+  \dspArt{9.0}{6.65}{5.0}{«artifact»\\\textbf{pipeline de entrenamiento}\\scikit-learn / XGBoost}
+  \dspArt{9.0}{5.35}{5.0}{«artifact»\\\textbf{modelos habilitados}\\por especie y ámbito (RN20)}
+
+  % Contenedor de la aplicación
+  \dspNodo{16.2}{10.2}{22.0}{14.6}{0.15}{dspCon}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Contenedor de aplicación} (Node.js)}
+  \dspArt{16.4}{13.7}{5.2}{«artifact»\\\textbf{sipf-ae-web}\\
+    Next.js + TypeScript\\
+    interfaz web y API REST\\
+    controladores y «Service»\\
+    «Repository» con Drizzle ORM\\
+    «Adapter» de servicios externos\\
+    autenticación con Better Auth}
+
+  % Contenedor de base de datos
+  \dspNodo{16.2}{3.85}{22.0}{8.0}{0.15}{dspCon}{dspSrvB}%
+    {«executionEnvironment»\\\textbf{Contenedor de base de datos}\\PostgreSQL + PostGIS}
+  \dspArt{16.4}{6.7}{5.2}{«artifact»\\\textbf{base de datos sipf\_ae}\\esquema, datos y polígonos (PostGIS)}
+  \dspArt{16.4}{5.4}{5.2}{«artifact»\\\textbf{respaldo automático}\\volcado con pg\_dump}
+
+  % Almacenamiento de respaldos
+  \dspNodo{16.2}{0}{22.0}{2.45}{0.25}{dspBak}{dspBakB}%
+    {«device»\\\textbf{Almacenamiento de respaldos}\\(fuera del servidor)}
+  \dspArt{16.4}{1.2}{3.0}{«artifact»\\copias de sipf\_ae}
+
+  % --------------------------------------------------- Servicios externos
+  \draw[via] (24.1,16.25) -- (24.1,1.45);
+  \dspExterno{0}{«sistema externo»\\\textbf{MapTiler Cloud} (mapa base y teselas)\\«Adapter» ProveedorMapas}
+  \dspExterno{1}{«sistema externo»\\\textbf{NASA POWER} (clima observado)\\«Adapter» ProveedorClima}
+  \dspExterno{2}{«sistema externo»\\\textbf{OpenWeather} (pronóstico)\\«Adapter» ProveedorPronostico}
+  \dspExterno{3}{«sistema externo»\\\textbf{SoilGrids} (propiedades de suelo)\\«Adapter» ProveedorSuelo}
+  \dspExterno{4}{«sistema externo»\\\textbf{INTA} (cartas de suelo)\\«Adapter» ProveedorCartasSuelo}
+  \dspExterno{5}{«sistema externo»\\\textbf{BCR} (precios pizarra)\\«Adapter» ProveedorPrecios}
+  \dspExterno{6}{«sistema externo»\\\textbf{A3 Mercados} (futuros agrícolas)\\«Adapter» ProveedorPrecios}
+  \dspExterno{7}{«sistema externo»\\\textbf{Mercado Pago} (cobro de suscripciones)\\«Adapter» PasarelaPago}
+  \dspExterno{8}{«sistema externo»\\\textbf{Amazon SES} (correo de alertas)\\«Adapter» ServicioCorreo}
+
+  % ------------------------------------------------- Vías de comunicación
+  % Clientes -> proxy inverso
+  \draw[via] (5.6,15.0) -- (7.4,15.0) |- (8.8,11.4);
+  \node[etq, above] at (6.55,15.0) {HTTPS\\TCP 443};
+  \draw[via] (5.6,10.55) -- (8.8,10.55);
+  \node[etq, above] at (6.55,10.55) {HTTPS\\TCP 443};
+  \draw[via] (5.6,5.05) -- (7.4,5.05) |- (8.8,9.7);
+  \node[etq, anchor=east] at (7.3,7.55) {HTTPS (API REST)\\TCP 443};
+
+  % Navegadores -> MapTiler Cloud
+  \draw[via] (2.8,17.25) -- (2.8,17.85) -- (26.8,17.85) -- (26.8,17.2);
+  \node[etq, above] at (15.5,17.85) {HTTPS · TCP 443 (teselas del mapa base)};
+  \draw[via] (0,10.55) -- (-0.5,10.55) -- (-0.5,18.5) -- (28.8,18.5) -- (28.8,17.2);
+  \node[etq, above] at (15.5,18.5) {HTTPS · TCP 443 (teselas del mapa base)};
+
+  % Dentro del servidor
+  \draw[via] (14.4,13.4) -- (16.2,13.4);
+  \node[etq, above] at (15.3,13.4) {HTTP\\TCP 3000};
+  \draw[via] (14.4,11.1) -- (16.2,11.1);
+  \node[etq, above] at (15.3,11.1) {HTTP\\TCP 3000};
+  \draw[via] (14.4,8.4) -- (15.0,8.4) |- (16.2,10.5);
+  \node[etq, anchor=west] at (15.1,9.45) {HTTP\\TCP 8000};
+  \draw[via] (14.4,5.0) -- (16.2,5.0);
+  \node[etq, above] at (15.3,5.0) {TCP 5432};
+  \draw[via] (19.1,10.2) -- (19.1,8.15);
+  \node[etq, anchor=west] at (19.2,9.2) {TCP 5432};
+
+  % Aplicación -> servicios externos
+  \draw[via] (22.0,12.4) -- (24.1,12.4);
+  \fill (24.1,12.4) circle (1.6pt);
+  \node[etq, rotate=90] at (23.6,7.0) {HTTPS · TCP 443 (API REST de cada proveedor)};
+
+  % Base de datos -> almacenamiento de respaldos
+  \draw[via] (19.1,3.85) -- (19.1,2.7);
+  \node[etq, anchor=west] at (19.2,3.02) {HTTPS · TCP 443};
+\end{tikzpicture}

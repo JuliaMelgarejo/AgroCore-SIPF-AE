@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph E["Entradas"]
+        direction TB
+        e1["Estrategias comerciales"]
+        e2["Consultas de productores<br/>y cooperativas"]
+        e3["Planes y precios<br/>Plano gratuito, Básico USD 25,<br/>Profesional USD 60, Empresarial USD 150"]
+        e4["Datos del cliente"]
+    end
+    subgraph A["Actividades principales"]
+        direction TB
+        a1["1. Contacto comercial<br/>y demostración"]
+        a2["2. Registro gratuito<br/>cuenta en el plan Plano, sin medio de pago"]
+        a3["3. Uso del plan Plano<br/>predicción rápida y mercado de alquileres"]
+        a4{"¿Contrata<br/>un plan pago?"}
+        a5["4. Contratación y cobro<br/>pasarela de pagos"]
+        a6["5. Habilitación de las<br/>prestaciones del plan"]
+        a1 --> a2 --> a3 --> a4
+        a4 -- "Sí" --> a5 --> a6
+        a4 -. "No: sigue en Plano" .-> a3
+    end
+    subgraph S["Salidas"]
+        direction TB
+        s1["Cuenta activa con su plan"]
+        s2["Suscripción activa<br/>con renovación mensual"]
+        s3["Ingreso registrado"]
+    end
+    e1 & e2 --> a1
+    e3 & e4 --> a2
+    a2 --> s1
+    a6 --> s2 & s3
+    class e1,e2,e3,e4 ent
+    class a1,a2,a3,a5,a6 act
+    class a4 dec
+    class s1,s2,s3 sal
+
+    classDef ent fill:#e8f2fd,stroke:#5b9bd5,color:#1d2a24
+    classDef act fill:#ffffff,stroke:#e0a040,color:#1d2a24
+    classDef sal fill:#ffffff,stroke:#5aa95a,color:#1d2a24
+    classDef dec fill:#fff8e6,stroke:#e0a040,color:#1d2a24
+    style E fill:#eef5fc,stroke:#5b9bd5
+    style A fill:#fff7ec,stroke:#e0a040
+    style S fill:#eff8ef,stroke:#5aa95a

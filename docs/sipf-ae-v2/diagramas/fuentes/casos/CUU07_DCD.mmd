@@ -1,0 +1,66 @@
+classDiagram
+    direction LR
+    class ControladorContratarSuscripcion {
+      +consultarPlanes() Plan[*]
+      +contratarPlan(idPlan : Integer, datosMedioPago : String, idsReactivar : Integer[*]) String
+    }
+    class ServicioContratarSuscripcion {
+      <<Service>>
+      -planElegido : Plan
+      +consultarPlanes() Plan[*]
+      +contratarPlan(idPlan : Integer, datosMedioPago : String, idsReactivar : Integer[*]) String
+    }
+    class PlanDao {
+      <<Repository>>
+      +buscarPagos() Plan[*]
+      +getOne(idPlan : Integer) Plan
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -precioMensualUsd : Real
+      +getPrecioMensualUsd() Real
+    }
+    class PasarelaPago {
+      <<Adapter>>
+      +solicitarPago(precio : Real, datosMedioPago : String) ResultadoPago
+    }
+    class ResultadoPago {
+      -estado : String
+      +getEstado() String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +suscribir(planElegido : Plan, res : ResultadoPago)
+      +reactivarCampania(idCampania : Integer)
+    }
+    class Suscripcion {
+      -idSuscripcion : Integer = QQ@Id @GeneratedValueQQ
+      +create(planElegido : Plan, res : ResultadoPago)
+    }
+    class Pago {
+      -idPago : Integer = QQ@Id @GeneratedValueQQ
+      +create(precio : Real, res : ResultadoPago)
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +reactivar()
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +save(usuarioLogueado : Usuario)
+    }
+    ControladorContratarSuscripcion "1" --> "1" ServicioContratarSuscripcion : -servicio
+    ServicioContratarSuscripcion "*" --> "0..1" PlanDao : -pDao
+    ServicioContratarSuscripcion "*" --> "0..1" Plan : -planElegido
+    ServicioContratarSuscripcion "*" --> "0..1" PasarelaPago : -pasarela
+    ServicioContratarSuscripcion "*" --> "0..1" ResultadoPago : -res
+    ServicioContratarSuscripcion "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioContratarSuscripcion "*" --> "0..1" Cuenta : -cuenta
+    Cuenta "*" --> "0..1" Suscripcion : -s
+    Cuenta "*" --> "0..1" Pago : -pg
+    Cuenta "*" --> "1" Campania : -cp
+    ServicioContratarSuscripcion "*" --> "0..1" UsuarioDao : -uDao

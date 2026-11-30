@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 14px; color: #5B6357">CUU08 · CUU09 · CUU10 · CUU11 · CUU38</span>
+      <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Campos</h1>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" onClick="{{ abrirLote }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Registrar lote</button>
+      <button type="button" onClick="{{ abrirEst }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar establecimiento</button>
+    </div>
+  </header>
+
+  <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #DCE6EE; color: #3E5C76">En el plan Plano, los establecimientos y lotes se registran para publicar avisos de alquiler (RN26). Ambientes y análisis de suelo están en los planes pagos.</p></sc-if>
+
+  <sc-if value="{{ hayBorrador }}" hint-placeholder-val="{{ false }}">
+    <section aria-labelledby="t-bor" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; background: #FFFFFF; border: 2px solid #2E6B37">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #2E6B37">{{ borradorEtiqueta }}</span>
+      <h2 id="t-bor" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ borradorTitulo }}</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px">
+        <sc-for list="{{ borradorDatos }}" as="b" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #F6F7F3"><dt style="font-size: 13px; color: #5B6357">{{ b.k }}</dt><dd style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-weight: 600">{{ b.v }}</span><span style="{{ b.chip }}">{{ b.fuente }}</span></dd></div>
+        </sc-for>
+      </dl>
+      <sc-if value="{{ sinCobertura }}" hint-placeholder-val="{{ false }}">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; max-width: 360px"><span>La ubicación no tiene cobertura de cartas de suelo. Podés declarar el Índice de Productividad (0 a 100) o dejarlo sin informar (CUU09 2c).</span>
+          <input type="number" min="0" max="100" value="{{ ipDeclarado }}" onChange="{{ onIp }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+        </label>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+        <button type="button" onClick="{{ alternarCobertura }}" style="font: inherit; font-size: 13px; min-height: 40px; padding: 0 12px; border: 1px dashed #8A8F78; border-radius: 10px; background: transparent; color: #5B6357; cursor: pointer">Demo: {{ textoCobertura }}</button>
+        <button type="button" onClick="{{ descartar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Descartar</button>
+        <button type="button" onClick="{{ confirmarBorrador }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Confirmar</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando establecimientos…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar tus campos" texto="Reintentá en unos segundos." alReintentar="{{ reintentar }}" hint-size="100%,180px"></dc-import></sc-if>
+  <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Todavía no registraste establecimientos" texto="Registrá el establecimiento con su nombre y localidad y dibujá su contorno en el mapa o importalo desde un archivo KML, KMZ o SHP." accionTexto="Registrar establecimiento" alAccion="{{ abrirEst }}" hint-size="100%,360px"></dc-import></sc-if>
+
+  <sc-if value="{{ normal }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div role="list" aria-label="Establecimientos" style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+        <sc-for list="{{ ests }}" as="e" hint-placeholder-count="3">
+          <button type="button" role="listitem" onClick="{{ e.elegir }}" aria-pressed="{{ e.sel }}" style="{{ e.estilo }}">
+            <span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600">{{ e.nombre }}</span><span style="font-size: 13px; color: #5B6357">{{ e.sup }} ha</span></span>
+            <span style="font-size: 14px; color: #5B6357">{{ e.localidad }} · {{ e.lotes }} lotes · {{ e.sau }} ha agrícolas útiles</span>
+            <span style="{{ e.chip }}">{{ e.destino }}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="flex: 999 1 520px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+        <section aria-labelledby="t-mapa" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline">
+            <h2 id="t-mapa" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">{{ estNombre }}</h2>
+            <span style="font-size: 13px; color: #5B6357">Tocá un lote para ver su ficha</span>
+          </div>
+          <div style="position: relative; width: 100%; aspect-ratio: 10 / 7; border-radius: 12px; overflow: hidden; background: #24502B">
+            <img src="/_blob/b729b1c6f0f13958204b59aad1256643" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: grayscale(0.4)">
+            <sc-if value="{{ esE1 }}" hint-placeholder-val="{{ true }}">
+              <svg viewBox="0 0 100 70" preserveAspectRatio="none" role="img" aria-label="Lotes de La Esperanza" style="position: absolute; inset: 0; width: 100%; height: 100%">
+                <polygon points="6,6 92,4 95,62 8,66" fill="none" stroke="#F6F7F3" stroke-width="0.6" stroke-dasharray="1.5 1"></polygon>
+                <polygon points="6,6 40,5 41,34 7,35" onClick="{{ selL1 }}" style="{{ pL1 }}"></polygon>
+                <polygon points="40,5 92,4 93,33 41,34" onClick="{{ selL2 }}" style="{{ pL2 }}"></polygon>
+                <polygon points="7,35 41,34 42,65 8,66" onClick="{{ selL3 }}" style="{{ pL3 }}"></polygon>
+                <polygon points="41,34 60,34 61,64 42,65" onClick="{{ selL4 }}" style="{{ pL4 }}"></polygon>
+                <text x="23" y="21" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">El Bajo</text>
+                <text x="66" y="20" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Molino</text>
+                <text x="25" y="51" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Ruta 33</text>
+                <text x="51" y="50" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Monte</text>
+                <text x="78" y="50" text-anchor="middle" style="font: italic 2.6px 'Source Sans 3', Arial; fill: #F6F7F3; pointer-events: none">sin lotear</text>
+              </svg>
+            </sc-if>
+            <sc-if value="{{ esE2 }}" hint-placeholder-val="{{ false }}">
+              <svg viewBox="0 0 100 70" preserveAspectRatio="none" role="img" aria-label="Lotes de San José" style="position: absolute; inset: 0; width: 100%; height: 100%">
+                <polygon points="10,8 90,10 88,62 12,60" fill="none" stroke="#F6F7F3" stroke-width="0.6" stroke-dasharray="1.5 1"></polygon>
+                <polygon points="10,8 90,10 89,36 11,34" onClick="{{ selL5 }}" style="{{ pL5 }}"></polygon>
+                <polygon points="11,34 89,36 88,62 12,60" onClick="{{ selL6 }}" style="{{ pL6 }}"></polygon>
+                <text x="50" y="23" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Norte</text>
+                <text x="50" y="50" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Sur</text>
+              </svg>
+            </sc-if>
+            <sc-if value="{{ esE3 }}" hint-placeholder-val="{{ false }}">
+              <svg viewBox="0 0 100 70" preserveAspectRatio="none" role="img" aria-label="Lotes de El Tala" style="position: absolute; inset: 0; width: 100%; height: 100%">
+                <polygon points="8,10 85,6 92,60 14,64" fill="none" stroke="#F6F7F3" stroke-width="0.6" stroke-dasharray="1.5 1"></polygon>
+                <polygon points="8,10 50,8 52,62 14,64" onClick="{{ selL7 }}" style="{{ pL7 }}"></polygon>
+                <polygon points="50,8 85,6 92,60 52,62" onClick="{{ selL8 }}" style="{{ pL8 }}"></polygon>
+                <text x="30" y="38" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Lote A</text>
+                <text x="70" y="36" text-anchor="middle" style="font: 600 3px 'Source Sans 3', Arial; fill: #FFFFFF; pointer-events: none">Lote B</text>
+              </svg>
+            </sc-if>
+          </div>
+          <div role="group" aria-label="Lotes del establecimiento" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ lotesEst }}" as="l" hint-placeholder-count="4">
+              <button type="button" onClick="{{ l.elegir }}" aria-pressed="{{ l.sel }}" style="{{ l.estilo }}">{{ l.nombre }} · {{ l.sup }} ha</button>
+            </sc-for>
+          </div>
+        </section>
+
+        <sc-if value="{{ hayLote }}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="t-lote" style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+              <h2 id="t-lote" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Lote {{ lote.nombre }}</h2>
+              <span style="font-size: 14px; color: #5B6357">{{ lote.sup }} ha · {{ lote.aptitud }} · antecesor {{ lote.antecesor }}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px">
+              <sc-for list="{{ lote.datos }}" as="b" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; background: #F6F7F3"><span style="font-size: 13px; color: #5B6357">{{ b.k }}</span><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600">{{ b.v }}</span><span style="{{ b.chip }}">{{ b.fuente }}</span></div>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
+              <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; border: 1px solid #E2E6DC">
+                <h3 style="margin: 0; font-size: 15px">Ambientes · CUU10</h3>
+                <span style="font-size: 14px; color: #5B6357">{{ lote.ambientesTexto }}</span>
+                <button type="button" onClick="{{ definirAmbientes }}" style="font: inherit; font-size: 14px; font-weight: 600; align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Definir ambientes</button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; border: 1px solid #E2E6DC">
+                <h3 style="margin: 0; font-size: 15px">Análisis de suelo · CUU11</h3>
+                <span style="font-size: 14px; color: #5B6357">{{ lote.analisisTexto }}</span>
+                <button type="button" onClick="{{ abrirAnalisis }}" style="font: inherit; font-size: 14px; font-weight: 600; align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Registrar análisis</button>
+              </div>
+            </div>
+            <sc-if value="{{ gateGestion }}" hint-placeholder-val="{{ false }}">
+              <dc-import name="Limite" tipo="limite" titulo="Ambientes y análisis de suelo requieren un plan pago" texto="Están disponibles en Básico, Profesional y Empresarial (CUU10 y CUU11, *t5)." accionTexto="{{ verPlanesTexto }}" secundariaTexto="Cerrar" alAccion="{{ irPlan }}" alSecundaria="{{ cerrarGate }}" hint-size="100%,180px"></dc-import>
+            </sc-if>
+          </section>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verModal }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-mod" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-mod" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ modalTitulo }}</h2>
+        <sc-if value="{{ modalEst }}" hint-placeholder-val="{{ true }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Nombre</span><input type="text" value="{{ fNombre }}" onChange="{{ onFNombre }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Localidad</span><input type="text" value="{{ fLocalidad }}" onChange="{{ onFLocalidad }}" placeholder="Por ejemplo: Casilda, Santa Fe" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        </sc-if>
+        <sc-if value="{{ modalLote }}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Establecimiento</span><select value="{{ fEst }}" onChange="{{ onFEst }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcEst }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Nombre del lote</span><input type="text" value="{{ fNombre }}" onChange="{{ onFNombre }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Aptitud</span><select value="{{ fAptitud }}" onChange="{{ onFAptitud }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option>Agrícola</option><option>Mixta</option><option>Ganadera</option><option>No apta</option></select></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Antecesor</span><input type="text" value="{{ fAntecesor }}" onChange="{{ onFAntecesor }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+        </sc-if>
+        <sc-if value="{{ modalAnalisis }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Fecha del análisis</span><input type="date" value="{{ fFecha }}" onChange="{{ onFFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Laboratorio</span><input type="text" value="{{ fLab }}" onChange="{{ onFLab }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+          <sc-for list="{{ horizontes }}" as="h" hint-placeholder-count="1">
+            <fieldset style="border: 1px solid #E2E6DC; border-radius: 12px; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px">
+              <legend style="font-size: 14px; font-weight: 700; padding: 0 4px">Horizonte {{ h.n }}</legend>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Profundidad (cm)</span><input type="text" value="{{ h.prof }}" onChange="{{ h.onProf }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>pH</span><input type="number" value="{{ h.ph }}" onChange="{{ h.onPh }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Materia orgánica (%)</span><input type="number" value="{{ h.mo }}" onChange="{{ h.onMo }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Fósforo (ppm)</span><input type="number" value="{{ h.p }}" onChange="{{ h.onP }}" placeholder="No informado" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+            </fieldset>
+          </sc-for>
+          <button type="button" onClick="{{ agregarHorizonte }}" style="font: inherit; font-size: 14px; align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px dashed #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">+ Agregar horizonte</button>
+          <span style="font-size: 13px; color: #5B6357">Las mediciones que dejes vacías se registran como no informadas, nunca como cero (CUU11 4b).</span>
+        </sc-if>
+        <sc-if value="{{ modalError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ modalErrorTexto }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{ continuarModal }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ textoContinuar }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1150}}'>
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: {},
+    caps: { pago: true, gestion: true, titular: true },
+    datos: {
+      establecimientos: [
+        { id: 'e1', nombre: 'La Esperanza', localidad: 'Casilda, Santa Fe', sup: 368, sau: 298, lotes: ['l1', 'l2', 'l3', 'l4'], destino: 'Producción propia' },
+        { id: 'e2', nombre: 'San José', localidad: 'Firmat, Santa Fe', sup: 236, sau: 230, lotes: ['l5', 'l6'], destino: 'Producción propia (lote Norte alquilado)' },
+        { id: 'e3', nombre: 'El Tala', localidad: 'Arequito, Santa Fe', sup: 182, sau: 170, lotes: ['l7', 'l8'], destino: 'Ofrecido en alquiler' }
+      ],
+      lotes: [
+        { id: 'l1', est: 'e1', nombre: 'El Bajo', sup: 96, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 72, ipFuente: 'Cartas de suelo INTA', ambientes: 2, analisis: 1 },
+        { id: 'l2', est: 'e1', nombre: 'Molino', sup: 118, aptitud: 'Agrícola', antecesor: 'Soja', ip: 68, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+        { id: 'l3', est: 'e1', nombre: 'Ruta 33', sup: 84, aptitud: 'Agrícola', antecesor: 'Trigo / Soja de segunda', ip: 61, ipFuente: 'Declarado por el usuario', ambientes: 0, analisis: 0 },
+        { id: 'l4', est: 'e1', nombre: 'Monte', sup: 62, aptitud: 'Ganadera', antecesor: 'Pastura', ip: null, ipFuente: 'Sin cobertura', ambientes: 0, analisis: 0 },
+        { id: 'l5', est: 'e2', nombre: 'Norte', sup: 120, aptitud: 'Agrícola', antecesor: 'Soja', ip: 75, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+        { id: 'l6', est: 'e2', nombre: 'Sur', sup: 110, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 70, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+        { id: 'l7', est: 'e3', nombre: 'Lote A', sup: 92, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 77, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 },
+        { id: 'l8', est: 'e3', nombre: 'Lote B', sup: 78, aptitud: 'Agrícola', antecesor: 'Soja', ip: 71, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }
+      ]
+    },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+const SUELO = { l1: ['24 %', '3,1 %', '6,1'], l2: ['22 %', '2,8 %', '6,0'], l3: ['21 %', '2,6 %', '6,2'], l4: ['26 %', '3,4 %', '6,4'], l5: ['23 %', '3,0 %', '6,0'], l6: ['22 %', '2,9 %', '6,1'], l7: ['24 %', '3,2 %', '6,0'], l8: ['23 %', '2,9 %', '6,1'] };
+function chipFuente(f) {
+  const declarado = /Declarad/.test(f), sin = /Sin/.test(f);
+  return 'align-self: flex-start; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; ' + (sin ? 'background: #E7EBE3; color: #5B6357' : declarado ? 'background: #F5E7B8; color: #7A5A0C' : 'background: #DCE6EE; color: #3E5C76');
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = (props.app && props.app.params) || {};
+    this.state = { est: p.est || 'e1', lote: p.lote || '', modal: '', f: {}, err: '', gate: false, sinCob: false, ip: '', local: null };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = s.local && !this.props.app ? s.local : app.datos;
+    const mutar = fn => { if (this.props.app) app.mutar(fn); else this.setState({ local: fn(JSON.parse(JSON.stringify(d))) }); };
+    const caps = app.caps;
+    const params = app.params || {};
+    const est = d.establecimientos.find(e => e.id === s.est) || d.establecimientos[0];
+    const lotesEst = d.lotes.filter(l => l.est === est.id);
+    const lote = lotesEst.find(l => l.id === s.lote) || lotesEst[0];
+    const color = { 'Agrícola': '#4D8155', 'Mixta': '#A98A5E', 'Ganadera': '#8A6A45', 'No apta': '#8A8F78' };
+    const estiloPol = l => 'cursor: pointer; fill: ' + (color[l.aptitud] || '#4D8155') + '; fill-opacity: ' + (lote && l.id === lote.id ? '0.95' : '0.7') + '; stroke: ' + (lote && l.id === lote.id ? '#F2B53A' : '#F6F7F3') + '; stroke-width: ' + (lote && l.id === lote.id ? '1.2' : '0.5') + '; vector-effect: non-scaling-stroke';
+    const sel = lid => () => this.setState({ lote: lid, gate: false });
+    const pol = {};
+    ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'].forEach(id => { const l = d.lotes.find(x => x.id === id); pol['p' + id.toUpperCase()] = l ? estiloPol(l) : 'display: none'; pol['sel' + id.toUpperCase()] = sel(id); });
+
+    const sue = lote ? (SUELO[lote.id] || ['—', '—', '—']) : ['—', '—', '—'];
+    const loteVista = lote ? {
+      nombre: lote.nombre, sup: lote.sup, aptitud: lote.aptitud, antecesor: lote.antecesor,
+      datos: [
+        { k: 'Índice de Productividad', v: lote.ip === null || lote.ip === undefined ? 'Sin informar' : String(lote.ip), fuente: lote.ipFuente, chip: chipFuente(lote.ipFuente) },
+        { k: 'Arcilla (0–30 cm)', v: sue[0], fuente: 'SoilGrids', chip: chipFuente('SoilGrids') },
+        { k: 'Materia orgánica', v: lote.analisis ? '3,4 %' : sue[1], fuente: lote.analisis ? 'Análisis de laboratorio' : 'SoilGrids', chip: chipFuente(lote.analisis ? 'Análisis' : 'SoilGrids') },
+        { k: 'pH', v: sue[2], fuente: 'SoilGrids', chip: chipFuente('SoilGrids') }
+      ],
+      ambientesTexto: lote.ambientes ? lote.ambientes + ' ambientes delimitados (loma y bajo); queda superficie sin asignar.' : 'Sin ambientes. Distinguí zonas con distinto potencial dentro del lote.',
+      analisisTexto: lote.analisis ? lote.analisis + ' análisis registrado (15/08/2026, 2 horizontes).' : 'Sin análisis registrados.'
+    } : { nombre: '', sup: '', aptitud: '', antecesor: '', datos: [], ambientesTexto: '', analisisTexto: '' };
+
+    // borrador que vuelve del editor de polígonos
+    const b = params.resultado && !s.descartado ? params.resultado : null;
+    let borradorDatos = [], borradorTitulo = '', borradorEtiqueta = '';
+    if (b) {
+      if (b.tipo === 'lote') {
+        borradorEtiqueta = 'CUU09 · revisá el lote antes de confirmar';
+        borradorTitulo = (b.nombre || 'Lote nuevo') + ' · ' + b.sup + ' ha';
+        borradorDatos = [
+          { k: 'Superficie calculada', v: b.sup + ' ha', fuente: 'Polígono dibujado', chip: chipFuente('Polígono') },
+          { k: 'Aptitud y antecesor', v: (b.aptitud || 'Agrícola') + ' · ' + (b.antecesor || 'Soja'), fuente: 'Declarado', chip: chipFuente('Declarado') },
+          { k: 'Índice de Productividad', v: s.sinCob ? (s.ip ? s.ip : 'Sin informar') : '69', fuente: s.sinCob ? (s.ip ? 'Declarado' : 'Sin cobertura') : 'Cartas de suelo INTA, ponderado por superficie', chip: chipFuente(s.sinCob ? (s.ip ? 'Declarado' : 'Sin cobertura') : 'INTA') },
+          { k: 'Propiedades de suelo', v: 'Arcilla 23 % · MO 2,9 % · pH 6,1', fuente: 'SoilGrids', chip: chipFuente('SoilGrids') }
+        ];
+      } else if (b.tipo === 'establecimiento') {
+        borradorEtiqueta = 'CUU08 · revisá el establecimiento';
+        borradorTitulo = (b.nombre || 'Establecimiento nuevo') + ' · ' + b.sup + ' ha';
+        borradorDatos = [{ k: 'Localidad', v: b.localidad || '—', fuente: 'Declarado', chip: chipFuente('Declarado') }, { k: 'Superficie del contorno', v: b.sup + ' ha', fuente: 'Polígono dibujado', chip: chipFuente('Polígono') }];
+      } else {
+        borradorEtiqueta = 'CUU10 · ambiente delimitado';
+        borradorTitulo = 'Ambiente nuevo en ' + (b.loteNombre || 'el lote') + ' · ' + b.sup + ' ha';
+        borradorDatos = [{ k: 'Superficie', v: b.sup + ' ha', fuente: 'Polígono dibujado', chip: chipFuente('Polígono') }, { k: 'Superficie del lote sin asignar', v: Math.max(0, (b.libre || 0)) + ' ha', fuente: 'Calculado', chip: chipFuente('Calculado') }];
+      }
+    }
+
+    const f = s.f;
+    const setF = c => this.setState({ f: Object.assign({}, f, c), err: '' });
+    const horizontes = (f.horizontes || [{ prof: '0-20', ph: '6,1', mo: '3,4', p: '' }]).map((h, i) => {
+      const up = c => { const hs = (f.horizontes || [{ prof: '0-20', ph: '6,1', mo: '3,4', p: '' }]).slice(); hs[i] = Object.assign({}, hs[i], c); setF({ horizontes: hs }); };
+      return { n: i + 1, prof: h.prof, ph: h.ph, mo: h.mo, p: h.p, onProf: e => up({ prof: e.target.value }), onPh: e => up({ ph: e.target.value }), onMo: e => up({ mo: e.target.value }), onP: e => up({ p: e.target.value }) };
+    });
+    const gestion = caps.gestion;
+    const modo = app.modo;
+    return {
+      esPlano: !caps.pago,
+      cargando: modo === 'cargando', conError: modo === 'error', vacio: modo === 'vacio', normal: modo === 'normal', tres: 3,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      ests: d.establecimientos.map(e => ({ nombre: e.nombre, sup: e.sup, sau: e.sau, localidad: e.localidad, lotes: e.lotes.length, destino: e.destino, sel: e.id === est.id ? 'true' : 'false',
+        chip: 'align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ' + (/alquiler/.test(e.destino) ? 'background: #EBDDCB; color: #6A4527' : 'background: #E1F0DC; color: #24502B'),
+        estilo: 'font: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; cursor: pointer; color: #1C2419; background: #FFFFFF; border: ' + (e.id === est.id ? '2px solid #2E6B37' : '1px solid #E2E6DC'),
+        elegir: () => this.setState({ est: e.id, lote: '', gate: false }) })),
+      estNombre: est.nombre + ' · ' + est.localidad,
+      esE1: est.id === 'e1', esE2: est.id === 'e2', esE3: est.id === 'e3',
+      ...pol,
+      lotesEst: lotesEst.map(l => ({ nombre: l.nombre, sup: l.sup, sel: lote && l.id === lote.id ? 'true' : 'false', elegir: sel(l.id),
+        estilo: 'font: inherit; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; ' + (lote && l.id === lote.id ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      hayLote: !!lote, lote: loteVista,
+      gateGestion: s.gate, cerrarGate: () => this.setState({ gate: false }), verPlanesTexto: caps.titular ? 'Ver planes' : '', irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      definirAmbientes: () => { if (!gestion) { this.setState({ gate: true }); return; } app.go('poligono', { tipo: 'ambiente', est: est.id, lote: lote.id, loteNombre: lote.nombre, volver: 'campos' }); },
+      abrirAnalisis: () => { if (!gestion) { this.setState({ gate: true }); return; } this.setState({ modal: 'analisis', f: { fecha: '2026-10-10', lab: '' }, err: '' }); },
+      abrirEst: () => this.setState({ modal: 'est', f: { nombre: '', localidad: '' }, err: '' }),
+      abrirLote: () => this.setState({ modal: 'lote', f: { est: est.id, nombre: '', aptitud: 'Agrícola', antecesor: 'Soja' }, err: '' }),
+      verModal: !!s.modal, modalEst: s.modal === 'est', modalLote: s.modal === 'lote', modalAnalisis: s.modal === 'analisis',
+      modalTitulo: s.modal === 'est' ? 'Registrar establecimiento' : s.modal === 'lote' ? 'Registrar lote' : 'Análisis de suelo · ' + (lote ? lote.nombre : ''),
+      textoContinuar: s.modal === 'analisis' ? 'Confirmar análisis' : 'Delimitar en el mapa',
+      fNombre: f.nombre || '', fLocalidad: f.localidad || '', fEst: f.est || est.id, fAptitud: f.aptitud || 'Agrícola', fAntecesor: f.antecesor || '', fFecha: f.fecha || '', fLab: f.lab || '',
+      onFNombre: e => setF({ nombre: e.target.value }), onFLocalidad: e => setF({ localidad: e.target.value }), onFEst: e => setF({ est: e.target.value }), onFAptitud: e => setF({ aptitud: e.target.value }), onFAntecesor: e => setF({ antecesor: e.target.value }), onFFecha: e => setF({ fecha: e.target.value }), onFLab: e => setF({ lab: e.target.value }),
+      opcEst: d.establecimientos.map(e => ({ v: e.id, t: e.nombre })),
+      horizontes, agregarHorizonte: () => setF({ horizontes: (f.horizontes || [{ prof: '0-20', ph: '6,1', mo: '3,4', p: '' }]).concat([{ prof: '', ph: '', mo: '', p: '' }]) }),
+      modalError: !!s.err, modalErrorTexto: s.err,
+      cerrarModal: () => this.setState({ modal: '' }),
+      continuarModal: () => {
+        if (s.modal === 'est') {
+          if (!f.nombre || !f.localidad) { this.setState({ err: 'Completá el nombre y la localidad (CUU08 2a).' }); return; }
+          app.go('poligono', { tipo: 'establecimiento', borrador: { nombre: f.nombre, localidad: f.localidad }, volver: 'campos' });
+        } else if (s.modal === 'lote') {
+          if (!f.nombre) { this.setState({ err: 'Indicá el nombre del lote (CUU09 2a).' }); return; }
+          app.go('poligono', { tipo: 'lote', est: f.est || est.id, borrador: { nombre: f.nombre, aptitud: f.aptitud || 'Agrícola', antecesor: f.antecesor || '' }, volver: 'campos' });
+        } else {
+          if (!f.fecha || f.fecha > '2026-10-22') { this.setState({ err: 'La fecha del análisis no puede ser futura (CUU11 2b).' }); return; }
+          const malo = horizontes.find(h => !h.prof || !/^\d+\s*-\s*\d+$/.test(h.prof) || (h.ph && (+String(h.ph).replace(',', '.') < 3 || +String(h.ph).replace(',', '.') > 10)));
+          if (malo) { this.setState({ err: 'Revisá el horizonte ' + malo.n + ': profundidad como «0-20» y pH entre 3 y 10 (CUU11 4a).' }); return; }
+          mutar(dd => { const l = dd.lotes.find(x => x.id === lote.id); l.analisis = (l.analisis || 0) + 1; return dd; });
+          this.setState({ modal: '' });
+          app.aviso('Análisis de suelo registrado con ' + horizontes.length + (horizontes.length === 1 ? ' horizonte.' : ' horizontes.'));
+        }
+      },
+      hayBorrador: !!b, borradorTitulo, borradorEtiqueta, borradorDatos,
+      sinCobertura: !!b && b.tipo === 'lote' && s.sinCob, ipDeclarado: s.ip, onIp: e => this.setState({ ip: e.target.value }),
+      textoCobertura: s.sinCob ? 'con cobertura de cartas de suelo' : 'sin cobertura de cartas de suelo',
+      alternarCobertura: () => this.setState({ sinCob: !s.sinCob }),
+      descartar: () => { this.setState({ descartado: true }); app.go('campos', { est: s.est }); },
+      confirmarBorrador: () => {
+        if (b.tipo === 'lote') {
+          if (s.sinCob && s.ip !== '' && (+s.ip < 0 || +s.ip > 100)) { app.aviso('El Índice de Productividad debe estar entre 0 y 100.', 'error'); return; }
+          const nid = 'l' + Date.now();
+          mutar(dd => { dd.lotes.push({ id: nid, est: b.est, nombre: b.nombre, sup: b.sup, aptitud: b.aptitud, antecesor: b.antecesor, ip: s.sinCob ? (s.ip === '' ? null : +s.ip) : 69, ipFuente: s.sinCob ? (s.ip === '' ? 'Sin cobertura' : 'Declarado por el usuario') : 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }); const e = dd.establecimientos.find(x => x.id === b.est); e.lotes.push(nid); if (b.aptitud === 'Agrícola') e.sau += b.sup; return dd; });
+          app.aviso('Lote «' + b.nombre + '» registrado; se actualizó la superficie agrícola útil.');
+          app.go('campos', { est: b.est, lote: nid });
+        } else if (b.tipo === 'establecimiento') {
+          const nid = 'e' + Date.now();
+          mutar(dd => { dd.establecimientos.push({ id: nid, nombre: b.nombre, localidad: b.localidad, sup: b.sup, sau: 0, lotes: [], destino: 'Sin lotes' }); return dd; });
+          app.aviso('Establecimiento «' + b.nombre + '» registrado. Ahora delimitá sus lotes.');
+          app.go('campos', { est: nid });
+        } else {
+          mutar(dd => { const l = dd.lotes.find(x => x.id === b.lote); l.ambientes = (l.ambientes || 0) + 1; return dd; });
+          app.aviso('Ambiente registrado. Queda superficie del lote sin asignar (CUU10 5a).');
+          app.go('campos', { est: b.est, lote: b.lote });
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

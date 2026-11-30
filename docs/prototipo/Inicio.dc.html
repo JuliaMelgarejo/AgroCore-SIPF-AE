@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio · mapa de campañas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Mis campos</h1>
+      <span style="font-size: 15px; color: #5B6357">{{ subtitulo }}</span>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+      <div role="group" aria-label="Cómo ver las campañas" style="display: flex; gap: 6px">
+        <button type="button" onClick="{{ verMapa }}" aria-pressed="{{ esMapaTxt }}" aria-label="Ver en el mapa" style="{{ estBtnMapa }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path></svg></button>
+        <button type="button" onClick="{{ verLista }}" aria-pressed="{{ esListaTxt }}" aria-label="Ver en lista" style="{{ estBtnLista }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg></button>
+      </div>
+      <button type="button" onClick="{{ nuevaCampana }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Nueva campaña</span></button>
+    </div>
+  </header>
+
+  <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}">
+    <section style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 16px 20px; border-radius: 14px; background: #133019; color: #FFFFFF">
+      <div style="display: flex; flex-direction: column; gap: 2px; max-width: 720px">
+        <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-weight: 600; font-size: 17px">Estás en el plan Plano</span>
+        <span style="color: #D9E4D5; font-size: 15px">Tus campañas quedan en solo lectura. Usá tu predicción rápida o activá la capa de campos en alquiler en el mapa.</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" onClick="{{ irRapida }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #F2B53A; color: #1C2419; cursor: pointer">Predicción rápida</button>
+        <button type="button" onClick="{{ irPlanes }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #4D8155; border-radius: 999px; background: transparent; color: #FFFFFF; cursor: pointer">Ver planes</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <nav aria-label="Establecimientos" style="overflow-x: auto; border-bottom: 1px solid #D5DACD">
+    <div role="tablist" style="display: flex; justify-content: center; gap: 6px; min-width: max-content; margin: 0 auto">
+      <sc-for list="{{ tabsEst }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.ir }}" style="{{ t.estilo }}">{{ t.texto }}</button></sc-for>
+    </div>
+  </nav>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando tus campos y campañas…" cantidad="3" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar tus campos" texto="Revisá tu conexión y volvé a intentar. No se perdió ningún dato confirmado." alReintentar="{{ reintentar }}" hint-size="100%,190px"></dc-import></sc-if>
+
+  <!-- VISTA MAPA -->
+  <sc-if value="{{ vistaMapa }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+      <section aria-label="Mapa de campos y campañas" style="{{ estMapaCol }}">
+        <div style="position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #133019; box-shadow: 0 1px 0 #E2E6DC">
+          <div style="{{ estZoom }}">
+            <img src="/_blob/ffb8b6e1bc5baaf4013c21b83d786001" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+            <div style="position: absolute; inset: 0; background: rgba(10, 28, 14, 0.42)"></div>
+            <svg viewBox="0 0 1000 620" preserveAspectRatio="none" role="img" aria-label="Mapa ilustrativo de los establecimientos con sus lotes coloreados según la campaña" style="position: absolute; inset: 0; width: 100%; height: 100%">
+              <g transform="translate(400 230) scale(3.2)">
+                <polygon points="6,6 92,4 95,62 8,66" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" style="{{ oE1 }}"></polygon>
+                <polygon points="6,6 40,5 41,34 7,35" vector-effect="non-scaling-stroke" onClick="{{ selL1 }}" style="{{ sL1 }}"></polygon>
+                <polygon points="40,5 92,4 93,33 41,34" vector-effect="non-scaling-stroke" onClick="{{ selL2 }}" style="{{ sL2 }}"></polygon>
+                <polygon points="7,35 41,34 42,65 8,66" vector-effect="non-scaling-stroke" onClick="{{ selL3 }}" style="{{ sL3 }}"></polygon>
+                <polygon points="41,34 60,34 61,64 42,65" vector-effect="non-scaling-stroke" onClick="{{ selL4 }}" style="{{ sL4 }}"></polygon>
+                <text x="23.5" y="20" text-anchor="middle" style="{{ tL1 }}">El Bajo</text>
+                <text x="66.5" y="19" text-anchor="middle" style="{{ tL2 }}">Molino</text>
+                <text x="24.5" y="50" text-anchor="middle" style="{{ tL3 }}">Ruta 33</text>
+                <text x="51" y="49" text-anchor="middle" style="{{ tL4 }}">Monte</text>
+                <circle cx="31" cy="44" r="2.2" fill="#E5484D" stroke="#FFFFFF" stroke-width="1.5" vector-effect="non-scaling-stroke" style="{{ aL3 }}"></circle>
+              </g>
+              <g transform="translate(90 380) scale(2.6)">
+                <polygon points="10,8 90,10 88,62 12,60" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" style="{{ oE2 }}"></polygon>
+                <polygon points="10,8 90,10 89,36 11,34" vector-effect="non-scaling-stroke" onClick="{{ selL5 }}" style="{{ sL5 }}"></polygon>
+                <polygon points="11,34 89,36 88,62 12,60" vector-effect="non-scaling-stroke" onClick="{{ selL6 }}" style="{{ sL6 }}"></polygon>
+                <text x="50" y="22" text-anchor="middle" style="{{ tL5 }}">Norte</text>
+                <text x="50" y="49" text-anchor="middle" style="{{ tL6 }}">Sur</text>
+                <circle cx="64" cy="17" r="2" fill="#E5484D" stroke="#FFFFFF" stroke-width="1.5" vector-effect="non-scaling-stroke" style="{{ aL5 }}"></circle>
+                <circle cx="64" cy="44" r="2" fill="#E5484D" stroke="#FFFFFF" stroke-width="1.5" vector-effect="non-scaling-stroke" style="{{ aL6 }}"></circle>
+              </g>
+              <g transform="translate(640 40) scale(2.6)">
+                <polygon points="8,10 85,6 92,60 14,64" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" style="{{ oE3 }}"></polygon>
+                <polygon points="8,10 50,8 52,62 14,64" vector-effect="non-scaling-stroke" onClick="{{ selL7 }}" style="{{ sL7 }}"></polygon>
+                <polygon points="50,8 85,6 92,60 52,62" vector-effect="non-scaling-stroke" onClick="{{ selL8 }}" style="{{ sL8 }}"></polygon>
+                <text x="31" y="36" text-anchor="middle" style="{{ tL7 }}">Lote A</text>
+                <text x="70" y="34" text-anchor="middle" style="{{ tL8 }}">Lote B</text>
+              </g>
+              <text x="419" y="232" style="{{ tE1 }}">La Esperanza · Casilda</text>
+              <text x="116" y="391" style="{{ tE2 }}">San José · Firmat</text>
+              <text x="661" y="45" style="{{ tE3 }}">El Tala · Arequito</text>
+              <g transform="translate(250 150)" onClick="{{ selA1 }}" style="{{ mA1 }}">
+                <circle r="30" fill="#F2B53A" fill-opacity="0.18" stroke="#F2B53A" stroke-width="2" stroke-dasharray="5 4"></circle>
+                <path d="M0 -24 C-9 -24 -14 -17 -14 -11 C-14 -1 0 12 0 12 C0 12 14 -1 14 -11 C14 -17 9 -24 0 -24 Z" fill="#F2B53A" stroke="#1C2419" stroke-width="1.5"></path>
+                <circle cy="-11" r="5" fill="#1C2419"></circle>
+                <text y="50" text-anchor="middle" style="font: 600 15px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px">Chañar Ladeado · 172 ha</text>
+              </g>
+              <g transform="translate(850 330)" onClick="{{ selA2 }}" style="{{ mA2 }}">
+                <circle r="30" fill="#F2B53A" fill-opacity="0.18" stroke="#F2B53A" stroke-width="2" stroke-dasharray="5 4"></circle>
+                <path d="M0 -24 C-9 -24 -14 -17 -14 -11 C-14 -1 0 12 0 12 C0 12 14 -1 14 -11 C14 -17 9 -24 0 -24 Z" fill="#F2B53A" stroke="#1C2419" stroke-width="1.5"></path>
+                <circle cy="-11" r="5" fill="#1C2419"></circle>
+                <text y="50" text-anchor="middle" style="font: 600 15px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px">Arteaga · 95 ha</text>
+              </g>
+              <g transform="translate(895 505)" onClick="{{ selA3 }}" style="{{ mA3 }}">
+                <circle r="30" fill="#7CC27E" fill-opacity="0.22" stroke="#7CC27E" stroke-width="2"></circle>
+                <path d="M0 -24 C-9 -24 -14 -17 -14 -11 C-14 -1 0 12 0 12 C0 12 14 -1 14 -11 C14 -17 9 -24 0 -24 Z" fill="#7CC27E" stroke="#1C2419" stroke-width="1.5"></path>
+                <circle cy="-11" r="5" fill="#1C2419"></circle>
+                <text y="50" text-anchor="middle" style="font: 600 15px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px">Bigand · 140 ha</text>
+              </g>
+              <g transform="translate(560 555)" onClick="{{ selA4 }}" style="{{ mA4 }}">
+                <circle r="30" fill="#F2B53A" fill-opacity="0.18" stroke="#F2B53A" stroke-width="2" stroke-dasharray="5 4"></circle>
+                <path d="M0 -24 C-9 -24 -14 -17 -14 -11 C-14 -1 0 12 0 12 C0 12 14 -1 14 -11 C14 -17 9 -24 0 -24 Z" fill="#F2B53A" stroke="#1C2419" stroke-width="1.5"></path>
+                <circle cy="-11" r="5" fill="#1C2419"></circle>
+                <text y="50" text-anchor="middle" style="font: 600 15px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px">Los Molinos · 160 ha</text>
+              </g>
+            </svg>
+          </div>
+
+          <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto">
+              <sc-if value="{{ zoomEst }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ irTodos }}" style="font: inherit; font-weight: 600; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; color: #1C2419; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25)">← Todos los campos</button></sc-if>
+            </div>
+            <div role="group" aria-label="Capas del mapa" style="display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto">
+              <button type="button" onClick="{{ capaAlertas }}" aria-pressed="{{ cAlertasTxt }}" style="{{ estCapaAlertas }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5484D"></span><span>Alertas ({{ nAlertas }})</span></button>
+              <button type="button" onClick="{{ capaAlquiler }}" aria-pressed="{{ cAlquilerTxt }}" style="{{ estCapaAlquiler }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #F2B53A"></span><span>Campos en alquiler ({{ nAvisos }})</span></button>
+            </div>
+          </div>
+
+          <sc-if value="{{ pistaAlejar }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; top: 60px; right: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(19, 48, 25, 0.88); color: #FFFFFF; font-size: 13px">Volvé a «Todos los campos» para ver los avisos de la zona</span>
+          </sc-if>
+
+          <div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; pointer-events: none">
+            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; pointer-events: auto">
+              <button type="button" onClick="{{ abrirGrafico }}" aria-label="Ver el rinde P10 a P90 por lote" style="width: 48px; height: 48px; border: 0; border-radius: 10px; background: #F2B53A; color: #1C2419; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16"></path><rect x="5" y="9" width="3.5" height="8" rx="1"></rect><rect x="10.25" y="5" width="3.5" height="12" rx="1"></rect><rect x="15.5" y="11" width="3.5" height="6" rx="1"></rect></svg></button>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.94); font-size: 13px; max-width: 520px">
+                <sc-for list="{{ leyenda }}" as="l" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{ l.punto }}"></span><span>{{ l.texto }}</span></span></sc-for>
+              </div>
+            </div>
+            <span style="padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); color: #FFFFFF; font-size: 11px">Mapa ilustrativo · datos de ejemplo</span>
+          </div>
+
+          <sc-if value="{{ sinCampos }}" hint-placeholder-val="{{ false }}">
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 28, 14, 0.35)">
+              <div style="max-width: 420px; padding: 22px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px; text-align: center">
+                <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600; color: #24502B">Todavía no registraste campos</span>
+                <span style="color: #5B6357">Dibujá tu primer establecimiento con sus lotes para planificar campañas y verlas en este mapa.</span>
+                <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap">
+                  <button type="button" onClick="{{ irCampos }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar un campo</button>
+                  <button type="button" onClick="{{ capaAlquiler }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Ver campos en alquiler</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </section>
+
+      <aside aria-label="Detalle" style="{{ estPanel }}">
+
+        <!-- LISTA -->
+        <sc-if value="{{ pLista }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <sc-if value="{{ hayAlertas }}" hint-placeholder-val="{{ true }}">
+              <section aria-labelledby="t-al" style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #FFF4F2; border: 1px solid #F2C9BF">
+                <h2 id="t-al" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 15px; font-weight: 600; color: #7E2F1B">Alertas activas</h2>
+                <sc-for list="{{ alertas }}" as="a" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ a.abrir }}" style="font: inherit; text-align: left; display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 0; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">
+                    <span style="{{ a.punto }}"></span>
+                    <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ a.titulo }}</span><span style="font-size: 13px; color: #5B6357">{{ a.detalle }}</span></span>
+                  </button>
+                </sc-for>
+              </section>
+            </sc-if>
+
+            <section aria-labelledby="t-camp" style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+                <h2 id="t-camp" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #24502B">Campañas {{ ciclo }}</h2>
+                <div role="group" aria-label="Filtrar campañas" style="display: flex; gap: 6px">
+                  <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="2"><button type="button" aria-pressed="{{ f.sel }}" onClick="{{ f.elegir }}" style="{{ f.estilo }}">{{ f.texto }}</button></sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ sinCampanas }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px dashed #BAC1B2; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-weight: 600">Todavía no hay campañas</span>
+                  <span style="font-size: 14px; color: #5B6357">Una campaña reúne un cultivo de una especie en un ciclo, sobre uno o más lotes.</span>
+                  <button type="button" onClick="{{ nuevaCampana }}" style="font: inherit; font-weight: 600; align-self: flex-start; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar la primera</button>
+                </div>
+              </sc-if>
+              <sc-for list="{{ campanas }}" as="c" hint-placeholder-count="4">
+                <button type="button" onClick="{{ c.elegir }}" style="font: inherit; text-align: left; display: flex; align-items: stretch; gap: 12px; padding: 0; border: 1px solid #E2E6DC; border-radius: 14px; background: #FFFFFF; color: #1C2419; cursor: pointer; overflow: hidden">
+                  <span style="{{ c.barra }}"></span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 0">
+                    <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-weight: 600; font-size: 15px">{{ c.nombre }}</span>
+                    <span style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="{{ c.chip }}">{{ c.estado }}</span><sc-if value="{{ c.hayAlertas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FBE4DF; color: #A4442A">{{ c.alertasTexto }}</span></sc-if></span>
+                    <span style="font-size: 13px; color: #5B6357">{{ c.meta }}</span>
+                  </span>
+                  <span style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 12px 14px 12px 0; text-align: right">
+                    <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-weight: 600; font-size: 16px">{{ c.margen }}</span>
+                    <span style="font-size: 12px; color: #5B6357">{{ c.margenEtiqueta }}</span>
+                  </span>
+                </button>
+              </sc-for>
+            </section>
+
+            <sc-if value="{{ capaAlq }}" hint-placeholder-val="{{ false }}">
+              <section aria-labelledby="t-alq" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E6DC">
+                <h2 id="t-alq" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 16px; font-weight: 600; color: #24502B">Campos en alquiler en la zona</h2>
+                <sc-for list="{{ avisos }}" as="v" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ v.elegir }}" style="font: inherit; text-align: left; display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid #E2E6DC; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">
+                    <img src="/_blob/2a0f2f30ca67a6922fb87931d99b33f0" alt="" style="flex: 0 0 56px; width: 56px; height: 44px; object-fit: cover; border-radius: 8px">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 600">{{ v.titulo }}</span><span style="font-size: 13px; color: #5B6357">{{ v.meta }}</span></span>
+                    <sc-if value="{{ v.conConsulta }}" hint-placeholder-val="{{ false }}"><span style="{{ v.chip }}">{{ v.consulta }}</span></sc-if>
+                  </button>
+                </sc-for>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button type="button" onClick="{{ irPublicar }}" style="font: inherit; font-weight: 600; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #F2B53A; color: #1C2419; cursor: pointer">+ Publicar mi campo</button>
+                  <button type="button" onClick="{{ irAlquileres }}" style="font: inherit; min-height: 40px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 999px; background: #FFFFFF; color: #1C2419; cursor: pointer">Buscar con filtros</button>
+                  <button type="button" onClick="{{ irMisAvisos }}" style="font: inherit; min-height: 40px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 999px; background: #FFFFFF; color: #1C2419; cursor: pointer">{{ textoMisAvisos }}</button>
+                </div>
+              </section>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- DETALLE DE CAMPAÑA -->
+        <sc-if value="{{ pCampana }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <button type="button" onClick="{{ volver }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Campañas</button>
+            <div style="display: flex; gap: 10px; align-items: flex-start">
+              <span style="{{ dPunto }}"></span>
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600; color: #24502B">{{ dNombre }}</h2>
+                <span style="display: flex; gap: 6px; flex-wrap: wrap"><span style="{{ dChip }}">{{ dEstado }}</span></span>
+              </div>
+            </div>
+            <sc-if value="{{ dCongelada }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">Congelada: supera el cupo del plan vigente. Se consulta, pero no se edita ni se sigue (RN22).</p></sc-if>
+            <sc-for list="{{ dGrupos }}" as="g" hint-placeholder-count="2">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 13px; font-style: italic; color: #8A9186">{{ g.titulo }}</span>
+                <sc-for list="{{ g.filas }}" as="r" hint-placeholder-count="3">
+                  <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; border-bottom: 1px solid #F0F2EC">
+                    <span style="color: #2F3A2D">{{ r.k }} <span style="{{ r.tagEst }}">{{ r.tag }}</span></span>
+                    <span style="font-weight: 700; text-align: right">{{ r.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{ dHayRango }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div aria-hidden="true" style="position: relative; height: 26px; border-radius: 6px; background: #EEF1EA">
+                  <span style="{{ dBanda }}"></span><span style="{{ dP50 }}"></span><span style="{{ dInd }}"></span>
+                </div>
+                <span style="font-size: 12px; color: #5B6357">Margen P10 a P90 por hectárea; la línea roja punteada es USD 0.</span>
+              </div>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #F1F3EE">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6357">Próximo paso</span>
+              <span>{{ dPaso }}</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" onClick="{{ dAbrir }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Abrir campaña</button>
+              <button type="button" onClick="{{ dPasoIr }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">{{ dPasoBoton }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- DETALLE DE LOTE -->
+        <sc-if value="{{ pLote }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+            <button type="button" onClick="{{ volver }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Campañas</button>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 600; color: #24502B">Lote {{ lNombre }}</h2>
+              <span style="color: #5B6357">{{ lSub }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{ lFilas }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; border-bottom: 1px solid #F0F2EC">
+                  <span style="color: #2F3A2D">{{ r.k }} <span style="{{ r.tagEst }}">{{ r.tag }}</span></span>
+                  <span style="font-weight: 700; text-align: right">{{ r.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; font-style: italic; color: #8A9186">Campañas en este lote</span>
+              <sc-if value="{{ lSinCamp }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #5B6357">Ninguna en el ciclo actual.</span></sc-if>
+              <sc-for list="{{ lCamps }}" as="c" hint-placeholder-count="1"><button type="button" onClick="{{ c.elegir }}" style="font: inherit; text-align: left; display: flex; gap: 8px; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid #E2E6DC; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer"><span style="{{ c.punto }}"></span><span>{{ c.nombre }}</span></button></sc-for>
+            </div>
+            <button type="button" onClick="{{ lIrCampos }}" style="font: inherit; font-weight: 600; align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Ver ficha en Campos</button>
+          </div>
+        </sc-if>
+
+        <!-- DETALLE DE AVISO -->
+        <sc-if value="{{ pAviso }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; padding: 0 0 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC; overflow: hidden">
+            <div style="position: relative; height: 150px">
+              <img src="/_blob/2a0f2f30ca67a6922fb87931d99b33f0" alt="" style="width: 100%; height: 100%; object-fit: cover">
+              <span style="position: absolute; left: 0; top: 12px; padding: 4px 10px; background: #254629; color: #FFFFFF; font-size: 13px">En alquiler · ubicación aproximada</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 18px">
+              <button type="button" onClick="{{ volver }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Volver</button>
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; color: #5B6357">{{ vZona }}</span>
+                <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 700; color: #3E7B45">{{ vTitulo }}</h2>
+                <span style="color: #5B6357">{{ vSau }} ha agrícolas útiles</span>
+              </div>
+              <sc-for list="{{ vFilas }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; border-bottom: 1px solid #F0F2EC">
+                  <span style="color: #2F3A2D">{{ r.k }}</span><span style="font-weight: 700; text-align: right">{{ r.v }}</span>
+                </div>
+              </sc-for>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button type="button" onClick="{{ vVer }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Ver aviso completo</button>
+                <button type="button" onClick="{{ vEvaluar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Evaluar viabilidad</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </aside>
+    </div>
+
+    <section aria-labelledby="t-lotes" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap">
+        <h2 id="t-lotes" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #24502B">{{ tablaTitulo }}</h2>
+        <span style="font-size: 13px; color: #5B6357">{{ tablaNota }}</span>
+      </div>
+      <div style="overflow-x: auto; border-radius: 14px; border: 1px solid #E2E6DC; background: #FFFFFF">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 760px">
+          <thead><tr style="background: #F1F3EE; text-align: left; font-size: 13px; color: #2F3A2D"><sc-for list="{{ tablaCols }}" as="h" hint-placeholder-count="6"><th scope="col" style="padding: 12px 14px; font-weight: 600">{{ h }}</th></sc-for></tr></thead>
+          <tbody>
+            <sc-for list="{{ tablaFilas }}" as="f" hint-placeholder-count="4">
+              <tr style="border-top: 1px solid #E2E6DC">
+                <td style="padding: 10px 14px"><button type="button" onClick="{{ f.elegir }}" style="font: inherit; font-weight: 600; padding: 0; border: 0; background: transparent; color: #24502B; cursor: pointer; display: inline-flex; gap: 8px; align-items: center"><span style="{{ f.punto }}"></span><span>{{ f.c0 }}</span></button></td>
+                <td style="padding: 10px 14px">{{ f.c1 }}</td><td style="padding: 10px 14px">{{ f.c2 }}</td><td style="padding: 10px 14px">{{ f.c3 }}</td><td style="padding: 10px 14px">{{ f.c4 }}</td><td style="padding: 10px 14px">{{ f.c5 }}</td><td style="padding: 10px 14px">{{ f.c6 }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- VISTA LISTA -->
+  <sc-if value="{{ vistaLista }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div role="group" aria-label="Filtrar campañas" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="2"><button type="button" aria-pressed="{{ f.sel }}" onClick="{{ f.elegir }}" style="{{ f.estilo }}">{{ f.texto }}</button></sc-for>
+      </div>
+      <div style="overflow-x: auto; border-radius: 14px; border: 1px solid #E2E6DC; background: #FFFFFF">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 900px">
+          <thead><tr style="background: #F1F3EE; text-align: left; font-size: 13px; color: #2F3A2D"><th scope="col" style="padding: 12px 14px; font-weight: 600">Mapa</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Campaña</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Estado</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Lotes</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Superficie</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Rinde P50</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Margen P50</th><th scope="col" style="padding: 12px 14px; font-weight: 600">Alertas</th><th scope="col" style="padding: 12px 14px"><span style="position: absolute; left: -9999px">Abrir</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{ campanas }}" as="c" hint-placeholder-count="4">
+              <tr style="border-top: 1px solid #E2E6DC">
+                <td style="padding: 10px 14px"><span style="position: relative; display: block; width: 64px; height: 46px; border-radius: 8px; overflow: hidden"><img src="/_blob/ec37ea7ee45594413ad9e0e46ea9dfb4" alt="" style="width: 100%; height: 100%; object-fit: cover"><span style="{{ c.velo }}"></span></span></td>
+                <td style="padding: 10px 14px"><span style="display: flex; flex-direction: column"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-weight: 600">{{ c.nombre }}</span><span style="font-size: 13px; color: #5B6357">{{ c.campos }}</span></span></td>
+                <td style="padding: 10px 14px"><span style="{{ c.chip }}">{{ c.estado }}</span></td>
+                <td style="padding: 10px 14px">{{ c.lotesTexto }}</td>
+                <td style="padding: 10px 14px">{{ c.sup }} ha</td>
+                <td style="padding: 10px 14px">{{ c.rinde }}</td>
+                <td style="padding: 10px 14px; font-weight: 700">{{ c.margen }}</td>
+                <td style="padding: 10px 14px">{{ c.alertasCelda }}</td>
+                <td style="padding: 8px 14px; text-align: right"><button type="button" onClick="{{ c.abrir }}" style="font: inherit; font-weight: 600; min-height: 40px; padding: 0 14px; border: 1px solid #2E6B37; border-radius: 10px; background: #FFFFFF; color: #2E6B37; cursor: pointer">Abrir</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{ sinCampanas }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5B6357">No hay campañas con este filtro.</p></sc-if>
+    </div>
+  </sc-if>
+
+  <span style="font-size: 13px; color: #5B6357">{{ fuentesTexto }}</span>
+
+  <!-- GRÁFICO P10-P90 -->
+  <sc-if value="{{ hayGrafico }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-graf" style="position: fixed; inset: 0; z-index: 50; background: rgba(19, 48, 25, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 780px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #E2E6DC">
+          <h2 id="t-graf" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600; color: #24502B">Rinde P10 a P90 por lote</h2>
+          <button type="button" onClick="{{ cerrarGrafico }}" aria-label="Cerrar" style="width: 40px; height: 40px; border: 1px solid #BAC1B2; border-radius: 20px; background: #FFFFFF; color: #1C2419; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 22px">
+          <div role="tablist" aria-label="Campaña del gráfico" style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{ gTabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.ir }}" style="{{ t.estilo }}">{{ t.texto }}</button></sc-for>
+          </div>
+          <sc-if value="{{ gVacio }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5B6357">Ninguna campaña activa tiene predicciones vigentes todavía.</p></sc-if>
+          <sc-if value="{{ gHay }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 10px">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; height: 240px; font-size: 12px; color: #5B6357; text-align: right; min-width: 52px"><span>{{ gMax }}</span><span>{{ gMed }}</span><span>{{ gMin }}</span></div>
+              <div style="flex: 1; display: flex; gap: 12px; height: 240px; border-left: 1px solid #D5DACD; border-bottom: 1px solid #D5DACD; padding: 0 8px">
+                <sc-for list="{{ gLotes }}" as="g" hint-placeholder-count="2">
+                  <div style="position: relative; flex: 1; height: 100%">
+                    <span style="{{ g.caja }}"></span>
+                    <span style="{{ g.p50 }}"></span>
+                    <span style="{{ g.ind }}"></span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px; padding-left: 70px">
+              <sc-for list="{{ gLotes }}" as="g" hint-placeholder-count="2"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: center; font-size: 13px"><span style="font-weight: 700">{{ g.nombre }}</span><span style="color: #5B6357">{{ g.valores }}</span><span style="color: #A4442A">{{ g.indTexto }}</span></div></sc-for>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: #5B6357">Caja: rango probable de rinde (P10 a P90). Trazo oscuro: P50. Línea roja punteada: rinde de indiferencia de cada lote (RN15). Predicciones vigentes, en kg/ha.</p>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1250}}'>
+const COL = { c1: '#9BC53D', c2: '#F2B53A', c3: '#D9783F', c4: '#3FB5A9', c5: '#B9C2B3' };
+const EXTRA = ['#A67FD8', '#5C8BE0', '#E06C9F'];
+const GRIS = '#A3AA9E';
+const EST_GEO = { e1: [419, 243, 285, 198], e2: [116, 401, 208, 140], e3: [661, 56, 218, 150] };
+const LOTES_IDS = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'];
+const AVISOS_IDS = ['a1', 'a2', 'a3', 'a4'];
+const fmt = n => Math.round(n).toLocaleString('es-AR');
+const usd = n => (n < 0 ? '−' : '') + 'USD ' + fmt(Math.abs(n));
+function appDemo() {
+  const datos = {
+    ciclo: '2026/27', cuenta: { titular: 'Martina Sosa' },
+    establecimientos: [{ id: 'e1', nombre: 'La Esperanza', localidad: 'Casilda, Santa Fe', sup: 368, lotes: ['l1', 'l2', 'l3', 'l4'] }, { id: 'e2', nombre: 'San José', localidad: 'Firmat, Santa Fe', sup: 236, lotes: ['l5', 'l6'] }, { id: 'e3', nombre: 'El Tala', localidad: 'Arequito, Santa Fe', sup: 182, lotes: ['l7', 'l8'] }],
+    lotes: [{ id: 'l1', est: 'e1', nombre: 'El Bajo', sup: 96, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 72, ipFuente: 'Cartas de suelo INTA', ambientes: 2, analisis: 1 }, { id: 'l2', est: 'e1', nombre: 'Molino', sup: 118, aptitud: 'Agrícola', antecesor: 'Soja', ip: 68, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }, { id: 'l3', est: 'e1', nombre: 'Ruta 33', sup: 84, aptitud: 'Agrícola', antecesor: 'Trigo / Soja de segunda', ip: 61, ipFuente: 'Declarado por el usuario', ambientes: 0, analisis: 0 }, { id: 'l4', est: 'e1', nombre: 'Monte', sup: 62, aptitud: 'Ganadera', antecesor: 'Pastura', ip: null, ipFuente: 'Sin cobertura', ambientes: 0, analisis: 0 }, { id: 'l5', est: 'e2', nombre: 'Norte', sup: 120, aptitud: 'Agrícola', antecesor: 'Soja', ip: 75, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }, { id: 'l6', est: 'e2', nombre: 'Sur', sup: 110, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 70, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }, { id: 'l7', est: 'e3', nombre: 'Lote A', sup: 92, aptitud: 'Agrícola', antecesor: 'Maíz', ip: 77, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }, { id: 'l8', est: 'e3', nombre: 'Lote B', sup: 78, aptitud: 'Agrícola', antecesor: 'Soja', ip: 71, ipFuente: 'Cartas de suelo INTA', ambientes: 0, analisis: 0 }],
+    campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'] }, { id: 'c2', nombre: 'Maíz temprano 2026/27', especie: 'Maíz', ciclo: '2026/27', estado: 'En curso', lotes: ['l3', 'l5'] }, { id: 'c3', nombre: 'Trigo 2026/27', especie: 'Trigo', ciclo: '2026/27', estado: 'En curso', lotes: ['l6'] }, { id: 'c4', nombre: 'Soja de segunda 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l6'] }, { id: 'c5', nombre: 'Soja de primera 2025/26', especie: 'Soja', ciclo: '2025/26', estado: 'Finalizada', lotes: ['l1', 'l2'] }],
+    alertas: [{ id: 'a1', tipo: 'Déficit hídrico', campana: 'c2', lote: 'Ruta 33', plan: 'p3', fecha: '19/10/2026', grave: true }, { id: 'a2', tipo: 'Golpe de calor pronosticado', campana: 'c3', lote: 'Sur', plan: 'p5', fecha: '22/10/2026', grave: true }, { id: 'a3', tipo: 'Precio bajo el de indiferencia', campana: 'c2', lote: 'Norte', plan: 'p4', fecha: '19/10/2026', grave: false }],
+    planificaciones: [{ id: 'p1', campana: 'c1', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '05/11/2026', sup: 96, version: 2, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0, fuente: 'A3 Mercados' } }, { id: 'p2', campana: 'c1', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '10/11/2026', sup: 118, version: 1, siembra: null, sup_: { P: 300, gp: 0.08, gt: 12, CD: 430, CA: 0, fuente: 'A3 Mercados' } }, { id: 'p3', campana: 'c2', lote: 'l3', cultivar: 'Litoral 125', fecha: '18/09/2026', sup: 84, version: 1, siembra: '18/09/2026', sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 0, fuente: 'A3 Mercados' } }, { id: 'p4', campana: 'c2', lote: 'l5', cultivar: 'Litoral 125', fecha: '20/09/2026', sup: 120, version: 1, siembra: '20/09/2026', sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 380, fuente: 'A3 Mercados' } }, { id: 'p5', campana: 'c3', lote: 'l6', cultivar: 'Austral 7', fecha: '05/06/2026', sup: 110, version: 1, siembra: '05/06/2026', sup_: { P: 205, gp: 0.09, gt: 12, CD: 360, CA: 0, fuente: 'BCR' } }, { id: 'p6', campana: 'c4', lote: 'l6', cultivar: 'Pampa 62 STS (GM VI)', fecha: '15/12/2026', sup: 110, version: 1, siembra: null, sup_: null }, { id: 'p7', campana: 'c5', lote: 'l1', cultivar: 'Pampa 46 (GM IV corto)', fecha: '02/11/2025', sup: 96, version: 1, siembra: '02/11/2025', sup_: { P: 290, gp: 0.08, gt: 12, CD: 410, CA: 0, fuente: 'A3 Mercados' }, cosecha: { rinde: 3420, final: true } }, { id: 'p8', campana: 'c5', lote: 'l2', cultivar: 'Pampa 52 (GM V)', fecha: '08/11/2025', sup: 118, version: 1, siembra: '08/11/2025', sup_: { P: 290, gp: 0.08, gt: 12, CD: 420, CA: 0, fuente: 'A3 Mercados' }, cosecha: { rinde: 3150, final: true } }],
+    predicciones: [{ plan: 'p1', p10: 2900, p50: 3600, p90: 4200, version: 2 }, { plan: 'p1', p10: 3000, p50: 3700, p90: 4300, version: 1 }, { plan: 'p2', p10: 2800, p50: 3450, p90: 4050, version: 1 }, { plan: 'p3', p10: 7100, p50: 8400, p90: 9600, version: 1 }, { plan: 'p4', p10: 7600, p50: 8900, p90: 10100, version: 1 }, { plan: 'p5', p10: 2900, p50: 3500, p90: 4100, version: 1 }, { plan: 'p7', p10: 3000, p50: 3600, p90: 4150, version: 1 }],
+    seguimiento: { p3: { etapa: 'V8', lluvia: 86, normal: 142 }, p4: { etapa: 'V9', lluvia: 112, normal: 140 }, p5: { etapa: 'Llenado de grano', lluvia: 168, normal: 190 } },
+    fuentes: [{ nombre: 'NASA POWER', ultimo: '21/10/2026', estado: 'ok' }, { nombre: 'BCR', ultimo: '19/10/2026', estado: 'ok' }, { nombre: 'A3 Mercados', ultimo: '12/10/2026', estado: 'pendiente' }],
+    avisos: [{ id: 'a1', titulo: 'Campo agrícola en Chañar Ladeado', zona: 'Caseros, Santa Fe', sau: 172, precio: 12, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '01/05/2027', consulta: 'pendiente' }, { id: 'a2', titulo: 'Lotes agrícolas en Arteaga', zona: 'Caseros, Santa Fe', sau: 95, precio: 320, unidad: 'USD/ha', contrato: 'Accidental por cosecha', plazo: '2 cosechas', doble: 'No', disponible: '01/11/2026', consulta: '' }, { id: 'a3', titulo: 'Fracción en Bigand', zona: 'Caseros, Santa Fe', sau: 140, precio: 10, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '15/04/2027', consulta: 'aceptada' }, { id: 'a4', titulo: 'Campo mixto en Los Molinos', zona: 'Caseros, Santa Fe', sau: 160, precio: 11, unidad: 'qq soja/ha', contrato: 'Arrendamiento', plazo: '3 cosechas', doble: 'Sí', disponible: '01/06/2027', consulta: '' }],
+    misAvisos: [{ id: 'm1', est: 'e3', estado: 'Publicado' }],
+    consultasRecibidasPendientes: 1
+  };
+  return { plan: 'Profesional', rol: 'titular', modo: 'normal', compacto: false, params: {}, caps: { pago: true, seguimiento: true }, datos, vista: null, go: () => {}, aviso: () => {} };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const app = props.app || {};
+    const p = app.params || {};
+    this.state = { est: p.est || 'todos', camp: p.campana || null, lote: null, aviso: null, vista: 'mapa', filtro: 'activas', alertas: true, alquiler: app.plan === 'Plano' || !!p.alquiler, grafico: false, gCamp: null };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state, d = app.datos, caps = app.caps || {};
+    const comp = !!app.compacto;
+    const vistaCamps = (app.vista && app.vista.campanas) || d.campanas.filter(c => c.estado !== 'Eliminada').map(c => Object.assign({}, c, { congelada: false, activa: c.estado === 'En planificación' || c.estado === 'En curso' }));
+    const color = (c, i) => c.congelada ? GRIS : (COL[c.id] || EXTRA[i % EXTRA.length]);
+    const camps = vistaCamps.map((c, i) => Object.assign({}, c, { color: color(c, i) }));
+    const campById = id => camps.find(c => c.id === id);
+    const lote = id => d.lotes.find(l => l.id === id) || { nombre: id, sup: 0 };
+    const estDe = id => d.establecimientos.find(e => e.id === id);
+    const planes = c => d.planificaciones.filter(p => p.campana === c.id);
+    const vigente = p => d.predicciones.filter(x => x.plan === p.id && x.version === p.version)[0];
+    const mb = (r, su) => (r / 1000) * su.P * (1 - su.gp) - (r / 1000) * (su.gt || 0) - su.CD - (su.CA || 0);
+    const rind = su => (su.CD + (su.CA || 0)) / (su.P * (1 - su.gp) - (su.gt || 0)) * 1000;
+    const modo = app.modo;
+    const vacio = modo === 'vacio';
+    const conSeg = !!caps.seguimiento;
+    const alertasVis = conSeg ? (d.alertas || []).filter(a => { const c = campById(a.campana); return c && c.activa; }) : [];
+    const alertasDe = c => alertasVis.filter(a => a.campana === c.id);
+    const loteDeAlerta = a => { const p = d.planificaciones.find(x => x.id === a.plan); return p ? p.lote : null; };
+
+    const resumen = c => {
+      const ps = planes(c);
+      let sup = 0, r50 = 0, m10 = 0, m50 = 0, m90 = 0, n = 0, rinds = [];
+      ps.forEach(p => { const v = vigente(p); if (v && p.sup_) { sup += p.sup; r50 += v.p50 * p.sup; m10 += mb(v.p10, p.sup_) * p.sup; m50 += mb(v.p50, p.sup_) * p.sup; m90 += mb(v.p90, p.sup_) * p.sup; rinds.push(rind(p.sup_)); n++; } });
+      const total = ps.reduce((a, p) => a + p.sup, 0);
+      return { ps, total, n, r50: n ? r50 / sup : null, m10: n ? m10 / sup : null, m50: n ? m50 / sup : null, m90: n ? m90 / sup : null, rinds };
+    };
+    const chipEstado = c => 'font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; ' + (c.congelada ? 'background: #F5E7B8; color: #7A5A0C' : c.estado === 'En curso' ? 'background: #E1F0DC; color: #24502B' : c.estado === 'Finalizada' ? 'background: #DCE6EE; color: #3E5C76' : 'background: #E7EBE3; color: #2F3A2D');
+    const textoEstado = c => c.congelada ? 'Congelada' : c.estado;
+    const enCiclo = c => c.ciclo === d.ciclo;
+    const filtrar = c => s.filtro === 'activas' ? (c.activa || c.congelada) && enCiclo(c) : true;
+
+    // selección y zoom
+    const sel = { camp: s.camp ? campById(s.camp) : null, lote: s.lote, aviso: s.aviso };
+    const est = s.est;
+    const geo = EST_GEO[est];
+    let estZoom = 'position: relative; width: 100%; aspect-ratio: 1000 / 620; transform-origin: 0 0; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); ';
+    if (geo) {
+      const sc = Math.min(1000 / geo[2], 620 / geo[3]) * 0.78;
+      const tx = (500 - sc * (geo[0] + geo[2] / 2)) / 10, ty = (310 - sc * (geo[1] + geo[3] / 2)) / 6.2;
+      estZoom += 'transform: translate(' + tx.toFixed(2) + '%, ' + ty.toFixed(2) + '%) scale(' + sc.toFixed(3) + ')';
+    } else estZoom += 'transform: none';
+
+    const campsDeLote = id => camps.filter(c => c.lotes.indexOf(id) >= 0 && enCiclo(c));
+    const prio = c => c.estado === 'En curso' ? 0 : c.estado === 'En planificación' ? 1 : 2;
+    const alquiladoPropio = l => (d.misAvisos || []).some(a => a.est === l.est && a.estado === 'Publicado');
+    const estiloLote = id => {
+      if (vacio) return 'display: none';
+      const l = lote(id);
+      const cs = campsDeLote(id).sort((a, b) => prio(a) - prio(b));
+      let fill = '#FFFFFF', op = 0.1, stroke = 'rgba(255,255,255,0.7)', sw = 1.2, dash = '';
+      if (sel.camp && sel.camp.lotes.indexOf(id) >= 0) { fill = sel.camp.color; op = 0.88; stroke = '#FFFFFF'; sw = 2.5; }
+      else if (cs.length) { fill = cs[0].color; op = sel.camp ? 0.14 : 0.66; }
+      else if (alquiladoPropio(l)) { fill = '#F2B53A'; op = sel.camp ? 0.06 : 0.16; stroke = '#F2B53A'; dash = 'stroke-dasharray: 5 3; '; }
+      if (sel.lote === id) { stroke = '#F2B53A'; sw = 3.5; op = Math.max(op, 0.8); }
+      return 'fill: ' + fill + '; fill-opacity: ' + op + '; stroke: ' + stroke + '; stroke-width: ' + sw + 'px; ' + dash + 'cursor: pointer; transition: fill-opacity 0.3s, stroke-width 0.2s';
+    };
+    const lotesConAlerta = s.alertas ? alertasVis.map(loteDeAlerta) : [];
+    const estiloAlerta = id => 'opacity: ' + (!vacio && lotesConAlerta.indexOf(id) >= 0 ? 1 : 0) + '; transition: opacity 0.3s; pointer-events: none';
+    const estiloTxtLote = id => 'font: 600 2.4px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0,0,0,0.55); stroke-width: 0.5px; pointer-events: none; transition: opacity 0.4s; opacity: ' + (!vacio && est !== 'todos' && lote(id).est === est ? 1 : 0);
+    const estiloTxtEst = id => 'font: 600 16px Poppins, Arial; fill: #FFFFFF; paint-order: stroke; stroke: rgba(0,0,0,0.6); stroke-width: 3px; pointer-events: none; transition: opacity 0.4s; opacity: ' + (!vacio && est === 'todos' ? 1 : 0);
+    const estiloContorno = id => vacio ? 'display: none' : 'opacity: ' + (est === 'todos' || est === id ? 0.9 : 0.4);
+    const avisos = d.avisos || [];
+    const verAvisos = s.alquiler && est === 'todos';
+    const estiloMarcador = id => 'cursor: pointer; transition: opacity 0.4s; opacity: ' + (verAvisos ? (s.aviso && s.aviso !== id ? 0.55 : 1) : 0) + '; pointer-events: ' + (verAvisos ? 'auto' : 'none');
+
+    const elegirLote = id => () => { const l = lote(id); this.setState({ lote: id, camp: null, aviso: null, est: l.est }); };
+    const elegirCamp = c => () => { const ests = c.lotes.map(x => lote(x).est).filter((v, i, a) => a.indexOf(v) === i); this.setState({ camp: c.id, lote: null, aviso: null, est: ests.length === 1 ? ests[0] : 'todos', vista: 'mapa' }); };
+    const elegirAviso = id => () => this.setState({ aviso: id, camp: null, lote: null, est: 'todos', alquiler: true });
+
+    // tabs de establecimientos
+    const tabsEst = [{ id: 'todos', texto: 'Todos los campos' }].concat(vacio ? [] : d.establecimientos.map(e => ({ id: e.id, texto: e.nombre }))).map(t => ({ texto: t.texto, sel: est === t.id ? 'true' : 'false', ir: () => this.setState({ est: t.id, lote: null }),
+      estilo: 'font: inherit; min-height: 48px; padding: 0 18px; border: 0; border-bottom: 3px solid ' + (est === t.id ? '#F2B53A' : 'transparent') + '; background: transparent; cursor: pointer; white-space: nowrap; font-family: Poppins, Arial, sans-serif; font-size: 14px; ' + (est === t.id ? 'color: #1C2419; font-weight: 600' : 'color: #5B6357; font-weight: 500') }));
+
+    // lista de campañas
+    const lista = vacio ? [] : camps.filter(filtrar);
+    const campanas = lista.map(c => {
+      const r = resumen(c), al = alertasDe(c);
+      const ests = c.lotes.map(x => lote(x).est).filter((v, i, a) => a.indexOf(v) === i).map(e => (estDe(e) || {}).nombre).join(' y ');
+      return { nombre: c.nombre, estado: textoEstado(c), chip: chipEstado(c), elegir: elegirCamp(c), abrir: () => app.go('campana', { id: c.id, tab: 'resumen' }),
+        barra: 'flex: 0 0 6px; background: ' + c.color,
+        meta: c.lotes.length + (c.lotes.length === 1 ? ' lote · ' : ' lotes · ') + fmt(r.total) + ' ha · ' + ests,
+        hayAlertas: al.length > 0, alertasTexto: al.length + (al.length === 1 ? ' alerta' : ' alertas'), alertasCelda: al.length ? al.length + (al.length === 1 ? ' alerta' : ' alertas') : '—',
+        margen: r.m50 !== null ? usd(r.m50) + '/ha' : 'Sin predicción', margenEtiqueta: r.m50 !== null ? 'margen P50' + (r.n < r.ps.length ? ' · parcial' : '') : 'faltan datos',
+        campos: ests, lotesTexto: c.lotes.map(x => lote(x).nombre).join(', '), sup: fmt(r.total), rinde: r.r50 !== null ? fmt(r.r50) + ' kg/ha' : '—',
+        velo: 'position: absolute; inset: 0; background: ' + c.color + '; opacity: 0.55' };
+    });
+
+    // detalle de campaña
+    let det = { nombre: '', estado: '', chip: '', punto: '', congelada: false, grupos: [], hayRango: false, banda: '', p50: '', ind: '', paso: '', pasoBoton: '', pasoIr: () => {}, abrir: () => {} };
+    if (sel.camp) {
+      const c = sel.camp, r = resumen(c), al = alertasDe(c);
+      const tag = (t, tipo) => ({ tag: t ? '(' + t + ')' : '', tagEst: 'font-size: 12px; font-weight: 600; color: ' + (tipo === 'calc' ? '#8F5E0F' : tipo === 'fuente' ? '#2E6B37' : '#6F776B') });
+      const fila = (k, v, t, tipo) => Object.assign({ k, v }, tag(t, tipo));
+      const p0 = r.ps[0] || {};
+      const cultivo = [fila('Especie', c.especie), fila('Lotes', c.lotes.map(x => lote(x).nombre).join(', ')), fila('Superficie', fmt(r.total) + ' ha'), fila('Cultivar', r.ps.map(p => p.cultivar).filter((v, i, a) => a.indexOf(v) === i).join(' · ') || '—', 'Ingresado'),
+        fila(r.ps.some(p => p.siembra) ? 'Siembra' : 'Siembra prevista', r.ps.map(p => p.siembra || p.fecha).filter((v, i, a) => a.indexOf(v) === i).join(' · ') || '—', 'Ingresado')];
+      const grupos = [{ titulo: 'Cultivo', filas: cultivo }];
+      if (r.n) {
+        const ri = r.rinds.length ? (Math.min(...r.rinds) === Math.max(...r.rinds) ? fmt(r.rinds[0]) : fmt(Math.min(...r.rinds)) + ' a ' + fmt(Math.max(...r.rinds))) + ' kg/ha' : '—';
+        grupos.push({ titulo: 'Resultado esperado' + (r.n < r.ps.length ? ' (' + r.n + ' de ' + r.ps.length + ' lotes)' : ''), filas: [fila('Rinde P50', fmt(r.r50) + ' kg/ha', 'Predicción', 'calc'), fila('Margen bruto P50', usd(r.m50) + '/ha', 'Calculado', 'calc'), fila('Margen P10 a P90', usd(r.m10) + ' a ' + usd(r.m90), 'Calculado', 'calc'), fila('Rinde de indiferencia', ri, 'Calculado', 'calc')] });
+      }
+      const su = (r.ps.find(p => p.sup_) || {}).sup_;
+      if (su) {
+        const fuente = /A3/.test(su.fuente || '') ? 'A3 Mercados' : /BCR/.test(su.fuente || '') ? 'BCR' : 'Ingresado';
+        const sf = [fila('Precio de venta', 'USD ' + su.P + '/t', fuente, fuente === 'Ingresado' ? '' : 'fuente'), fila('Costos directos', 'USD ' + su.CD + '/ha', 'Ingresado'), fila('Gastos de comercialización', Math.round(su.gp * 100) + ' %', 'Ingresado')];
+        const conAlq = r.ps.filter(p => p.sup_ && p.sup_.CA);
+        if (conAlq.length) sf.push(fila('Alquiler', 'USD ' + conAlq[0].sup_.CA + '/ha (' + lote(conAlq[0].lote).nombre + ')', 'Ingresado'));
+        grupos.push({ titulo: 'Supuestos', filas: sf });
+      }
+      const sembr = r.ps.filter(p => p.siembra && d.seguimiento && d.seguimiento[p.id]);
+      if (c.estado === 'En curso' && conSeg && sembr.length && !c.congelada) {
+        grupos.push({ titulo: 'Seguimiento', filas: sembr.map(p => fila(lote(p.lote).nombre, d.seguimiento[p.id].etapa + ' · lluvia ' + d.seguimiento[p.id].lluvia + ' de ' + d.seguimiento[p.id].normal + ' mm', 'NASA POWER', 'fuente')).concat([fila('Alertas activas', String(al.length))]) });
+      }
+      let paso = '', pasoBoton = 'Ver detalle', pasoIr = () => app.go('campana', { id: c.id, tab: 'resumen' });
+      const sinSup = r.ps.filter(p => !p.sup_), sinPred = r.ps.filter(p => p.sup_ && !vigente(p));
+      if (c.congelada) { paso = 'Reactivala contratando un plan con cupo disponible.'; pasoBoton = 'Ver planes'; pasoIr = () => app.go('cuenta', { tab: 'plan' }); }
+      else if (c.estado === 'Finalizada') { paso = 'Compará la cosecha con la predicción en el historial.'; pasoBoton = 'Ver cosecha'; pasoIr = () => app.go('campana', { id: c.id, tab: 'cosecha' }); }
+      else if (sinSup.length) { paso = 'Definí los supuestos económicos de ' + sinSup.map(p => lote(p.lote).nombre).join(' y ') + '.'; pasoBoton = 'Definir supuestos'; pasoIr = () => app.go('campana', { id: c.id, tab: 'economia' }); }
+      else if (sinPred.length) { paso = 'Generá la predicción de ' + sinPred.map(p => lote(p.lote).nombre).join(' y ') + '.'; pasoBoton = 'Predecir'; pasoIr = () => app.go('predicciones', { id: c.id }); }
+      else if (c.estado === 'En planificación') { paso = 'Simulá escenarios y registrá la siembra cuando siembres.'; pasoBoton = 'Simular escenarios'; pasoIr = () => app.go('escenarios', { id: c.id }); }
+      else if (al.length) { paso = 'Revisá ' + (al.length === 1 ? 'la alerta activa' : 'las ' + al.length + ' alertas activas') + ' del seguimiento.'; pasoBoton = 'Ver seguimiento'; pasoIr = () => app.go('seguimiento', { id: c.id }); }
+      else { paso = 'Seguí la campaña y registrá observaciones de campo.'; pasoBoton = 'Ver seguimiento'; pasoIr = () => app.go('seguimiento', { id: c.id }); }
+      let banda = '', p50 = '', ind = '';
+      if (r.n) {
+        const lo = Math.min(r.m10, 0) - 50, hi = Math.max(r.m90, 0) + 50, pos = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+        banda = 'position: absolute; top: 6px; bottom: 6px; left: ' + pos(r.m10) + '%; width: ' + (pos(r.m90) - pos(r.m10)).toFixed(1) + '%; border-radius: 5px; background: ' + c.color + '; opacity: 0.85';
+        p50 = 'position: absolute; top: 2px; bottom: 2px; width: 3px; left: calc(' + pos(r.m50) + '% - 1px); background: #1C2419';
+        ind = 'position: absolute; top: 0; bottom: 0; left: ' + pos(0) + '%; border-left: 2px dashed #A4442A';
+      }
+      det = { nombre: c.nombre, estado: textoEstado(c), chip: chipEstado(c), punto: 'flex: 0 0 14px; height: 14px; margin-top: 7px; border-radius: 7px; background: ' + c.color, congelada: !!c.congelada, grupos, hayRango: !!r.n, banda, p50, ind, paso, pasoBoton, pasoIr, abrir: () => app.go('campana', { id: c.id, tab: 'resumen' }) };
+    }
+
+    // detalle de lote
+    let ld = { nombre: '', sub: '', filas: [], camps: [], irCampos: () => {} };
+    if (sel.lote) {
+      const l = lote(sel.lote), e = estDe(l.est) || {};
+      const tagEst = t => 'font-size: 12px; font-weight: 600; color: ' + (t === 'Declarado' ? '#6F776B' : '#2E6B37');
+      const ipTag = /INTA/.test(l.ipFuente || '') ? 'INTA' : /Declarado/.test(l.ipFuente || '') ? 'Declarado' : '';
+      ld = { nombre: l.nombre, sub: e.nombre + ' · ' + l.sup + ' ha',
+        filas: [{ k: 'Aptitud', v: l.aptitud, tag: '', tagEst: '' }, { k: 'Antecesor', v: l.antecesor, tag: '', tagEst: '' }, { k: 'Índice de Productividad', v: l.ip !== null ? String(l.ip) : 'Sin cobertura', tag: ipTag ? '(' + ipTag + ')' : '', tagEst: tagEst(ipTag) }, { k: 'Ambientes', v: String(l.ambientes || 0), tag: '', tagEst: '' }, { k: 'Análisis de suelo', v: String(l.analisis || 0), tag: '', tagEst: '' }].concat(alquiladoPropio(l) ? [{ k: 'Aviso de alquiler', v: 'Publicado', tag: '', tagEst: '' }] : []),
+        camps: campsDeLote(sel.lote).map(c => ({ nombre: c.nombre + ' · ' + textoEstado(c), punto: 'width: 10px; height: 10px; border-radius: 5px; background: ' + c.color, elegir: elegirCamp(c) })),
+        irCampos: () => app.go('campos', { est: l.est, lote: l.id }) };
+    }
+
+    // detalle de aviso
+    const avSel = sel.aviso ? avisos.find(a => a.id === sel.aviso) : null;
+    const equiv = a => a.unidad === 'USD/ha' ? '' : ' (≈ USD ' + Math.round(a.precio / 10 * 300) + '/ha)';
+    const vd = avSel ? { titulo: avSel.titulo, zona: avSel.zona, sau: avSel.sau,
+      filas: [{ k: 'Precio', v: avSel.precio + ' ' + avSel.unidad + equiv(avSel) }, { k: 'Contrato', v: avSel.contrato }, { k: 'Plazo', v: avSel.plazo }, { k: 'Disponible desde', v: avSel.disponible }, { k: 'Doble cultivo', v: avSel.doble }, { k: 'Tu consulta', v: avSel.consulta === 'aceptada' ? 'Aceptada: ya ves el contacto' : avSel.consulta === 'pendiente' ? 'Pendiente de respuesta' : 'Sin consulta' }],
+      ver: () => app.go('alquileres', { aviso: avSel.id }), evaluar: () => app.go('evaluar', { aviso: avSel.id }) } : { titulo: '', zona: '', sau: '', filas: [], ver: () => {}, evaluar: () => {} };
+
+    // tabla bajo el mapa
+    let tablaTitulo, tablaNota, tablaCols, tablaFilas;
+    const puntoDe = colr => 'flex: 0 0 10px; width: 10px; height: 10px; border-radius: 5px; background: ' + colr;
+    if (sel.camp) {
+      const c = sel.camp, ps = planes(c);
+      tablaTitulo = 'Lotes de ' + c.nombre; tablaNota = 'Predicción vigente de cada lote';
+      tablaCols = ['Lote', 'Superficie', 'Cultivar', 'Índice de Productividad', 'Rinde P10 · P50 · P90', 'Margen P50', 'Riesgo'];
+      tablaFilas = ps.map(p => { const l = lote(p.lote), v = vigente(p); const m = v && p.sup_ ? mb(v.p50, p.sup_) : null, m10 = v && p.sup_ ? mb(v.p10, p.sup_) : null;
+        return { c0: l.nombre, c1: p.sup + ' ha', c2: p.cultivar, c3: l.ip !== null ? String(l.ip) : '—', c4: v ? fmt(v.p10) + ' · ' + fmt(v.p50) + ' · ' + fmt(v.p90) + ' kg/ha' : 'Sin predicción', c5: m !== null ? usd(m) + '/ha' : '—', c6: m10 === null ? '—' : m10 < 0 ? 'Pierde en un año malo' : 'Cubre costos aun en un año malo', punto: puntoDe(c.color), elegir: elegirLote(p.lote) }; });
+    } else {
+      const ls = vacio ? [] : d.lotes.filter(l => est === 'todos' || l.est === est);
+      tablaTitulo = est === 'todos' ? 'Todos los lotes' : 'Lotes de ' + (estDe(est) || {}).nombre;
+      tablaNota = ls.length + ' lotes · ' + fmt(ls.reduce((a, l) => a + l.sup, 0)) + ' ha';
+      tablaCols = ['Lote', 'Establecimiento', 'Superficie', 'Aptitud', 'Índice de Productividad', 'Campaña', 'Estado'];
+      tablaFilas = ls.map(l => { const cs = campsDeLote(l.id).sort((a, b) => prio(a) - prio(b));
+        return { c0: l.nombre, c1: (estDe(l.est) || {}).nombre, c2: l.sup + ' ha', c3: l.aptitud, c4: l.ip !== null ? l.ip + (/Declarado/.test(l.ipFuente) ? ' (declarado)' : '') : 'Sin cobertura', c5: cs.length ? cs.map(c => c.nombre).join(' + ') : alquiladoPropio(l) ? 'Publicado en alquiler' : 'Sin campaña', c6: cs.length ? textoEstado(cs[0]) : '—', punto: puntoDe(cs.length ? cs[0].color : alquiladoPropio(l) ? '#F2B53A' : '#D5DACD'), elegir: elegirLote(l.id) }; });
+    }
+
+    // gráfico
+    const conPred = camps.filter(c => (c.activa || c.estado === 'Finalizada') && enCiclo(c) && planes(c).some(p => vigente(p) && p.sup_));
+    const gId = s.gCamp || (sel.camp && conPred.find(c => c.id === sel.camp.id) ? sel.camp.id : (conPred[0] || {}).id);
+    const gCamp = conPred.find(c => c.id === gId);
+    let gLotes = [], gMax = '', gMed = '', gMin = '';
+    if (gCamp) {
+      const ps = planes(gCamp).filter(p => vigente(p) && p.sup_);
+      const vals = ps.map(p => { const v = vigente(p); return { p, v, ri: rind(p.sup_) }; });
+      const lo = Math.min(...vals.map(x => Math.min(x.v.p10, x.ri))) * 0.85, hi = Math.max(...vals.map(x => x.v.p90)) * 1.06;
+      const y = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+      gMax = fmt(hi); gMin = fmt(lo); gMed = fmt((hi + lo) / 2);
+      gLotes = vals.map(x => ({ nombre: lote(x.p.lote).nombre, valores: fmt(x.v.p10) + ' · ' + fmt(x.v.p50) + ' · ' + fmt(x.v.p90), indTexto: 'indiferencia ' + fmt(x.ri),
+        caja: 'position: absolute; left: 22%; right: 22%; bottom: ' + y(x.v.p10) + '%; height: ' + (y(x.v.p90) - y(x.v.p10)).toFixed(1) + '%; border-radius: 6px; background: ' + gCamp.color + '; opacity: 0.9',
+        p50: 'position: absolute; left: 16%; right: 16%; bottom: ' + y(x.v.p50) + '%; height: 3px; background: #1C2419',
+        ind: 'position: absolute; left: 4%; right: 4%; bottom: ' + y(x.ri) + '%; border-top: 2px dashed #A4442A' }));
+    }
+    const gTabs = conPred.map(c => ({ texto: c.nombre, sel: c.id === gId ? 'true' : 'false', ir: () => this.setState({ gCamp: c.id }),
+      estilo: 'font: inherit; font-size: 14px; min-height: 38px; padding: 0 12px; border-radius: 999px; cursor: pointer; ' + (c.id === gId ? 'border: 1px solid ' + c.color + '; background: ' + c.color + '; color: #1C2419; font-weight: 600' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') }));
+
+    const leyenda = (vacio ? [] : camps.filter(c => (c.activa || c.congelada) && enCiclo(c)).map(c => ({ texto: c.nombre.replace(' ' + d.ciclo, ''), punto: 'width: 12px; height: 12px; border-radius: 3px; background: ' + c.color }))).concat(vacio ? [] : [{ texto: 'Tu campo en alquiler', punto: 'width: 12px; height: 12px; border-radius: 3px; border: 2px dashed #C88A12; box-sizing: border-box' }]).concat(conSeg && s.alertas && alertasVis.length ? [{ texto: 'Alerta', punto: 'width: 12px; height: 12px; border-radius: 6px; background: #E5484D' }] : []);
+
+    const pillCapa = (on, colr) => 'font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); ' + (on ? 'border: 2px solid ' + colr + '; background: #FFFFFF; color: #1C2419' : 'border: 2px solid transparent; background: rgba(255, 255, 255, 0.82); color: #5B6357');
+    const btnVista = on => 'width: 44px; height: 44px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; ' + (on ? 'border: 0; background: #F2B53A; color: #1C2419' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #2F3A2D');
+    const fuentes = d.fuentes || [];
+    const pend = fuentes.filter(f => f.estado === 'pendiente');
+    const totalHa = d.establecimientos.reduce((a, e) => a + (e.sup || 0), 0);
+    const r = {
+      subtitulo: vacio ? 'Registrá tu primer campo para empezar' : (d.cuenta ? d.cuenta.titular + ' · ' : '') + d.establecimientos.length + ' establecimientos · ' + fmt(totalHa) + ' ha · ciclo ' + d.ciclo,
+      ciclo: d.ciclo, esPlano: app.plan === 'Plano',
+      irRapida: () => app.go('rapida'), irPlanes: () => app.go('cuenta', { tab: 'plan' }), irCampos: () => app.go('campos'),
+      nuevaCampana: () => app.go('campanas', { nueva: true }),
+      verMapa: () => this.setState({ vista: 'mapa' }), verLista: () => this.setState({ vista: 'lista' }),
+      esMapaTxt: s.vista === 'mapa' ? 'true' : 'false', esListaTxt: s.vista === 'lista' ? 'true' : 'false', estBtnMapa: btnVista(s.vista === 'mapa'), estBtnLista: btnVista(s.vista === 'lista'),
+      tabsEst,
+      cargando: modo === 'cargando', conError: modo === 'error', reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      vistaMapa: (modo === 'normal' || vacio) && s.vista === 'mapa', vistaLista: (modo === 'normal' || vacio) && s.vista === 'lista',
+      estMapaCol: comp ? 'flex: 1 1 100%; min-width: 0; order: -1' : 'flex: 999 1 560px; min-width: 0',
+      estPanel: comp ? 'flex: 1 1 100%; min-width: 0' : 'flex: 1 1 340px; min-width: 0; max-width: 440px',
+      estZoom, sinCampos: vacio,
+      oE1: estiloContorno('e1'), oE2: estiloContorno('e2'), oE3: estiloContorno('e3'),
+      tE1: estiloTxtEst('e1'), tE2: estiloTxtEst('e2'), tE3: estiloTxtEst('e3'),
+      zoomEst: est !== 'todos', irTodos: () => this.setState({ est: 'todos', lote: null }),
+      capaAlertas: () => this.setState({ alertas: !s.alertas }), capaAlquiler: () => this.setState({ alquiler: !s.alquiler, est: !s.alquiler ? 'todos' : s.est, aviso: null }),
+      cAlertasTxt: s.alertas ? 'true' : 'false', cAlquilerTxt: s.alquiler ? 'true' : 'false',
+      estCapaAlertas: pillCapa(s.alertas, '#E5484D'), estCapaAlquiler: pillCapa(s.alquiler, '#F2B53A'),
+      nAlertas: alertasVis.length, nAvisos: avisos.length, pistaAlejar: s.alquiler && est !== 'todos',
+      leyenda, abrirGrafico: () => this.setState({ grafico: true }), cerrarGrafico: () => this.setState({ grafico: false, gCamp: null }),
+      pLista: !sel.camp && !sel.lote && !avSel, pCampana: !!sel.camp, pLote: !!sel.lote && !sel.camp, pAviso: !!avSel && !sel.camp && !sel.lote,
+      volver: () => this.setState({ camp: null, lote: null, aviso: null }),
+      hayAlertas: !vacio && s.alertas && alertasVis.length > 0,
+      alertas: alertasVis.map(a => ({ titulo: a.tipo + ' · ' + a.lote, detalle: (campById(a.campana) || {}).nombre + ' · ' + a.fecha, punto: 'flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 5px; background: ' + (a.grave ? '#E5484D' : '#D9A441'),
+        abrir: () => { const c = campById(a.campana); const l = loteDeAlerta(a); this.setState({ camp: c.id, lote: null, aviso: null, est: l ? lote(l).est : 'todos' }); } })),
+      filtros: [['activas', 'Activas'], ['todas', 'Todas']].map(f => ({ texto: f[1], sel: s.filtro === f[0] ? 'true' : 'false', elegir: () => this.setState({ filtro: f[0] }),
+        estilo: 'font: inherit; font-size: 13px; min-height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; ' + (s.filtro === f[0] ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      campanas, sinCampanas: campanas.length === 0,
+      capaAlq: s.alquiler,
+      avisos: avisos.map(a => ({ titulo: a.titulo, meta: a.sau + ' ha · ' + a.precio + ' ' + a.unidad + ' · ' + a.zona.split(',')[0], conConsulta: !!a.consulta, consulta: a.consulta === 'aceptada' ? 'Aceptada' : 'Consultado', chip: 'font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ' + (a.consulta === 'aceptada' ? 'background: #E1F0DC; color: #24502B' : 'background: #F5E7B8; color: #7A5A0C'), elegir: elegirAviso(a.id) })),
+      irPublicar: () => app.go('avisos', { tab: 'publicar', desde: 'inicio' }), irAlquileres: () => app.go('alquileres'), irMisAvisos: () => app.go('avisos'),
+      textoMisAvisos: 'Mis avisos y consultas' + (d.consultasRecibidasPendientes ? ' (' + d.consultasRecibidasPendientes + ')' : ''),
+      dNombre: det.nombre, dEstado: det.estado, dChip: det.chip, dPunto: det.punto, dCongelada: det.congelada, dGrupos: det.grupos, dHayRango: det.hayRango, dBanda: det.banda, dP50: det.p50, dInd: det.ind,
+      dPaso: det.paso, dPasoBoton: det.pasoBoton, dPasoIr: det.pasoIr, dAbrir: det.abrir,
+      lNombre: ld.nombre, lSub: ld.sub, lFilas: ld.filas, lCamps: ld.camps, lSinCamp: ld.camps.length === 0, lIrCampos: ld.irCampos,
+      vTitulo: vd.titulo, vZona: vd.zona, vSau: vd.sau, vFilas: vd.filas, vVer: vd.ver, vEvaluar: vd.evaluar,
+      tablaTitulo, tablaNota, tablaCols, tablaFilas,
+      fuentesTexto: 'Datos actualizados: ' + fuentes.map(f => f.nombre + ' ' + f.ultimo.slice(0, 5) + (f.estado === 'pendiente' ? ' (pendiente)' : '')).join(' · ') + (pend.length ? '. Las fuentes pendientes usan su último dato válido.' : ''),
+      hayGrafico: s.grafico, gTabs, gVacio: !gCamp, gHay: !!gCamp, gLotes, gMax, gMed, gMin
+    };
+    LOTES_IDS.forEach((id, i) => { const n = i + 1; r['sL' + n] = estiloLote(id); r['aL' + n] = estiloAlerta(id); r['tL' + n] = estiloTxtLote(id); r['selL' + n] = elegirLote(id); });
+    AVISOS_IDS.forEach((id, i) => { const n = i + 1; r['mA' + n] = estiloMarcador(id); r['selA' + n] = verAvisos ? elegirAviso(id) : () => {}; });
+    return r;
+  }
+}
+</script>
+</body>
+</html>

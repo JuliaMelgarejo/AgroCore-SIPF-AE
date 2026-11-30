@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDelimitarPoligono
+    participant sv as sv:«Service»<br/>ServicioDelimitarPoligono
+    participant mapa as mapa:«Adapter»<br/>ProveedorMapas
+    Note over UI: UI recibe del actor: ubicación de<br/>referencia + contorno contenedor +<br/>polígonos vecinos
+    UI->>+c: iniciar(ubicacion : String, contenedor :<br/>Poligono, vecinos : Poligono[*])
+    c->>+sv: iniciar(ubicacion : String, contenedor :<br/>Poligono, vecinos : Poligono[*])
+    sv->>+mapa: obtenerTeselasSatelitales(ubicacion :<br/>String)
+    mapa-->>-sv: «teselas : String»
+    sv-->>-c: «teselas : String»
+    c-->>-UI: «teselas : String»
+    Note over UI: UI muestra al actor: mapa satelital +<br/>contorno contenedor + polígonos vecinos

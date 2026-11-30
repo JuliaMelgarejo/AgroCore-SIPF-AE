@@ -1,0 +1,57 @@
+classDiagram
+    direction TB
+    class ControladorComparar {
+      +seleccionar(tipo : String, ids : Integer[*]) Integer
+      +comparar() Comparacion
+    }
+    class ServicioComparar {
+      <<Service>>
+      +seleccionar(tipo : String, ids : Integer[*]) Integer
+      +comparar() Comparacion
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(tipoComparacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class PrediccionDao {
+      <<Repository>>
+      +getOne(id : Integer) Prediccion
+    }
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      -margenBrutoUsdHa : Real
+      -rendimientoIndiferenciaKgHa : Real
+      -rendimientoP10 : Real
+      -rendimientoP50 : Real
+      -rendimientoP90 : Real
+      -superficieHa : Real
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getRendimientoP10() Real
+      +getRendimientoP50() Real
+      +getRendimientoP90() Real
+      +getMargenBrutoUsdHa() Real
+      +getSuperficieHa() Real
+      +getRendimientoIndiferenciaKgHa() Real
+    }
+    class Comparacion {
+      +create(seleccion : Prediccion[*])
+      +evaluarCompatibilidad() Boolean
+      +calcularIndicadores()
+    }
+    ControladorComparar "1" --> "1" ServicioComparar : -servicio
+    ServicioComparar "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioComparar "*" --> "0..1" PrediccionDao : -pdDao
+    ServicioComparar "*" --> "0..1" Prediccion : -p
+    ServicioComparar "*" --> "*" Prediccion : -seleccion
+    ServicioComparar "*" --> "0..1" Comparacion : -comp
+    Comparacion "*" --> "1" Prediccion : -p

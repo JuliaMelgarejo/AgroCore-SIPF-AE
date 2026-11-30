@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDefinirSupuestos
+    participant sv as sv:«Service»<br/>ServicioDefinirSupuestos
+    participant sup as sup:SupuestoEconomico
+    participant prDao as prDao:«Repository»<br/>PrecioReferenciaDao
+    Note over UI: UI recibe del actor: precioVentaUsdT +<br/>gastosComercializacionPct +<br/>gastosComercializacionUsdT +<br/>costosDirectosUsdHa + precioAlquiler +<br/>unidadAlquiler + posicionPago
+    UI->>+c: informarSupuestos(precioVenta : Real,<br/>gastosPct : Real, gastosUsdT : Real,<br/>costosDirectos : Real, precioAlquiler :<br/>Real, unidadAlquiler : String,<br/>posicionPago : String)
+    c->>+sv: informarSupuestos(precioVenta : Real,<br/>gastosPct : Real, gastosUsdT : Real,<br/>costosDirectos : Real, precioAlquiler :<br/>Real, unidadAlquiler : String,<br/>posicionPago : String)
+    sv->>sup: create(precioVenta : Real, gastosPct :<br/>Real, gastosUsdT : Real, costosDirectos<br/>: Real)
+    opt unidadAlquiler == "qq soja/ha"
+        sv->>+prDao: buscarFuturo("soja", posicionPago :<br/>String)
+        prDao-->>-sv: «futuro : PrecioReferencia»
+        opt futuro IS NULL
+            sv->>+prDao: buscarPizarra("soja", hoy : Date)
+            prDao-->>-sv: «pizarra : PrecioReferencia»
+        end
+        sv->>sup: convertirAlquiler(precioQqHa : Real,<br/>precioSojaUsdT : Real, fuente : String)
+        Note over sup: costoAlquilerUsdHa = precioQqHa x 0,1<br/>t/qq x precioSojaUsdT
+    end
+    opt unidadAlquiler == "USD/ha"
+        sv->>sup: setCostoAlquilerUsdHa(precioAlquiler :<br/>Real)
+    end
+    sv-->>-c: «sup : SupuestoEconomico»
+    c-->>-UI: «sup : SupuestoEconomico»
+    Note over UI: UI muestra al actor: supuestos<br/>normalizados en USD + referencias y<br/>fecha usadas

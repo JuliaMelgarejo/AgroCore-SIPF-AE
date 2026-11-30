@@ -1,0 +1,30 @@
+classDiagram
+    direction TB
+    class ControladorFinalizarCampania {
+      +seleccionarCampania(idCampania : Integer) Planificacion[*]
+      +confirmarFinalizacion(motivo : String) String
+    }
+    class ServicioFinalizarCampania {
+      <<Service>>
+      +seleccionarCampania(idCampania : Integer) Planificacion[*]
+      +confirmarFinalizacion(motivo : String) String
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +getOne(idCampania : Integer) Campania
+      +save(cp : Campania)
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getPlanificaciones() Planificacion[*]
+      +finalizar(motivo : String)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +detenerSeguimiento()
+    }
+    ControladorFinalizarCampania "1" --> "1" ServicioFinalizarCampania : -servicio
+    ServicioFinalizarCampania "*" --> "0..1" CampaniaDao : -caDao
+    ServicioFinalizarCampania "*" --> "0..1" Campania : -cp
+    Campania "*" --> "1" Planificacion : -pl

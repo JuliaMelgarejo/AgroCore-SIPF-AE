@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorHabilitarModelo
+    participant sv as sv:«Service»<br/>ServicioHabilitarModelo
+    participant mDao as mDao:«Repository»<br/>ModeloDao
+    participant candidato as candidato:Modelo
+    participant ev as ev:EvaluacionModelo
+    Note over UI: UI recibe del actor: idModelo +<br/>idEspecie + conjunto de evaluación
+    UI->>+c: evaluar(idModelo : Integer, idEspecie :<br/>Integer, conjunto : String)
+    c->>+sv: evaluar(idModelo : Integer, idEspecie :<br/>Integer, conjunto : String)
+    sv->>+mDao: getOne(idModelo : Integer)
+    mDao-->>-sv: «candidato : Modelo»
+    sv->>+candidato: esConjuntoIndependiente(conjunto :<br/>String)
+    candidato-->>-sv: «independiente : Boolean»
+    opt independiente == true
+        sv->>+candidato: evaluar(conjunto : String)
+        candidato->>ev: create(metricas : String, poblacion :<br/>String, periodo : String)
+        candidato-->>-sv: «ev : EvaluacionModelo»
+    end
+    sv-->>-c: «ev : EvaluacionModelo»
+    c-->>-UI: «ev : EvaluacionModelo»
+    Note over UI: UI muestra al actor: métricas +<br/>población + período de evaluación

@@ -1,0 +1,33 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarEstablecimiento {
+      +registrarEstablecimiento(nombre : String, idLocalidad : Integer, contorno : Poligono) String
+    }
+    class ServicioRegistrarEstablecimiento {
+      <<Service>>
+      +registrarEstablecimiento(nombre : String, idLocalidad : Integer, contorno : Poligono) String
+    }
+    class LocalidadDao {
+      <<Repository>>
+      +getOne(idLocalidad : Integer) Localidad
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class EstablecimientoDao {
+      <<Repository>>
+      +buscarPorCuenta(cuenta : Cuenta) Establecimiento[*]
+      +save(nuevoEstablecimiento : Establecimiento)
+    }
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      +seSuperponeCon(contorno : Poligono) Boolean
+      +create(nombre : String, loc : Localidad, contorno : Poligono, cuenta : Cuenta)
+    }
+    ControladorRegistrarEstablecimiento "1" --> "1" ServicioRegistrarEstablecimiento : -servicio
+    ServicioRegistrarEstablecimiento "*" --> "0..1" LocalidadDao : -locDao
+    ServicioRegistrarEstablecimiento "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioRegistrarEstablecimiento "*" --> "0..1" EstablecimientoDao : -eDao
+    ServicioRegistrarEstablecimiento "*" --> "0..1" Establecimiento : -e
+    ServicioRegistrarEstablecimiento "*" --> "0..1" Establecimiento : -nuevoEstablecimiento

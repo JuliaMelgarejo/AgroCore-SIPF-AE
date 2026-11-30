@@ -1,0 +1,1146 @@
+% !TeX root = ../main.tex
+% Archivo generado por herramientas/generar_casos.py. No editar a mano.
+
+\begin{casodeuso}{CUU11}{Registrar un análisis de suelo}
+\label{cu:CUU11}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Incorporar las mediciones de un análisis de suelo para mejorar la información del lote.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario dispone de un análisis de laboratorio con su fecha y procedencia.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y la cuenta tiene un lote registrado.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita registrar un análisis de suelo.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica el lote e informa la fecha y la procedencia del análisis.
+  \item El sistema valida el acceso, que el plan vigente incluya la gestión productiva y la fecha.
+  \item El usuario informa un horizonte con su profundidad y sus mediciones, con sus unidades.
+  \item El sistema valida las profundidades, las unidades y los rangos admitidos e identifica las mediciones no informadas.
+  \item[] \textit{El usuario repite los pasos 3 y 4 hasta que informa todos los horizontes.}
+  \item El usuario confirma el análisis.
+  \item El sistema registra el análisis y sus horizontes con su procedencia e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente sin gestión productiva:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}posterior\textgreater{}} \textbf{Fecha no admitida:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema informa el problema.
+    \item 2b.2 El usuario corrige la fecha; continúa en el paso 2.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Profundidades, unidades o valores no admitidos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema identifica los datos afectados.
+    \item 4a.2 El usuario los corrige; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4b.} \textit{\textless{}posterior\textgreater{}} \textbf{Propiedades no informadas:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4b.1 El sistema las registra como no informadas, sin reemplazarlas por cero; continúa en el paso 5.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El análisis queda registrado y asociado al lote.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El análisis queda registrado con mediciones no informadas identificadas.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se reemplaza un análisis anterior por uno inválido.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  - & No se identificaron reglas de negocio para este caso. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idLote & Identificador del lote seleccionado. \\ \hline
+  1 & E & fecha & Fecha del registro. \\ \hline
+  1 & E & procedencia & Laboratorio o procedencia del análisis. \\ \hline
+  1 & S & análisis iniciado & Información que el sistema presenta al actor. \\ \hline
+  2 & E & profundidadDesdeCm & Profundidad superior del horizonte (cm). \\ \hline
+  2 & E & profundidadHastaCm & Profundidad inferior del horizonte (cm). \\ \hline
+  2 & E & ph & pH del horizonte. \\ \hline
+  2 & E & materiaOrganicaPct & Materia orgánica del horizonte (\%). \\ \hline
+  2 & E & densidadAparente & Densidad aparente del horizonte (g/cm\textsuperscript{3}). \\ \hline
+  2 & E & arcillaPct & Contenido de arcilla del horizonte (\%). \\ \hline
+  2 & E & arenaPct & Contenido de arena del horizonte (\%). \\ \hline
+  2 & E & capacidadRetencionMm & Capacidad de retención de agua del horizonte (mm). \\ \hline
+  2 & S & horizonte agregado & Información que el sistema presenta al actor. \\ \hline
+  2 & S & mediciones no informadas, o los valores fuera de rango & Información que el sistema presenta al actor. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & respuesta & Resultado de la operación. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU11}{Registrar un análisis de suelo}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU11_DCD.svg}
+
+\diagramacasodeuso*{CUU11}{Registrar un análisis de suelo}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Iniciar el análisis de suelo}
+  {diagramas/casos/CUU11_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU11}{Registrar un análisis de suelo}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Agregar un horizonte}
+  {diagramas/casos/CUU11_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU11}{Registrar un análisis de suelo}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Confirmar el análisis}
+  {diagramas/casos/CUU11_DSD_evento3.svg}
+
+\begin{casodeuso}{CUU12}{Consultar cultivares y antecedentes de ensayo}
+\label{cu:CUU12}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Conocer las características registradas y los ensayos disponibles de un cultivar.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario necesita elegir un cultivar para una planificación.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y el catálogo de especies y cultivares está disponible.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita consultar cultivares de una especie.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario informa la especie y los criterios de búsqueda.
+  \item El sistema presenta los cultivares coincidentes y la fecha de actualización del catálogo.
+  \item El usuario elige un cultivar.
+  \item El sistema presenta el número de registro, la condición genética, el ciclo y las características del cultivar, y sus ensayos con localidad, ciclo agrícola, rendimiento y fuente.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Ningún cultivar coincidente:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa la ausencia de resultados.
+    \item 2a.2 El usuario modifica los criterios; continúa en el paso 2.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Cultivar sin ensayos registrados:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa la ausencia de ensayos, presenta los datos disponibles y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario consulta la ficha del cultivar con la procedencia de los datos.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario consulta la ficha aunque no existan ensayos.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta no modifica el catálogo.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  - & No se identificaron reglas de negocio para este caso. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idEspecie & Identificador de la especie seleccionada. \\ \hline
+  1 & E & criterios & Criterios de búsqueda (ubicación, superficie, precio, tipo de contrato). \\ \hline
+  1 & S & nombre & Nombre identificatorio. \\ \hline
+  1 & S & número de registro de cada cultivar & Información que el sistema presenta al actor. \\ \hline
+  1 & S & fecha de actualización del catálogo, o «Sin resultados» & Información que el sistema presenta al actor. \\ \hline
+  2 & E & idCultivar & Identificador del cultivar seleccionado. \\ \hline
+  2 & S & nombre & Nombre identificatorio. \\ \hline
+  2 & S & numeroRegistro & Número de inscripción del cultivar en el Registro Nacional de Cultivares del INASE. \\ \hline
+  2 & S & condicionGenetica & Condición genética del cultivar. \\ \hline
+  2 & S & ciclo & Ciclo o grupo de madurez del cultivar. \\ \hline
+  2 & S & características & Características del cultivar (ciclo, condición genética, composición de grano y tolerancia al estrés térmico). \\ \hline
+  2 & S & ensayos (localidad, ciclo agrícola, rendimiento, fuente) & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU12}{Consultar cultivares y antecedentes de ensayo}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU12_DCD.svg}
+
+\diagramacasodeuso*{CUU12}{Consultar cultivares y antecedentes de ensayo}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Buscar cultivares}
+  {diagramas/casos/CUU12_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU12}{Consultar cultivares y antecedentes de ensayo}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Seleccionar un cultivar}
+  {diagramas/casos/CUU12_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU13}{Modificar la planificación de un lote en una campaña}
+\label{cu:CUU13}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Actualizar las decisiones productivas de un lote en una campaña activa sin alterar las predicciones anteriores, y registrar la siembra realizada.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario decide corregir la planificación o informar que el lote fue sembrado.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y existe una planificación accesible en una campaña activa.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita modificar una planificación.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña y el lote.
+  \item El sistema valida el acceso y presenta el cultivar, la fecha y la densidad de siembra, la superficie sembrada, el antecesor y el estado de la siembra.
+  \item El usuario informa los cambios en el cultivar, las fechas, la densidad, la superficie o el antecesor.
+  \item El sistema valida la compatibilidad del cultivar con la especie, las fechas, que no haya superposición con otras planificaciones del lote y los valores, e informa qué predicciones anteriores corresponden a datos distintos.
+  \item El usuario confirma los cambios.
+  \item El sistema guarda una nueva versión de la planificación, conserva las entradas de las predicciones anteriores e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Campaña finalizada, congelada o eliminada:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema presenta la planificación en solo lectura y finaliza.
+  \end{itemize}
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El lote ya fue sembrado:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El usuario informa la fecha real de siembra y la siembra realizada; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Cultivar de otra especie, datos inválidos o superposición con otra planificación del lote:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa las inconsistencias.
+    \item 4a.2 El usuario corrige los cambios; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{5a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El usuario conserva la planificación anterior:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 5a.1 El sistema finaliza sin aplicar los cambios.
+  \end{itemize}
+  \item \textbf{6a.} \textit{\textless{}posterior\textgreater{}} \textbf{Primera siembra realizada de la campaña:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 6a.1 El sistema pasa la campaña a estado En curso, inicia su seguimiento y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La planificación queda actualizada en una nueva versión y las predicciones anteriores conservan sus entradas.
+  \item Si se registró la primera siembra, la campaña queda En curso con seguimiento.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se aplican cambios inválidos ni se sobrescriben predicciones.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN12 & \textbf{Seguimiento de campañas.} Las campañas En curso de los planes pagos tienen seguimiento. Todos los días se actualizan, para cada planificación, la lluvia acumulada frente a la normal, la etapa fenológica por grados día, el rendimiento reestimado (al cambiar la etapa), el margen actualizado y el precio de indiferencia, y se registra la fecha de actualización; los precios de la BCR y de A3 Mercados se actualizan una vez por semana. Se registra una alerta ante una helada o un golpe de calor pronosticados en el período crítico del cultivo, un déficit hídrico o un precio de mercado inferior al precio de indiferencia, y se envía por correo electrónico a los usuarios de la cuenta. \\ \hline
+  RN19 & \textbf{Doble cultivo.} Un lote puede tener dos planificaciones en el mismo ciclo agrícola solo si no se superponen en el tiempo: el segundo cultivo se siembra después de la cosecha del primero. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & E & idLote & Identificador del lote seleccionado. \\ \hline
+  1 & S & cultivar & Cultivar elegido para la planificación. \\ \hline
+  1 & S & fechaSiembra & Fecha de siembra planificada o realizada. \\ \hline
+  1 & S & densidadSiembra & Densidad de siembra planificada (semillas/ha o kg/ha según la especie). \\ \hline
+  1 & S & superficieSembradaHa & Superficie sembrada o a sembrar (ha). \\ \hline
+  1 & S & antecesor & Cultivo de la campaña anterior en el lote. \\ \hline
+  1 & S & estadoSiembra, o «Solo lectura» & Información que el sistema presenta al actor. \\ \hline
+  2 & E & idCultivar & Identificador del cultivar seleccionado. \\ \hline
+  2 & E & fechaSiembra & Fecha de siembra planificada o realizada. \\ \hline
+  2 & E & densidadSiembra & Densidad de siembra planificada (semillas/ha o kg/ha según la especie). \\ \hline
+  2 & E & superficieSembradaHa & Superficie sembrada o a sembrar (ha). \\ \hline
+  2 & E & antecesor & Cultivo de la campaña anterior en el lote. \\ \hline
+  2 & E & siembraRealizada & Indica que la siembra se realizó (pasa la campaña a En curso). \\ \hline
+  2 & S & predicciones que corresponden a datos anteriores & Información que el sistema presenta al actor. \\ \hline
+  2 & S & solicitud de confirmación & Pedido del actor que inicia la operación. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & respuesta & Resultado de la operación. \\ \hline
+  3 & S & versión de la planificación & Información que el sistema presenta al actor. \\ \hline
+  3 & S & estado de la campaña & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU13}{Modificar la planificación de un lote en una campaña}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU13_DCD.svg}
+
+\diagramacasodeuso*{CUU13}{Modificar la planificación de un lote en una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Seleccionar la planificación}
+  {diagramas/casos/CUU13_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU13}{Modificar la planificación de un lote en una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Informar los cambios}
+  {diagramas/casos/CUU13_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU13}{Modificar la planificación de un lote en una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Confirmar los cambios}
+  {diagramas/casos/CUU13_DSD_evento3.svg}
+
+\begin{casodeuso}{CUU14}{Registrar una aplicación de insumos}
+\label{cu:CUU14}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Registrar el uso efectivo de un insumo y su costo en una planificación.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario dispone de los datos de una aplicación ya realizada; los costos presupuestados se informan en los supuestos económicos (CUU15).
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y hay una planificación accesible en una campaña activa y un catálogo de insumos.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita registrar una aplicación de insumos.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña y el lote e informa el insumo, la fecha, la dosis por hectárea, la unidad y el costo en USD por hectárea.
+  \item El sistema valida el acceso, el insumo, que la fecha no sea futura, que la dosis sea positiva, que el costo no sea negativo y la unidad, y presenta la aplicación.
+  \item El usuario confirma la aplicación.
+  \item El sistema registra la aplicación en la planificación e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Insumo inexistente o fecha, unidad, dosis o costo no admisibles:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema identifica los datos afectados.
+    \item 2a.2 El usuario los corrige; continúa en el paso 2.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La aplicación queda registrada y disponible para el historial y el margen bruto actualizado.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se registra una aplicación inválida ni una aplicación futura.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  - & No se identificaron reglas de negocio para este caso. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & E & idLote & Identificador del lote seleccionado. \\ \hline
+  1 & E & idInsumo & Identificador del insumo seleccionado. \\ \hline
+  1 & E & fecha & Fecha del registro. \\ \hline
+  1 & E & dosis & Dosis aplicada por hectárea. \\ \hline
+  1 & E & unidad & Unidad de medida. \\ \hline
+  1 & E & costoUsdHa & Costo de la aplicación (USD/ha). \\ \hline
+  1 & S & aplicación a confirmar, o los datos a corregir & Información que el sistema presenta al actor. \\ \hline
+  2 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  2 & S & respuesta & Resultado de la operación. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU14}{Registrar una aplicación de insumos}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU14_DCD.svg}
+
+\diagramacasodeuso*{CUU14}{Registrar una aplicación de insumos}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Ingresar la aplicación}
+  {diagramas/casos/CUU14_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU14}{Registrar una aplicación de insumos}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Confirmar la aplicación}
+  {diagramas/casos/CUU14_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU15}{Definir los supuestos económicos de una campaña}
+\label{cu:CUU15}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Establecer precios y costos explícitos de una planificación para calcular el margen bruto.
+
+\actores{Usuario}{Proveedor de precios}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario dispone de valores propios o desea usar las referencias de mercado.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y hay una planificación accesible en una campaña activa.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita definir los supuestos económicos.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la planificación y solicita las referencias de precios.
+  \item El sistema presenta el precio pizarra de la Bolsa de Comercio de Rosario y los futuros de A3 Mercados de la especie, con fecha y fuente.
+  \item El usuario informa o confirma el precio de venta en USD/t, los gastos de comercialización (porcentaje del ingreso y USD/t), los costos directos en USD/ha y el precio del alquiler en USD/ha o en qq de soja/ha.
+  \item El sistema valida las unidades y los valores, convierte a USD/ha el alquiler expresado en qq de soja/ha según RN13 y presenta los supuestos normalizados con las referencias usadas.
+  \item El usuario confirma los supuestos.
+  \item El sistema guarda los supuestos e informa que se usarán en las próximas predicciones.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Especie sin cotización:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa la ausencia de referencias e indica que el precio que informe el usuario quedará identificado como dato declarado.
+    \item 2a.2 El usuario informa un precio de venta propio y los demás supuestos; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Valor o unidad no admisibles:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema identifica la inconsistencia.
+    \item 4a.2 El usuario corrige el dato; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4b.} \textit{\textless{}posterior\textgreater{}} \textbf{Sin precio de soja para convertir el alquiler:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4b.1 El sistema solicita el precio de conversión.
+    \item 4b.2 El usuario informa el precio de conversión; continúa en el paso 4.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Los supuestos quedan guardados en USD con sus referencias y su fecha.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Los supuestos quedan guardados con datos declarados por el usuario.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se guardan conversiones incompletas.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN13 & \textbf{Conversión de quintales de soja.} Un alquiler expresado en quintales de soja por hectárea se convierte a USD/ha con el precio del futuro de soja de A3 Mercados de la posición de pago, si está disponible, o con la pizarra de la Bolsa de Comercio de Rosario del día. 1 qq = 100 kg. \\ \hline
+  RN14 & \textbf{Margen bruto.} $MB = IB - \left(IB \cdot g_{\%} + \frac{R}{1000}\, g_{t}\right) - CD - CA$, con $IB = \frac{R}{1000}\, P$; donde $R$ es el rendimiento (kg/ha), $P$ el precio de venta (USD/t), $g_{\%}$ los gastos de comercialización proporcionales, $g_{t}$ los gastos de comercialización por tonelada (USD/t), $CD$ los costos directos (USD/ha) y $CA$ el costo del alquiler (USD/ha; cero en un lote propio). Se calcula para P10, P50 y P90. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idPlanificacion & Identificador de la planificación seleccionada. \\ \hline
+  1 & S & pizarra BCR & Información que el sistema presenta al actor. \\ \hline
+  1 & S & futuros A3 Mercados (posición, precio USD/t, fecha, fuente) & Información que el sistema presenta al actor. \\ \hline
+  2 & E & precioVentaUsdT & Precio de venta esperado del grano (USD/t). \\ \hline
+  2 & E & gastosComercializacionPct & Gastos de comercialización proporcionales al ingreso (\%). \\ \hline
+  2 & E & gastosComercializacionUsdT & Gastos de comercialización por tonelada (flete y otros, USD/t). \\ \hline
+  2 & E & costosDirectosUsdHa & Costos directos de producción: semilla, labores, insumos y cosecha (USD/ha). \\ \hline
+  2 & E & precioAlquiler & Precio del alquiler del establecimiento. \\ \hline
+  2 & E & unidadAlquiler & Unidad del alquiler (USD/ha o qq de soja/ha). \\ \hline
+  2 & E & posicionPago & Mes de pago del alquiler, usado para elegir la posición del futuro de soja. \\ \hline
+  2 & S & supuestos normalizados en USD & Información que el sistema presenta al actor. \\ \hline
+  2 & S & referencias y fecha usadas & Información que el sistema presenta al actor. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & Los supuestos se usarán en las próximas predicciones & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU15}{Definir los supuestos económicos de una campaña}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU15_DCD.svg}
+
+\diagramacasodeuso*{CUU15}{Definir los supuestos económicos de una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar las referencias de precios}
+  {diagramas/casos/CUU15_DSD_evento1.svg}
+
+\diagramacasodeuso{CUU15}{Definir los supuestos económicos de una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Informar los supuestos}
+  {diagramas/casos/CUU15_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU15}{Definir los supuestos económicos de una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Confirmar los supuestos}
+  {diagramas/casos/CUU15_DSD_evento3.svg}
+
+\begin{casodeuso}{CUU16}{Generar una predicción de rendimiento y margen}
+\label{cu:CUU16}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Obtener y guardar una predicción de rendimiento y margen bruto de una planificación, con sus supuestos e incertidumbre.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial (Plano usa CUU28)
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario desea evaluar una planificación con los supuestos informados.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y hay una planificación accesible en una campaña activa.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita una predicción de una planificación.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la planificación e informa un nombre para la predicción.
+  \item El sistema valida el acceso, que el plan vigente habilite las predicciones, las entradas requeridas (ubicación y suelo del lote, cultivar, fecha y densidad de siembra, antecesor y supuestos económicos) y que exista una versión de modelo habilitada para la especie, y presenta los supuestos, las fuentes y las limitaciones del modelo.
+  \item El usuario confirma la predicción.
+  \item El sistema calcula el rendimiento P10, P50 y P90, el margen bruto y el rendimiento de indiferencia, guarda la predicción con sus entradas, fuentes y versión de modelo, y presenta los resultados con sus unidades y la interpretación de la incertidumbre.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente sin predicciones:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema aplica la extensión *t5 y, en el plan Plano, ofrece la predicción rápida (CUU28).
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}posterior\textgreater{}} \textbf{Entradas faltantes o especie sin versión de modelo habilitada:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema detalla las carencias y finaliza sin generar la predicción.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Cálculo sin un resultado válido:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa el fallo y finaliza sin guardar la predicción.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La predicción queda guardada con sus entradas, fuentes y versión de modelo, sin sobrescribir las anteriores.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se presenta como válido un cálculo incompleto.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN14 & \textbf{Margen bruto.} $MB = IB - \left(IB \cdot g_{\%} + \frac{R}{1000}\, g_{t}\right) - CD - CA$, con $IB = \frac{R}{1000}\, P$; donde $R$ es el rendimiento (kg/ha), $P$ el precio de venta (USD/t), $g_{\%}$ los gastos de comercialización proporcionales, $g_{t}$ los gastos de comercialización por tonelada (USD/t), $CD$ los costos directos (USD/ha) y $CA$ el costo del alquiler (USD/ha; cero en un lote propio). Se calcula para P10, P50 y P90. \\ \hline
+  RN15 & \textbf{Rendimiento de indiferencia.} $R_{ind} = \dfrac{CD + CA}{P\,(1 - g_{\%}) - g_{t}} \cdot 1000$ (kg/ha): rendimiento con el que el margen bruto es cero. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idPlanificacion & Identificador de la planificación seleccionada. \\ \hline
+  1 & E & nombre & Nombre identificatorio. \\ \hline
+  1 & S & supuestos & Supuestos económicos usados (precios, costos, gastos y alquiler). \\ \hline
+  1 & S & fuentes & Fuentes de datos externas con su fecha de actualización. \\ \hline
+  1 & S & limitaciones del modelo y solicitud de confirmación, o la restricción (*t5) o las carencias & Información que el sistema presenta al actor. \\ \hline
+  2 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  2 & S & P10/P50/P90 (kg/ha) & Información que el sistema presenta al actor. \\ \hline
+  2 & S & margen bruto (USD/ha) & Información que el sistema presenta al actor. \\ \hline
+  2 & S & rendimiento de indiferencia (kg/ha) & Información que el sistema presenta al actor. \\ \hline
+  2 & S & interpretación de la incertidumbre & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La interpretación de P10, P50 y P90: rendimientos con 10 \%, 50 \% y 90 \% de probabilidad de no ser superados según el modelo.
+\end{itemize}
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU16}{Generar una predicción de rendimiento y margen}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU16_DCD.svg}
+
+\diagramacasodeuso*{CUU16}{Generar una predicción de rendimiento y margen}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Preparar la predicción}
+  {diagramas/casos/CUU16_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU16}{Generar una predicción de rendimiento y margen}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Ejecutar la predicción}
+  {diagramas/casos/CUU16_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU17}{Comparar predicciones o escenarios simulados}
+\label{cu:CUU17}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Contrastar alternativas productivas con indicadores compatibles para tomar una decisión.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Predicciones: Básico, Profesional y Empresarial. Escenarios simulados: Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario necesita elegir entre alternativas comparables.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y tiene predicciones o escenarios simulados accesibles.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita comparar predicciones o escenarios simulados.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario indica el tipo de comparación (predicciones o escenarios simulados) e identifica al menos dos elementos.
+  \item El sistema valida que el plan vigente habilite ese tipo de comparación, el acceso a los elementos y que usen la misma moneda y unidades, y presenta las diferencias de superficie, ciclo agrícola, precios y versión de modelo.
+  \item El usuario solicita la comparación.
+  \item El sistema presenta para cada elemento el rendimiento P10, P50 y P90, el margen bruto por hectárea y total y el rendimiento de indiferencia, y señala cuando el P10 no alcanza el rendimiento de indiferencia.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Menos de dos elementos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa que se requieren al menos dos.
+    \item 2a.2 El usuario completa la selección; continúa en el paso 2.
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente sin ese tipo de comparación:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{2c.} \textit{\textless{}posterior\textgreater{}} \textbf{Elementos no comparables:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2c.1 El sistema explica la incompatibilidad.
+    \item 2c.2 El usuario modifica la selección; continúa en el paso 2, o finaliza.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Elementos de establecimientos candidatos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema agrega los valores por establecimiento, expresa el margen por hectárea de superficie agrícola útil y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario obtiene una comparación con las diferencias de supuestos explícitas.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se muestran como equivalentes indicadores incompatibles.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN06 & \textbf{Comparaciones.} Desde el plan Básico se pueden comparar predicciones entre sí. La comparación de escenarios simulados entre sí requiere el plan Profesional o Empresarial. \\ \hline
+  RN14 & \textbf{Margen bruto.} $MB = IB - \left(IB \cdot g_{\%} + \frac{R}{1000}\, g_{t}\right) - CD - CA$, con $IB = \frac{R}{1000}\, P$; donde $R$ es el rendimiento (kg/ha), $P$ el precio de venta (USD/t), $g_{\%}$ los gastos de comercialización proporcionales, $g_{t}$ los gastos de comercialización por tonelada (USD/t), $CD$ los costos directos (USD/ha) y $CA$ el costo del alquiler (USD/ha; cero en un lote propio). Se calcula para P10, P50 y P90. \\ \hline
+  RN15 & \textbf{Rendimiento de indiferencia.} $R_{ind} = \dfrac{CD + CA}{P\,(1 - g_{\%}) - g_{t}} \cdot 1000$ (kg/ha): rendimiento con el que el margen bruto es cero. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & tipo (predicciones o escenarios simulados) & Dato o elección que informa el actor. \\ \hline
+  1 & E & ids seleccionados & Dato o elección que informa el actor. \\ \hline
+  1 & S & elementos seleccionados, o la restricción del plan (*t5) & Información que el sistema presenta al actor. \\ \hline
+  2 & E & solicitud de comparación & Pedido del actor que inicia la operación. \\ \hline
+  2 & S & indicadores comparables & Información que el sistema presenta al actor. \\ \hline
+  2 & S & diferencias de supuestos & Información que el sistema presenta al actor. \\ \hline
+  2 & S & alerta de riesgo cuando P10 \textless{} indiferencia, o la incompatibilidad & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso{CUU17}{Comparar predicciones o escenarios simulados}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU17_DCD.svg}
+
+\diagramacasodeuso*{CUU17}{Comparar predicciones o escenarios simulados}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Seleccionar los elementos}
+  {diagramas/casos/CUU17_DSD_evento1.svg}
+
+\diagramacasodeuso{CUU17}{Comparar predicciones o escenarios simulados}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Comparar}
+  {diagramas/casos/CUU17_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU18}{Vacante}
+\label{cu:CUU18}
+\addcontentsline{toc}{subsubsection}{CUU18 - Vacante}
+El código CUU18 correspondía a «Obtener recomendaciones de cultivos de servicio», funcionalidad que quedó fuera del alcance de SIPF-AE. Se conserva la numeración del resto de los casos para mantener la trazabilidad con las entregas anteriores; el código no se reutiliza.
+\end{casodeuso}
+
+\begin{casodeuso}{CUU19}{Consultar avisos de alquiler}
+\label{cu:CUU19}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Encontrar avisos de alquiler publicados en SIPF-AE que respondan a criterios de ubicación, superficie y condiciones.
+
+\actores{Interesado}{Ninguno}{Interesado}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Los avisos de alquiler los publican usuarios del sistema; no hay otra fuente de avisos.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El interesado está autenticado.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El interesado solicita buscar avisos de alquiler.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El interesado informa los criterios: provincia, departamento o localidad, superficie agrícola útil mínima y máxima, aptitud, precio máximo, tipo de contrato y fecha de disponibilidad.
+  \item El sistema presenta los avisos publicados que cumplen los criterios, con su ubicación aproximada, superficie agrícola útil, precio y fecha de publicación.
+  \item El interesado elige un aviso.
+  \item El sistema presenta los lotes con su superficie, aptitud, antecesor e Índice de Productividad, las condiciones del alquiler, el acceso y la infraestructura, sin la ubicación exacta ni los datos de contacto del publicante.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Ningún aviso cumple los criterios:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa la ausencia de resultados.
+    \item 2a.2 El interesado modifica los criterios; continúa en el paso 2, o finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El interesado consulta los avisos con ubicación aproximada.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta no modifica avisos ni revela la ubicación exacta o los datos de contacto.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN18 & \textbf{Avisos de alquiler.} Publicar un aviso exige declarar bajo juramento la titularidad del establecimiento o la autorización del titular. El aviso muestra una ubicación aproximada; la ubicación exacta y los datos de contacto se comparten solo cuando el publicante acepta la consulta. AgroCore no es parte del contrato de alquiler. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idLocalidad o idDepartamento & Dato o elección que informa el actor. \\ \hline
+  1 & E & superficie mínima y máxima & Dato o elección que informa el actor. \\ \hline
+  1 & E & aptitud & Aptitud de uso del lote (agrícola, ganadera, mixta o no productiva). \\ \hline
+  1 & E & precio máximo & Dato o elección que informa el actor. \\ \hline
+  1 & E & tipo de contrato & Dato o elección que informa el actor. \\ \hline
+  1 & E & disponibleDesde & Fecha desde la que el establecimiento está disponible. \\ \hline
+  1 & S & ubicación aproximada & Información que el sistema presenta al actor. \\ \hline
+  1 & S & superficie agrícola útil & Información que el sistema presenta al actor. \\ \hline
+  1 & S & precio y unidad & Información que el sistema presenta al actor. \\ \hline
+  1 & S & fecha de publicación de cada aviso, o «Sin resultados» & Información que el sistema presenta al actor. \\ \hline
+  2 & E & idAviso & Identificador del aviso de alquiler seleccionado. \\ \hline
+  2 & S & lotes (superficie, aptitud, antecesor, IP) & Información que el sistema presenta al actor. \\ \hline
+  2 & S & condiciones & Condiciones del aviso (precio, unidad, plazo, forma de pago y restricciones). \\ \hline
+  2 & S & acceso & Descripción del acceso al establecimiento (camino, estado). \\ \hline
+  2 & S & infraestructura & Infraestructura del establecimiento (casa, galpón, aguadas, etc.). \\ \hline
+  2 & S & ubicación aproximada & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU19}{Consultar avisos de alquiler}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU19_DCD.svg}
+
+\diagramacasodeuso*{CUU19}{Consultar avisos de alquiler}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Buscar avisos}
+  {diagramas/casos/CUU19_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU19}{Consultar avisos de alquiler}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Seleccionar un aviso}
+  {diagramas/casos/CUU19_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU20}{Evaluar la viabilidad de un alquiler}
+\label{cu:CUU20}
+
+\clasificacion{usuario}{estructurado}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Estimar el margen bruto de producir en un establecimiento candidato con su precio de alquiler, lote por lote, para decidir si conviene alquilarlo.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos (en Plano consume la predicción rápida y no se guarda)
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario evalúa un establecimiento publicado en SIPF-AE o uno que le ofrecieron por fuera del sistema.
+  \item La decisión de alquilar y el contrato quedan fuera de SIPF-AE.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado. En los planes pagos hay una campaña activa en la que se guarda el establecimiento candidato.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita evaluar un alquiler.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña y el aviso de alquiler del establecimiento candidato.
+  \item El sistema valida que el plan vigente habilite la evaluación, copia en el establecimiento candidato los lotes del aviso con su superficie, aptitud, antecesor, Índice de Productividad y precio del alquiler, y presenta los lotes agrícolas a completar.
+  \item El usuario informa para los lotes agrícolas el cultivar, la fecha y la densidad de siembra y los supuestos económicos.
+  \item El sistema valida los datos, convierte el precio del alquiler a USD/ha según RN13 y presenta las planificaciones de los lotes agrícolas.
+  \item El usuario solicita evaluar la viabilidad del alquiler.
+  \item El sistema obtiene una predicción por lote agrícola mediante CUU16, calcula el margen bruto total, el margen por hectárea útil y el riesgo de no alcanzar el rendimiento de indiferencia, guarda el establecimiento candidato en la campaña y presenta la evaluación.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{1a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{Establecimiento ofrecido por fuera del sistema:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 1a.1 El usuario identifica la campaña, delimita el contorno y los lotes del establecimiento mediante CUU38 e informa su aptitud, su antecesor y el precio del alquiler.
+    \item 1a.2 El sistema valida los datos, registra el establecimiento candidato y presenta los lotes agrícolas a completar; continúa en el paso 3.
+  \end{itemize}
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Cuenta en el plan Plano:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema evalúa sin campaña y sin guardar datos y, en el paso 6, obtiene las predicciones mediante CUU28, que consume la predicción rápida aunque haya varios lotes; continúa en el paso 3.
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}posterior\textgreater{}} \textbf{Predicción rápida ya usada en el plan Plano:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Sin precio de soja para convertir un alquiler en qq/ha:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema solicita el precio de conversión.
+    \item 4a.2 El usuario informa el precio de conversión; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{6a.} \textit{\textless{}posterior\textgreater{}} \textbf{Lote sin una predicción válida:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 6a.1 El sistema informa el lote afectado y finaliza sin emitir una conclusión de viabilidad.
+  \end{itemize}
+  \item \textbf{6b.} \textit{\textless{}posterior\textgreater{}} \textbf{Margen bruto estimado negativo:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 6b.1 El sistema presenta el resultado desfavorable con sus supuestos como un resultado válido y finaliza.
+  \end{itemize}
+  \item \textbf{6c.} \textit{\textless{}posterior\textgreater{}} \textbf{El usuario informa que alquiló el establecimiento:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 6c.1 El sistema lo convierte en un establecimiento de la cuenta, conserva sus planificaciones en la campaña para el seguimiento y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El establecimiento candidato queda evaluado y guardado en la campaña con sus supuestos explícitos.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item En el plan Plano, el usuario obtiene la evaluación sin guardarla.
+  \item El establecimiento alquilado pasa a ser un establecimiento de la cuenta.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se declara viable un alquiler sin predicciones válidas.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN13 & \textbf{Conversión de quintales de soja.} Un alquiler expresado en quintales de soja por hectárea se convierte a USD/ha con el precio del futuro de soja de A3 Mercados de la posición de pago, si está disponible, o con la pizarra de la Bolsa de Comercio de Rosario del día. 1 qq = 100 kg. \\ \hline
+  RN14 & \textbf{Margen bruto.} $MB = IB - \left(IB \cdot g_{\%} + \frac{R}{1000}\, g_{t}\right) - CD - CA$, con $IB = \frac{R}{1000}\, P$; donde $R$ es el rendimiento (kg/ha), $P$ el precio de venta (USD/t), $g_{\%}$ los gastos de comercialización proporcionales, $g_{t}$ los gastos de comercialización por tonelada (USD/t), $CD$ los costos directos (USD/ha) y $CA$ el costo del alquiler (USD/ha; cero en un lote propio). Se calcula para P10, P50 y P90. \\ \hline
+  RN15 & \textbf{Rendimiento de indiferencia.} $R_{ind} = \dfrac{CD + CA}{P\,(1 - g_{\%}) - g_{t}} \cdot 1000$ (kg/ha): rendimiento con el que el margen bruto es cero. \\ \hline
+  RN25 & \textbf{Evaluación de alquileres en el plan Plano.} En el plan Plano, evaluar un alquiler consume la predicción rápida de la cuenta (RN02); la evaluación no se guarda. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & E & origen (idAviso, o contorno y lotes obtenidos mediante CUU38) & Dato o elección que informa el actor. \\ \hline
+  1 & E & precio del alquiler & Dato o elección que informa el actor. \\ \hline
+  1 & S & lotes del establecimiento candidato a completar, o la restricción (*t5) & Información que el sistema presenta al actor. \\ \hline
+  2 & E & por lote agrícola: idCultivar & Dato o elección que informa el actor. \\ \hline
+  2 & E & fechaSiembra & Fecha de siembra planificada o realizada. \\ \hline
+  2 & E & densidadSiembra & Densidad de siembra planificada (semillas/ha o kg/ha según la especie). \\ \hline
+  2 & E & supuestos económicos & Dato o elección que informa el actor. \\ \hline
+  2 & S & planificaciones de los lotes agrícolas con el alquiler en USD/ha & Información que el sistema presenta al actor. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & margen bruto total & Información que el sistema presenta al actor. \\ \hline
+  3 & S & margen por ha útil & Información que el sistema presenta al actor. \\ \hline
+  3 & S & rendimiento de indiferencia & Información que el sistema presenta al actor. \\ \hline
+  3 & S & riesgo P10 & Información que el sistema presenta al actor. \\ \hline
+  3 & S & supuestos (datos del aviso vs. del usuario) & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Los establecimientos candidatos se guardan dentro de la campaña en la que se evalúan y no ocupan cupo de campañas activas.
+\end{itemize}
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU20}{Evaluar la viabilidad de un alquiler}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU20_DCD.svg}
+
+\diagramacasodeuso*{CUU20}{Evaluar la viabilidad de un alquiler}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Identificar el establecimiento candidato}
+  {diagramas/casos/CUU20_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU20}{Evaluar la viabilidad de un alquiler}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Completar los lotes agrícolas}
+  {diagramas/casos/CUU20_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU20}{Evaluar la viabilidad de un alquiler}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Evaluar la viabilidad}
+  {diagramas/casos/CUU20_DSD_evento3.svg}

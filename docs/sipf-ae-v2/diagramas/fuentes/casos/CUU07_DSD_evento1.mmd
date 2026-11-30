@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorContratarSuscripcion
+    participant sv as sv:«Service»<br/>ServicioContratarSuscripcion
+    participant pDao as pDao:«Repository»<br/>PlanDao
+    Note over UI: UI recibe del actor: solicitud de planes
+    UI->>+c: consultarPlanes()
+    c->>+sv: consultarPlanes()
+    sv->>+pDao: buscarPagos()
+    pDao-->>-sv: «planes : Plan[*]»
+    sv-->>-c: «planes : Plan[*]»
+    c-->>-UI: «planes : Plan[*]»
+    Note over UI: UI muestra al actor: nombre +<br/>prestaciones + límites + precio +<br/>período de facturación de cada plan

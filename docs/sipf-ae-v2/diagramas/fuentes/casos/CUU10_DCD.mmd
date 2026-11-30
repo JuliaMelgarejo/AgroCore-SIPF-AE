@@ -1,0 +1,50 @@
+classDiagram
+    direction TB
+    class ControladorDefinirAmbientes {
+      +seleccionarLote(idLote : Integer) Lote
+      +agregarAmbiente(nombre : String, potencial : String, contorno : Poligono) Real
+      +confirmarDistribucion() String
+    }
+    class ServicioDefinirAmbientes {
+      <<Service>>
+      +seleccionarLote(idLote : Integer) Lote
+      +agregarAmbiente(nombre : String, potencial : String, contorno : Poligono) Real
+      +confirmarDistribucion() String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class LoteDao {
+      <<Repository>>
+      +getOne(idLote : Integer) Lote
+      +save(lt : Lote)
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      -contorno : Poligono
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getContorno() Poligono
+      +getAmbientes() Ambiente[*]
+      +agregarAmbiente(nombre : String, potencial : String, contorno : Poligono)
+      +getSuperficieSinAsignar() Real
+    }
+    class Ambiente {
+      -idAmbiente : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, potencial : String, contorno : Poligono)
+    }
+    ControladorDefinirAmbientes "1" --> "1" ServicioDefinirAmbientes : -servicio
+    ServicioDefinirAmbientes "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioDefinirAmbientes "*" --> "0..1" LoteDao : -lDao
+    ServicioDefinirAmbientes "*" --> "0..1" Lote : -lt
+    Lote "*" --> "0..1" Ambiente : -amb

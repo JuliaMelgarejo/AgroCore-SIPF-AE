@@ -1,0 +1,42 @@
+classDiagram
+    direction TB
+    class ControladorExportarReporte {
+      +exportar(ids : Integer[*], formato : String) String
+    }
+    class ServicioExportarReporte {
+      <<Service>>
+      +exportar(ids : Integer[*], formato : String) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaFormato(formato : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaFormato(formato : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -formatosHabilitados : String[*]
+      +getFormatosHabilitados() String[*]
+    }
+    class Reporte {
+      +create(formato : String)
+      +agregarResultado(p : Prediccion)
+      +generarArchivo() String
+    }
+    class PrediccionDao {
+      <<Repository>>
+      +getOne(id : Integer) Prediccion
+    }
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+    }
+    ControladorExportarReporte "1" --> "1" ServicioExportarReporte : -servicio
+    ServicioExportarReporte "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioExportarReporte "*" --> "0..1" Reporte : -r
+    ServicioExportarReporte "*" --> "0..1" PrediccionDao : -pdDao
+    ServicioExportarReporte "*" --> "0..1" Prediccion : -p

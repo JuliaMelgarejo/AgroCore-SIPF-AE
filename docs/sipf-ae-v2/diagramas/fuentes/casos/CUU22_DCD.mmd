@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class ControladorConsultarHistorial {
+      +consultarHistorial(idLote : Integer, desde : Date, hasta : Date) Planificacion[*]
+      +contrastar(idPlanificacion : Integer, idPrediccion : Integer) Real
+    }
+    class ServicioConsultarHistorial {
+      <<Service>>
+      +consultarHistorial(idLote : Integer, desde : Date, hasta : Date) Planificacion[*]
+      +contrastar(idPlanificacion : Integer, idPrediccion : Integer) Real
+    }
+    class LoteDao {
+      <<Repository>>
+      +getOne(idLote : Integer) Lote
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorLoteYPeriodo(lt : Lote, desde : Date, hasta : Date) Planificacion[*]
+      +getOne(idPlanificacion : Integer) Planificacion
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +getPrediccion(idPrediccion : Integer) Prediccion
+      +getCosechaFinal() Cosecha
+    }
+    class Cosecha {
+      -idCosecha : Integer = QQ@Id @GeneratedValueQQ
+      -rendimientoBaseKgHa : Real
+      +getRendimientoBaseKgHa() Real
+    }
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      -rendimientoP50 : Real
+      +getRendimientoP50() Real
+    }
+    ControladorConsultarHistorial "1" --> "1" ServicioConsultarHistorial : -servicio
+    ServicioConsultarHistorial "*" --> "0..1" LoteDao : -lDao
+    ServicioConsultarHistorial "*" --> "0..1" Lote : -lt
+    ServicioConsultarHistorial "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioConsultarHistorial "*" --> "0..1" Planificacion : -pl
+    ServicioConsultarHistorial "*" --> "0..1" Cosecha : -co
+    ServicioConsultarHistorial "*" --> "0..1" Prediccion : -pr

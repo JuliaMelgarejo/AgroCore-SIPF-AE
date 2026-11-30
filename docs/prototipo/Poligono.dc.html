@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Delimitar un polígono</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 16px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+    <button type="button" onClick="{{ volver }}" style="font: inherit; min-height: 40px; padding: 0 10px 0 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Volver sin guardar</button>
+    <span style="font-size: 14px; color: #5B6357">CUU38 · subfunción usada por CUU08, CUU09, CUU10, CUU20 y CUU29</span>
+  </div>
+  <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">{{ titulo }}</h1>
+  <p style="margin: 0; color: #5B6357; max-width: 760px">{{ instruccion }}</p>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div role="toolbar" aria-label="Herramientas de dibujo" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" onClick="{{ deshacer }}" disabled="{{ sinPuntos }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Deshacer punto</button>
+        <button type="button" onClick="{{ borrar }}" disabled="{{ sinPuntos }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Borrar</button>
+        <button type="button" onClick="{{ abrirImportar }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Importar KML, KMZ o SHP</button>
+        <button type="button" onClick="{{ ejemploValido }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px dashed #8A8F78; border-radius: 10px; background: transparent; color: #5B6357; cursor: pointer">Demo: dibujo válido</button>
+        <button type="button" onClick="{{ ejemploInvalido }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px dashed #8A8F78; border-radius: 10px; background: transparent; color: #5B6357; cursor: pointer">Demo: dibujo con errores</button>
+        <button type="button" onClick="{{ alternarMapa }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px dashed #8A8F78; border-radius: 10px; background: transparent; color: #5B6357; cursor: pointer">Demo: {{ textoMapa }}</button>
+      </div>
+
+      <sc-if value="{{ mapaCaido }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 14px; background: #F6DFD6; color: #1C2419">
+          <strong style="color: #A4442A">El mapa satelital no está disponible</strong>
+          <span>El proveedor de mapas no respondió (CUU38 2a). Podés importar el contorno desde un archivo KML, KMZ o SHP y validarlo igual.</span>
+          <button type="button" onClick="{{ abrirImportar }}" style="font: inherit; font-weight: 600; align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #A4442A; color: #FFFFFF; cursor: pointer">Importar archivo</button>
+        </div>
+      </sc-if>
+
+      <button type="button" ref="{{ refMapa }}" onClick="{{ agregarPunto }}" aria-label="Mapa: hacé clic para agregar vértices del polígono" style="{{ estiloMapa }}">
+        <img src="/_blob/b729b1c6f0f13958204b59aad1256643" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; pointer-events: none">
+        <sc-if value="{{ esLote }}" hint-placeholder-val="{{ true }}">
+          <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+            <polygon points="6,6 92,4 95,62 8,66" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="6,6 40,5 41,34 7,35" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="40,5 92,4 93,33 41,34" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="7,35 41,34 42,65 8,66" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="41,34 60,34 61,64 42,65" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ esAmbiente }}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+            <polygon points="10,6 90,6 92,64 8,64" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="10,6 50,6 50,30 9,30" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+            <polygon points="50,6 90,6 91,30 50,30" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ esEstablecimiento }}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+            <polygon points="2,4 44,3 46,66 3,67" fill="#133019" fill-opacity="0.55" stroke="#D9E4D5" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+          </svg>
+        </sc-if>
+        <span style="{{ relleno }}"></span>
+        <sc-for list="{{ aristas }}" as="a" hint-placeholder-count="0"><span style="{{ a.estilo }}"></span></sc-for>
+        <sc-for list="{{ vertices }}" as="v" hint-placeholder-count="0"><span style="{{ v.estilo }}"></span></sc-for>
+        <span style="position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(35, 39, 28, 0.7); color: #F6F7F3; font-size: 12px; pointer-events: none">{{ leyendaMapa }}</span>
+      </button>
+      <p style="margin: 0; font-size: 13px; color: #5B6357">Línea punteada blanca: polígono contenedor. Zonas oscuras: polígonos vecinos ya registrados. Imagen ilustrativa; en producción, mapa satelital del proveedor de mapas.</p>
+    </div>
+
+    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <section aria-labelledby="t-val" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 id="t-val" style="margin: 0; font-size: 16px">Validación (RN21)</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ reglas }}" as="r" hint-placeholder-count="4">
+            <li style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px"><span aria-hidden="true" style="{{ r.marca }}">{{ r.simbolo }}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ r.texto }}</span><span style="font-size: 13px; color: #5B6357">{{ r.estado }}</span></span></li>
+          </sc-for>
+        </ul>
+      </section>
+      <section aria-live="polite" style="display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: #133019; color: #FFFFFF">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B53A">Superficie</span>
+        <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600">{{ superficie }}</span>
+        <span style="font-size: 13px; color: #D9E4D5">{{ vertCant }} vértices</span>
+      </section>
+      <button type="button" onClick="{{ confirmar }}" disabled="{{ noValido }}" style="{{ estiloConfirmar }}">Confirmar polígono</button>
+    </aside>
+  </div>
+
+  <sc-if value="{{ verImportar }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-imp" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 520px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-imp" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Importar contorno</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600"><span>Archivo KML, KMZ o SHP</span><input type="file" accept=".kml,.kmz,.shp,.zip" onChange="{{ archivoElegido }}" style="font: inherit; font-weight: 400"></label>
+        <span style="font-size: 13px; color: #5B6357">En el prototipo el archivo no se procesa: se simula uno con dos polígonos.</span>
+        <sc-if value="{{ eligePoligono }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">El archivo contiene 2 polígonos. Elegí cuál usar (CUU38 4a).</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" onClick="{{ usarPoligono1 }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Polígono 1 · «Potrero sur»</button>
+            <button type="button" onClick="{{ usarPoligono2 }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Polígono 2 · «Bajo»</button>
+          </div>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ simularArchivo }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px dashed #8A8F78; border-radius: 10px; background: transparent; color: #5B6357; cursor: pointer">Usar archivo de ejemplo</button>
+          <button type="button" onClick="{{ cerrarImportar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":900}}'>
+const GEO = {
+  lote: { contenedor: [[6, 6], [92, 4], [95, 62], [8, 66]], vecinos: [[[6, 6], [40, 5], [41, 34], [7, 35]], [[40, 5], [92, 4], [93, 33], [41, 34]], [[7, 35], [41, 34], [42, 65], [8, 66]], [[41, 34], [60, 34], [61, 64], [42, 65]]], escala: 29 },
+  ambiente: { contenedor: [[10, 6], [90, 6], [92, 64], [8, 64]], vecinos: [[[10, 6], [50, 6], [50, 30], [9, 30]], [[50, 6], [90, 6], [91, 30], [50, 30]]], escala: 13 },
+  establecimiento: { contenedor: null, vecinos: [[[2, 4], [44, 3], [46, 66], [3, 67]]], escala: 32 }
+};
+const EJ = {
+  lote: { ok: [[62, 36], [91, 35], [93, 60], [63, 62]], mal: [[55, 38], [90, 36], [70, 66], [99, 60]] },
+  ambiente: { ok: [[12, 33], [50, 33], [50, 61], [11, 61]], mal: [[30, 20], [70, 34], [40, 60], [75, 50]] },
+  establecimiento: { ok: [[52, 6], [95, 8], [96, 64], [53, 63]], mal: [[30, 10], [90, 8], [92, 60], [35, 62]] }
+};
+function cruza(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+function dentro(p, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (((a[1] > p[1]) !== (b[1] > p[1])) && (p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c;
+  }
+  return c;
+}
+function aristas(poly) { return poly.map((p, i) => [p, poly[(i + 1) % poly.length]]); }
+function area(poly) { let s = 0; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; s += p[0] * q[1] - q[0] * p[1]; }); return Math.abs(s) / 2; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pts: [], caido: false, importar: false, elegir: false, ancho: 800, alto: 560 };
+    this.refMapa = React.createRef();
+  }
+  componentDidMount() {
+    const el = this.refMapa.current;
+    if (el && window.ResizeObserver) { this.ro = new ResizeObserver(e => { const r = e[0].contentRect; this.setState({ ancho: r.width, alto: r.height }); }); this.ro.observe(el); }
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+
+  renderVals() {
+    const app = this.props.app || { params: { tipo: 'lote', est: 'e1', borrador: { nombre: 'Lote nuevo', aptitud: 'Agrícola', antecesor: 'Soja' } }, go: () => {}, aviso: () => {} };
+    const s = this.state;
+    const pr = app.params || {};
+    const tipo = pr.tipo || 'lote';
+    const g = GEO[tipo] || GEO.lote;
+    const pts = s.pts;
+    const n = pts.length;
+    const cerrado = n >= 3;
+    let auto = false;
+    if (cerrado) { const ar = aristas(pts); for (let i = 0; i < ar.length; i++) for (let j = i + 1; j < ar.length; j++) { if (j === i + 1 || (i === 0 && j === ar.length - 1)) continue; if (cruza(ar[i][0], ar[i][1], ar[j][0], ar[j][1])) auto = true; } }
+    const malos = new Set();
+    let fuera = false;
+    if (g.contenedor && n) {
+      pts.forEach((p, i) => { if (!dentro(p, g.contenedor)) { fuera = true; malos.add(i); } });
+      if (cerrado) aristas(pts).forEach(a => aristas(g.contenedor).forEach(b => { if (cruza(a[0], a[1], b[0], b[1])) fuera = true; }));
+    }
+    let superpone = false;
+    if (n) g.vecinos.forEach(v => {
+      pts.forEach((p, i) => { if (dentro(p, v)) { superpone = true; malos.add(i); } });
+      if (cerrado) { v.forEach(q => { if (dentro(q, pts)) superpone = true; }); aristas(pts).forEach(a => aristas(v).forEach(b => { if (cruza(a[0], a[1], b[0], b[1])) superpone = true; })); }
+    });
+    const valido = cerrado && !auto && !fuera && !superpone;
+    const ha = cerrado ? Math.round(area(pts) * g.escala * g.escala / 10000 * 1) : 0;
+    const W = s.ancho || 800, H = s.alto || 560;
+    const px = p => [p[0] / 100 * W, p[1] / 70 * H];
+    const color = valido ? '#F2B53A' : (cerrado && (auto || fuera || superpone) ? '#E8836B' : '#F6F7F3');
+    const ars = n >= 2 ? (cerrado ? aristas(pts) : pts.slice(0, -1).map((p, i) => [p, pts[i + 1]])) : [];
+    const regla = (ok, texto, estOk, estMal, pendiente) => ({ texto, estado: pendiente ? 'Pendiente' : ok ? estOk : estMal, simbolo: pendiente ? '·' : ok ? '✓' : '!',
+      marca: 'flex: 0 0 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; ' + (pendiente ? 'background: #E7EBE3; color: #5B6357' : ok ? 'background: #2E6B37; color: #FFFFFF' : 'background: #A4442A; color: #FFFFFF') });
+    const reglas = [
+      regla(cerrado, 'Polígono cerrado', 'Al menos 3 vértices; se cierra solo.', 'Faltan vértices.', n === 0),
+      regla(!auto, 'Sin autointersecciones', 'Los lados no se cruzan.', 'Dos lados se cruzan: movelos o deshacé puntos.', !cerrado),
+      regla(!fuera, g.contenedor ? (tipo === 'ambiente' ? 'Dentro del lote' : 'Dentro del establecimiento') : 'Ubicación', g.contenedor ? 'Todos los vértices están adentro.' : 'Sin contenedor para un establecimiento.', 'Hay vértices o lados fuera del contenedor (marcados en rojo).', n === 0),
+      regla(!superpone, 'Sin superposición con vecinos', 'No pisa polígonos ya registrados.', 'Se superpone con un polígono vecino (zona marcada).', n === 0)
+    ];
+    const titulos = { lote: 'Delimitar el lote «' + ((pr.borrador && pr.borrador.nombre) || 'nuevo') + '»', ambiente: 'Delimitar un ambiente en ' + (pr.loteNombre || 'el lote'), establecimiento: 'Delimitar el contorno de «' + ((pr.borrador && pr.borrador.nombre) || 'establecimiento nuevo') + '»' };
+    const instr = { lote: 'Hacé clic en el mapa para marcar los vértices del lote dentro del contorno de La Esperanza, en la zona sin lotear. El polígono se cierra solo.', ambiente: 'Marcá un ambiente dentro del lote, en la superficie que todavía no está asignada.', establecimiento: 'Marcá el contorno del establecimiento sin superponerte con otros establecimientos de tu cuenta.' };
+    return {
+      titulo: titulos[tipo], instruccion: instr[tipo],
+      esLote: tipo === 'lote', esAmbiente: tipo === 'ambiente', esEstablecimiento: tipo === 'establecimiento',
+      refMapa: this.refMapa,
+      mapaCaido: s.caido, textoMapa: s.caido ? 'mapa disponible' : 'mapa no disponible',
+      alternarMapa: () => this.setState({ caido: !s.caido }),
+      estiloMapa: 'position: relative; display: block; width: 100%; padding: 0; border: 0; font: inherit; aspect-ratio: 10 / 7; border-radius: 14px; overflow: hidden; background: #24502B; cursor: crosshair; ' + (s.caido ? 'opacity: 0.35; pointer-events: none; filter: grayscale(1)' : ''),
+      agregarPunto: e => {
+        if (e.detail === 0) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 70;
+        this.setState({ pts: s.pts.concat([[Math.round(x * 10) / 10, Math.round(y * 10) / 10]]) });
+      },
+      relleno: cerrado ? 'position: absolute; inset: 0; pointer-events: none; background: ' + color + '; opacity: 0.55; clip-path: polygon(' + pts.map(p => p[0] + '% ' + (p[1] / 70 * 100) + '%').join(', ') + ')' : 'display: none',
+      aristas: ars.map(a => { const p = px(a[0]), q = px(a[1]); const L = Math.hypot(q[0] - p[0], q[1] - p[1]); const ang = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; return { estilo: 'position: absolute; pointer-events: none; height: 3px; background: ' + (valido ? '#FFFFFF' : color) + '; left: ' + p[0] + 'px; top: ' + (p[1] - 1.5) + 'px; width: ' + L + 'px; transform-origin: 0 50%; transform: rotate(' + ang + 'deg)' }; }),
+      vertices: pts.map((p, i) => ({ estilo: 'position: absolute; pointer-events: none; width: 14px; height: 14px; border-radius: 7px; border: 2px solid #1C2419; background: ' + (malos.has(i) ? '#E8836B' : '#FFFFFF') + '; left: calc(' + p[0] + '% - 7px); top: calc(' + (p[1] / 70 * 100) + '% - 7px)' })),
+      leyendaMapa: n ? 'Último vértice: ' + pts[n - 1][0].toFixed(1) + ' / ' + pts[n - 1][1].toFixed(1) : 'Escala aproximada: 1 cuadrícula = ' + g.escala + ' m',
+      sinPuntos: n === 0,
+      deshacer: () => this.setState({ pts: s.pts.slice(0, -1) }), borrar: () => this.setState({ pts: [] }),
+      ejemploValido: () => this.setState({ pts: (EJ[tipo] || EJ.lote).ok }), ejemploInvalido: () => this.setState({ pts: (EJ[tipo] || EJ.lote).mal }),
+      reglas, superficie: cerrado ? ha.toLocaleString('es-AR') + ' ha' : '— ha', vertCant: n,
+      noValido: !valido,
+      estiloConfirmar: 'font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; color: #FFFFFF; cursor: ' + (valido ? 'pointer' : 'not-allowed') + '; background: ' + (valido ? '#2E6B37' : '#A3B09D'),
+      confirmar: () => {
+        if (!valido) return;
+        const b = pr.borrador || {};
+        const resultado = Object.assign({ tipo, sup: ha, est: pr.est, lote: pr.lote, loteNombre: pr.loteNombre, libre: tipo === 'ambiente' ? 96 - 32 - ha : 0 }, b);
+        app.aviso('Polígono válido de ' + ha + ' ha.');
+        app.go(pr.volver || 'campos', { est: pr.est, lote: pr.lote, resultado });
+      },
+      volver: () => app.go(pr.volver || 'campos', { est: pr.est, lote: pr.lote }),
+      verImportar: s.importar, eligePoligono: s.elegir,
+      abrirImportar: () => this.setState({ importar: true, elegir: false }), cerrarImportar: () => this.setState({ importar: false }),
+      archivoElegido: () => this.setState({ elegir: true }), simularArchivo: () => this.setState({ elegir: true }),
+      usarPoligono1: () => this.setState({ pts: (EJ[tipo] || EJ.lote).ok, importar: false }), usarPoligono2: () => this.setState({ pts: (EJ[tipo] || EJ.lote).mal, importar: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

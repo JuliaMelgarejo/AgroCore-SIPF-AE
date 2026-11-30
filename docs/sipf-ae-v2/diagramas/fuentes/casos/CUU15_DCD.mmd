@@ -1,0 +1,41 @@
+classDiagram
+    direction TB
+    class ControladorDefinirSupuestos {
+      +consultarReferencias(idPlanificacion : Integer) PrecioReferencia[*]
+      +informarSupuestos(precioVenta : Real, gastosPct : Real, gastosUsdT : Real, costosDirectos : Real, precioAlquiler : Real, unidadAlquiler : String, posicionPago : String) SupuestoEconomico
+      +confirmarSupuestos() String
+    }
+    class ServicioDefinirSupuestos {
+      <<Service>>
+      -sup : SupuestoEconomico
+      +consultarReferencias(idPlanificacion : Integer) PrecioReferencia[*]
+      +informarSupuestos(precioVenta : Real, gastosPct : Real, gastosUsdT : Real, costosDirectos : Real, precioAlquiler : Real, unidadAlquiler : String, posicionPago : String) SupuestoEconomico
+      +confirmarSupuestos() String
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +getOne(idPlanificacion : Integer) Planificacion
+      +save(pl : Planificacion)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +asignarSupuestos(sup : SupuestoEconomico)
+    }
+    class PrecioReferenciaDao {
+      <<Repository>>
+      +buscarVigentes(idEspecie : Integer) PrecioReferencia[*]
+      +buscarFuturo(especie : String, posicionPago : String) PrecioReferencia
+      +buscarPizarra(especie : String, hoy : Date) PrecioReferencia
+    }
+    class SupuestoEconomico {
+      -idSupuesto : Integer = QQ@Id @GeneratedValueQQ
+      +create(precioVenta : Real, gastosPct : Real, gastosUsdT : Real, costosDirectos : Real)
+      +convertirAlquiler(precioQqHa : Real, precioSojaUsdT : Real, fuente : String)
+      +setCostoAlquilerUsdHa(precioAlquiler : Real)
+    }
+    ControladorDefinirSupuestos "1" --> "1" ServicioDefinirSupuestos : -servicio
+    ServicioDefinirSupuestos "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioDefinirSupuestos "*" --> "0..1" Planificacion : -pl
+    ServicioDefinirSupuestos "*" --> "0..1" PrecioReferenciaDao : -prDao
+    ServicioDefinirSupuestos "*" --> "0..1" SupuestoEconomico : -sup

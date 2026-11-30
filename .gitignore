@@ -1,2 +1,7 @@
 node_modules/
 .env
+
+# Claude Code e impeccable (locales)
+.claude/settings.local.json
+.impeccable/config.local.json
+.next/

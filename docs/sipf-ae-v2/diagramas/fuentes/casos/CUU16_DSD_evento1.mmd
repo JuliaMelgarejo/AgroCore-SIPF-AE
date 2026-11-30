@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGenerarPrediccion
+    participant sv as sv:«Service»<br/>ServicioGenerarPrediccion
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    participant pl as pl:Planificacion
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant mDao as mDao:«Repository»<br/>ModeloDao
+    Note over UI: UI recibe del actor: idPlanificacion +<br/>nombre
+    UI->>+c: prepararPrediccion(idPlanificacion :<br/>Integer, nombre : String)
+    c->>+sv: prepararPrediccion(idPlanificacion :<br/>Integer, nombre : String)
+    sv->>+plDao: getOne(idPlanificacion : Integer)
+    plDao-->>-sv: «pl : Planificacion»
+    sv->>+pl: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    pl-->>-sv: «accesible : Boolean»
+    sv->>+usuarioLogueado: habilitaPrestacion("prediccion")
+    usuarioLogueado->>+cuenta: habilitaPrestacion(prestacion : String)
+    cuenta->>+planVigente: incluyePrestacion(prestacion : String)
+    planVigente-->>-cuenta: «habilitada : Boolean»
+    cuenta-->>-usuarioLogueado: «habilitada : Boolean»
+    usuarioLogueado-->>-sv: «habilitada : Boolean»
+    opt accesible AND habilitada
+        sv->>+mDao: buscarHabilitadoPorEspecie(idEspecie :<br/>Integer)
+        mDao-->>-sv: «modeloActual : Modelo»
+        sv->>+pl: tieneEntradasCompletas()
+        pl-->>-sv: «completas : Boolean»
+        Note over pl: completas = lote con ubicación y suelo<br/>AND cultivar AND fechaSiembra AND<br/>densidadSiembra AND supuestos IS NOT<br/>NULL
+    end
+    sv-->>-c: «preparada : Boolean»
+    c-->>-UI: «preparada : Boolean»
+    Note over UI: UI muestra al actor: supuestos + fuentes<br/>+ limitaciones del modelo y solicitud de<br/>confirmación, o la restricción (*t5) o<br/>las carencias

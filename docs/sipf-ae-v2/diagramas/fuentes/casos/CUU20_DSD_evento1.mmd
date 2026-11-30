@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorEvaluarAlquiler
+    participant sv as sv:«Service»<br/>ServicioEvaluarAlquiler
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    participant av as av:AvisoAlquiler
+    participant cand as cand:Establecimiento
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    Note over UI: UI recibe del actor: idCampania + origen<br/>(idAviso, o contorno y lotes obtenidos<br/>mediante CUU38) + precio del alquiler
+    UI->>+c: identificarCandidato(idCampania :<br/>Integer, idAviso : Integer, contorno :<br/>Poligono, lotes : String, precio : Real,<br/>unidad : String)
+    c->>+sv: identificarCandidato(idCampania :<br/>Integer, idAviso : Integer, contorno :<br/>Poligono, lotes : String, precio : Real,<br/>unidad : String)
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+cuenta: puedeEvaluarAlquiler()
+    Note over cuenta: Planes pagos: siempre. Plano: solo si no<br/>usó la predicción rápida (RN25)
+    cuenta-->>-sv: «puede : Boolean»
+    opt puede == true
+        alt idAviso IS NOT NULL
+            sv->>+avDao: getOne(idAviso : Integer)
+            avDao-->>-sv: «av : AvisoAlquiler»
+            sv->>+av: copiarComoCandidato()
+            av-->>-sv: «cand : Establecimiento»
+        else establecimiento ofrecido por fuera
+            sv->>cand: create(contorno : Poligono, lotes :<br/>String, esCandidato : Boolean)
+        end
+        opt cuenta con plan pago
+            sv->>+caDao: getOne(idCampania : Integer)
+            caDao-->>-sv: «cp : Campania»
+            sv->>cp: agregarCandidato(cand : Establecimiento)
+        end
+    end
+    sv-->>-c: «cand : Establecimiento»
+    c-->>-UI: «cand : Establecimiento»
+    Note over UI: UI muestra al actor: lotes del<br/>establecimiento candidato a completar, o<br/>la restricción (*t5)

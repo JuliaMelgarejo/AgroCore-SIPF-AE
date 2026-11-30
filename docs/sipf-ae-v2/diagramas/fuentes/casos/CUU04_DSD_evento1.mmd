@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorCancelarSuscripcion
+    participant sv as sv:«Service»<br/>ServicioCancelarSuscripcion
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant suscripcionActual as suscripcionActual:Suscripcion
+    Note over UI: UI recibe del actor: solicitud de<br/>cancelación
+    UI->>+c: solicitarCancelacion()
+    c->>+sv: solicitarCancelacion()
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+cuenta: getFechaEfectivaCancelacion()
+    cuenta->>+suscripcionActual: getFechaFinPeriodo()
+    suscripcionActual-->>-cuenta: «fechaFinPeriodo : Date»
+    cuenta-->>-sv: «fechaEfectiva : Date»
+    sv-->>-c: «fechaEfectiva : Date»
+    c-->>-UI: «fechaEfectiva : Date»
+    Note over UI: UI muestra al actor: fechaEfectiva +<br/>paso a plan Plano + congelamiento de<br/>campañas + conservación de datos por 2<br/>años

@@ -1,0 +1,40 @@
+classDiagram
+    direction LR
+    class ControladorGestionarAviso {
+      +consultarAvisos() AvisoAlquiler[*]
+      +aplicarAccion(idAviso : Integer, accion : String, condiciones : String) String
+    }
+    class ServicioGestionarAviso {
+      <<Service>>
+      +consultarAvisos() AvisoAlquiler[*]
+      +aplicarAccion(idAviso : Integer, accion : String, condiciones : String) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class AvisoAlquilerDao {
+      <<Repository>>
+      +buscarPorCuenta(cuenta : Cuenta) AvisoAlquiler[*]
+      +getOne(idAviso : Integer) AvisoAlquiler
+      +save(av : AvisoAlquiler)
+    }
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      +admiteAccion(accion : String) Boolean
+      +aplicar(accion : String, condiciones : String)
+    }
+    class ConsultaContacto {
+      -idConsulta : Integer = QQ@Id @GeneratedValueQQ
+      +rechazar()
+    }
+    class ServicioCorreo {
+      <<Adapter>>
+      +enviar(email : String, asunto : String, cuerpo : String) Boolean
+    }
+    ControladorGestionarAviso "1" --> "1" ServicioGestionarAviso : -servicio
+    ServicioGestionarAviso "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioGestionarAviso "*" --> "0..1" AvisoAlquilerDao : -avDao
+    ServicioGestionarAviso "*" --> "0..1" AvisoAlquiler : -av
+    ServicioGestionarAviso "*" --> "0..1" ConsultaContacto : -cc
+    ServicioGestionarAviso "*" --> "0..1" ServicioCorreo : -correo

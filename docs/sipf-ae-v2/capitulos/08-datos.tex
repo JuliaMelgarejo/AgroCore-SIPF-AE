@@ -1,0 +1,21 @@
+% !TeX root = ../main.tex
+\section{Análisis de datos}
+\label{sec:datos}
+
+El modelo de datos de SIPF-AE se organiza en cinco áreas. Los nombres de las clases y de los atributos siguen el glosario del Anexo B, y los diagramas de clases de diseño de cada caso de uso (sección~\ref{sec:diseno}) usan estas mismas entidades. Los contornos de establecimientos, lotes y ambientes se guardan como polígonos. En cada diagrama, las clases de otras áreas se muestran sin atributos y con borde punteado.
+
+\textbf{Cuentas, planes y suscripciones.} Cada cuenta tiene un plan vigente y, si contrató un plan pago, sus suscripciones con sus pagos. La cuenta Empresarial registra a sus miembros (usuarios con credenciales propias) y sus credenciales de API. La sesión permite controlar que cada usuario tenga una sola sesión activa.
+
+\textbf{Establecimientos, lotes y suelos.} Un establecimiento se ubica en una localidad y se divide en lotes; cada lote puede tener ambientes y análisis de suelo con sus horizontes. El Índice de Productividad del lote se calcula con las unidades de las cartas de suelo del INTA que lo intersecan.
+
+\textbf{Campañas y planificaciones.} Una campaña corresponde a una especie en un ciclo agrícola y agrupa las planificaciones de sus lotes, con su cultivar, su siembra, sus supuestos económicos, sus aplicaciones de insumos y sus cosechas. Un establecimiento candidato se guarda dentro de la campaña en la que se evalúa.
+
+\textbf{Predicción, simulación y seguimiento.} Las predicciones y los escenarios simulados guardan sus entradas y la versión de modelo utilizada. El seguimiento de cada planificación sembrada registra su estado actualizado, las alertas emitidas y las observaciones de campo. Los registros climáticos y los precios de referencia provienen de las fuentes externas.
+
+\textbf{Mercado de alquileres.} El aviso de alquiler publica un establecimiento con sus lotes y recibe las consultas de contacto de los interesados.
+
+\diagrama*{Modelo de datos: cuentas, planes y suscripciones}{diagramas/datos/datos-cuentas.svg}
+\diagrama*{Modelo de datos: establecimientos, lotes y suelos}{diagramas/datos/datos-establecimientos.svg}
+\diagrama{Modelo de datos: campañas y planificaciones}{diagramas/datos/datos-campanias.svg}
+\diagrama*{Modelo de datos: predicción, simulación y seguimiento}{diagramas/datos/datos-prediccion.svg}
+\diagrama*{Modelo de datos: mercado de alquileres}{diagramas/datos/datos-alquileres.svg}

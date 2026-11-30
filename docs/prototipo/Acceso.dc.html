@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Acceso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{ estiloRaiz }}">
+  <section aria-label="AgroCore" style="{{ estiloHero }}">
+    <img src="/_blob/b729b1c6f0f13958204b59aad1256643" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+    <div style="position: absolute; inset: 0; background: rgba(35, 39, 28, 0.45)"></div>
+    <div style="position: relative; display: flex; align-items: center; gap: 12px; color: #FFFFFF">
+      <span aria-hidden="true" style="display: grid; grid-template-columns: 14px 14px; gap: 3px"><span style="height: 14px; border-radius: 3px; background: #F2B53A"></span><span style="height: 14px; border-radius: 3px; background: #D9E4D5"></span><span style="height: 14px; border-radius: 3px; background: #A7835A"></span><span style="height: 14px; border-radius: 3px; background: #F6F7F3"></span></span>
+      <span style="display: flex; flex-direction: column; line-height: 1.05"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">AgroCore</span><span style="font-size: 11px; letter-spacing: 0.16em; color: #D9E4D5">SIPF-AE</span></span>
+    </div>
+    <div style="position: relative; display: flex; flex-direction: column; gap: 10px; color: #FFFFFF; max-width: 460px">
+      <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 34px; line-height: 1.15; font-weight: 600">Planificá cada lote con números antes de sembrar.</span>
+      <span style="font-size: 16px; color: #F6F7F3">Predicciones de rendimiento y margen, escenarios, seguimiento diario y mercado de alquileres, en un solo lugar.</span>
+    </div>
+  </section>
+
+  <main style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 32px 20px; box-sizing: border-box">
+    <div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px">
+      <button type="button" onClick="{{ irLanding }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Volver al inicio</button>
+
+      <sc-if value="{{ avisoMiembro }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px 14px; border-radius: 12px; background: #DCE6EE; color: #1C2419; font-size: 14px">Demo: el rol elegido es «miembro» y la cuenta no está en Empresarial. Al ingresar se muestra el camino 2e.</div>
+      </sc-if>
+
+      <!-- INGRESAR -->
+      <sc-if value="{{ vIngresar }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ ingresar }}" novalidate style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Ingresar</h1>
+            <span style="color: #5B6357">CUU01 · una sesión activa por usuario (RN08)</span>
+          </div>
+          <sc-if value="{{ hayMsg }}" hint-placeholder-val="{{ false }}"><div role="alert" style="{{ estiloMsg }}"><span style="font-weight: 700">{{ msgTitulo }}</span><span>{{ msgTexto }}</span></div></sc-if>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Correo electrónico</span><input type="email" autocomplete="username" value="{{ correo }}" onChange="{{ onCorreo }}" aria-invalid="{{ errCorreo }}" style="{{ estCorreo }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Contraseña</span><input type="password" autocomplete="current-password" value="{{ clave }}" onChange="{{ onClave }}" aria-invalid="{{ errClave }}" style="{{ estClave }}"></label>
+          <button type="button" onClick="{{ irRecuperar }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; text-decoration: underline; cursor: pointer">Olvidé mi contraseña</button>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ textoIngresar }}</button>
+          <span style="text-align: center; color: #5B6357">¿No tenés cuenta? <button type="button" onClick="{{ irRegistro }}" style="font: inherit; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; text-decoration: underline; cursor: pointer">Registrate gratis</button></span>
+          <fieldset style="margin: 6px 0 0; padding: 12px; border: 1px dashed #8A8F78; border-radius: 12px; display: flex; flex-direction: column; gap: 8px">
+            <legend style="padding: 0 6px; font-size: 13px; font-weight: 700; color: #5B6357">Demo: respuesta del sistema</legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ escenarios }}" as="e" hint-placeholder-count="5"><button type="button" aria-pressed="{{ e.sel }}" onClick="{{ e.elegir }}" style="{{ e.estilo }}">{{ e.texto }}</button></sc-for>
+            </div>
+          </fieldset>
+        </form>
+      </sc-if>
+
+      <!-- REGISTRO -->
+      <sc-if value="{{ vRegistro }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ registrar }}" novalidate style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Crear una cuenta</h1>
+            <span style="color: #5B6357">CUU02 · empieza en el plan Plano, sin medio de pago</span>
+          </div>
+          <sc-if value="{{ hayMsg }}" hint-placeholder-val="{{ false }}"><div role="alert" style="{{ estiloMsg }}"><span style="font-weight: 700">{{ msgTitulo }}</span><span>{{ msgTexto }}</span></div></sc-if>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px">
+            <sc-for list="{{ campos }}" as="c" hint-placeholder-count="6">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>{{ c.etiqueta }}</span><input type="{{ c.tipo }}" autocomplete="{{ c.auto }}" value="{{ c.valor }}" onChange="{{ c.cambiar }}" aria-invalid="{{ c.invalido }}" style="{{ c.estilo }}"><sc-if value="{{ c.hayError }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 400; font-size: 13px; color: #A4442A">{{ c.error }}</span></sc-if></label>
+            </sc-for>
+          </div>
+          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer"><input type="checkbox" checked="{{ tyc }}" onChange="{{ onTyc }}" style="width: 20px; height: 20px; margin-top: 2px; accent-color: #2E6B37"><span>Leí y acepto los <span style="color: #2E6B37; text-decoration: underline">términos y condiciones</span> y la política de privacidad.</span></label>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Crear cuenta</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center">
+            <button type="button" onClick="{{ irIngresar }}" style="font: inherit; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; text-decoration: underline; cursor: pointer">Ya tengo cuenta</button>
+            <button type="button" onClick="{{ completarRegistro }}" style="font: inherit; font-size: 13px; min-height: 36px; padding: 0 10px; border: 1px dashed #8A8F78; border-radius: 8px; background: transparent; color: #5B6357; cursor: pointer">Demo: completar datos</button>
+          </div>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ vRegistrado }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Tu cuenta está lista</h1>
+          <p style="margin: 0">Creamos la cuenta en el plan Plano con vos como titular. Ya podés iniciar sesión: tenés una predicción rápida y el mercado de alquileres disponibles.</p>
+          <button type="button" onClick="{{ irIngresar }}" style="font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Iniciar sesión</button>
+        </div>
+      </sc-if>
+
+      <!-- RECUPERAR -->
+      <sc-if value="{{ vRecuperar }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ pedirReset }}" novalidate style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Restablecer la contraseña</h1>
+            <span style="color: #5B6357">CUU01 1a · te enviamos un enlace por correo</span>
+          </div>
+          <sc-if value="{{ hayMsg }}" hint-placeholder-val="{{ false }}"><div role="alert" style="{{ estiloMsg }}"><span style="font-weight: 700">{{ msgTitulo }}</span><span>{{ msgTexto }}</span></div></sc-if>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Correo electrónico de la cuenta</span><input type="email" value="{{ correo }}" onChange="{{ onCorreo }}" style="{{ estCorreo }}"></label>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Enviar instrucciones</button>
+          <button type="button" onClick="{{ irIngresar }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; text-decoration: underline; cursor: pointer">Volver a ingresar</button>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ vEnviado }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Revisá tu correo</h1>
+          <p style="margin: 0">Si {{ correo }} corresponde a una cuenta, vas a recibir un enlace para crear una contraseña nueva. Vence en 60 minutos.</p>
+          <button type="button" onClick="{{ abrirEnlace }}" style="font: inherit; min-height: 44px; border: 1px dashed #8A8F78; border-radius: 12px; background: transparent; color: #1C2419; cursor: pointer">Demo: abrir el enlace del correo</button>
+          <button type="button" onClick="{{ irIngresar }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; text-decoration: underline; cursor: pointer">Volver a ingresar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vNueva }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ guardarClave }}" novalidate style="display: flex; flex-direction: column; gap: 14px">
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Nueva contraseña</h1>
+          <sc-if value="{{ hayMsg }}" hint-placeholder-val="{{ false }}"><div role="alert" style="{{ estiloMsg }}"><span style="font-weight: 700">{{ msgTitulo }}</span><span>{{ msgTexto }}</span></div></sc-if>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Contraseña nueva</span><input type="password" autocomplete="new-password" value="{{ n1 }}" onChange="{{ onN1 }}" style="font: inherit; font-weight: 400; min-height: 48px; padding: 0 12px; border: 1px solid #BAC1B2; border-radius: 12px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Repetila</span><input type="password" autocomplete="new-password" value="{{ n2 }}" onChange="{{ onN2 }}" style="font: inherit; font-weight: 400; min-height: 48px; padding: 0 12px; border: 1px solid #BAC1B2; border-radius: 12px; background: #FFFFFF"></label>
+          <span style="font-size: 13px; color: #5B6357">Al menos 8 caracteres, con letras y números.</span>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Guardar contraseña</button>
+        </form>
+      </sc-if>
+
+      <span style="font-size: 12px; color: #5B6357; text-align: center">El personal de AgroCore ingresa por este mismo acceso; su rol abre la consola interna.</span>
+    </div>
+  </main>
+
+  <sc-if value="{{ hayDialogo }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="t-ses" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 460px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-ses" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Ya tenés una sesión abierta</h2>
+        <p style="margin: 0">Hay una sesión iniciada desde Chrome en Windows, hoy a las 07:40. Cada usuario puede tener una sola sesión: si continuás, se cierra la otra (CUU01 2d).</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ noCerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">No, cancelar</button>
+          <button type="button" onClick="{{ siCerrar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Cerrar la otra y entrar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1280,"height":820}}'>
+function appDemo() {
+  return { plan: 'Profesional', rol: 'titular', compacto: false, motivoAcceso: '', go: () => {}, aviso: () => {}, iniciarSesion: () => {}, demo: () => {} };
+}
+const ESC = [['ok', 'Ingreso correcto'], ['2b', '2b · Credenciales incorrectas'], ['2c', '2c · Cuenta inhabilitada'], ['2d', '2d · Sesión en otro dispositivo'], ['2e', '2e · Miembro sin Empresarial']];
+function cuitValido(v) {
+  const d = String(v).replace(/\D/g, '');
+  if (d.length !== 11) return false;
+  const m = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  let s = 0; for (let i = 0; i < 10; i++) s += +d[i] * m[i];
+  let v2 = 11 - (s % 11); if (v2 === 11) v2 = 0; if (v2 === 10) return false;
+  return v2 === +d[10];
+}
+const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const campoEst = mal => 'font: inherit; font-weight: 400; min-height: 48px; padding: 0 12px; border: ' + (mal ? '2px solid #A4442A' : '1px solid #BAC1B2') + '; border-radius: 12px; background: #FFFFFF';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { vista: (props.app && props.app.params && props.app.params.modo === 'registro') ? 'registro' : 'ingresar', correo: '', clave: '', esc: 'ok', msg: null, malCorreo: false, malClave: false, dialogo: false, reg: { nombre: '', apellido: '', cuit: '', correo: '', telefono: '', clave: '' }, regErr: {}, tyc: false, nuevaCuenta: false, n1: '', n2: '' };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const esMiembro = app.motivoAcceso === 'miembroSinPlan';
+    const esc = esMiembro ? '2e' : s.esc;
+    const msg = s.msg;
+    const ir = v => this.setState({ vista: v, msg: null, malCorreo: false, malClave: false, regErr: {} });
+    const entrar = () => {
+      if (s.nuevaCuenta) { app.demo({ plan: 'Plano', rol: 'titular', modo: 'vacio', rapidaUsada: false }, 'inicio'); app.aviso('Sesión iniciada. Plan Plano: predicción rápida y mercado de alquileres.'); return; }
+      app.iniciarSesion();
+      app.aviso('Sesión iniciada. Plan ' + app.plan + ': se habilitaron sus prestaciones.');
+    };
+    const regCampos = [
+      ['nombre', 'Nombre', 'text', 'given-name'], ['apellido', 'Apellido', 'text', 'family-name'], ['cuit', 'CUIL o CUIT', 'text', 'off'],
+      ['correo', 'Correo electrónico', 'email', 'email'], ['telefono', 'Teléfono', 'tel', 'tel'], ['clave', 'Contraseña', 'password', 'new-password']
+    ];
+    const campos = regCampos.map(c => ({ etiqueta: c[1], tipo: c[2], auto: c[3], valor: s.reg[c[0]], hayError: !!s.regErr[c[0]], error: s.regErr[c[0]] || '', invalido: s.regErr[c[0]] ? 'true' : 'false', estilo: campoEst(!!s.regErr[c[0]]),
+      cambiar: e => { const r = Object.assign({}, s.reg, { [c[0]]: e.target.value }); const er = Object.assign({}, s.regErr); delete er[c[0]]; this.setState({ reg: r, regErr: er, msg: null }); } }));
+    const estMsg = t => 'display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; font-size: 14px; ' + (t === 'ok' ? 'background: #E1F0DC; color: #24502B' : t === 'info' ? 'background: #DCE6EE; color: #1C2419' : 'background: #F6DFD6; color: #7E2F1B');
+    return {
+      estiloRaiz: 'display: flex; flex-wrap: wrap; min-height: ' + (this.props.app ? 'calc(100vh - 46px)' : '100vh') + '; font-family: \'Source Sans 3\', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3',
+      estiloHero: 'position: relative; flex: 1 1 420px; min-height: ' + (app.compacto ? '220px' : '560px') + '; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; background-color: #2E6B37; overflow: hidden',
+      avisoMiembro: esMiembro,
+      vIngresar: s.vista === 'ingresar', vRegistro: s.vista === 'registro', vRegistrado: s.vista === 'registrado', vRecuperar: s.vista === 'recuperar', vEnviado: s.vista === 'enviado', vNueva: s.vista === 'nueva',
+      hayMsg: !!msg, msgTitulo: msg ? msg.titulo : '', msgTexto: msg ? msg.texto : '', estiloMsg: estMsg(msg ? msg.tipo : 'error'),
+      correo: s.correo, onCorreo: e => this.setState({ correo: e.target.value, malCorreo: false, msg: null }),
+      clave: s.clave, onClave: e => this.setState({ clave: e.target.value, malClave: false, msg: null }),
+      errCorreo: s.malCorreo ? 'true' : 'false', errClave: s.malClave ? 'true' : 'false', estCorreo: campoEst(s.malCorreo), estClave: campoEst(s.malClave),
+      textoIngresar: 'Ingresar',
+      irLanding: () => app.go('landing'), irRecuperar: () => ir('recuperar'), irRegistro: () => ir('registro'), irIngresar: () => ir('ingresar'),
+      escenarios: ESC.map(e => ({ texto: e[1], sel: esc === e[0] ? 'true' : 'false', elegir: () => this.setState({ esc: e[0], msg: null }),
+        estilo: 'font: inherit; font-size: 13px; min-height: 34px; padding: 0 10px; border-radius: 999px; cursor: pointer; ' + (esc === e[0] ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      ingresar: e => {
+        e.preventDefault();
+        const faltaC = !s.correo.trim(), faltaK = !s.clave;
+        if (faltaC || faltaK) { this.setState({ malCorreo: faltaC, malClave: faltaK, msg: { tipo: 'error', titulo: 'Faltan datos', texto: 'Completá ' + (faltaC && faltaK ? 'el correo y la contraseña.' : faltaC ? 'el correo electrónico.' : 'la contraseña.') + ' (2a)' } }); return; }
+        if (esc === '2b') { this.setState({ malCorreo: true, malClave: true, msg: { tipo: 'error', titulo: 'No pudimos iniciar sesión', texto: 'El correo o la contraseña no son correctos. Probá de nuevo o restablecé tu contraseña.' } }); return; }
+        if (esc === '2c') { this.setState({ msg: { tipo: 'error', titulo: 'Acceso no habilitado', texto: 'Tu usuario o tu cuenta están inhabilitados. Comunicate con soporte de AgroCore desde el formulario de ayuda del sitio.' } }); return; }
+        if (esc === '2e') { this.setState({ msg: { tipo: 'error', titulo: 'La cuenta ya no tiene el plan Empresarial', texto: 'Los miembros solo pueden ingresar mientras la cuenta tenga ese plan. Pedile al titular que lo contrate.' } }); return; }
+        if (esc === '2d') { this.setState({ dialogo: true }); return; }
+        entrar();
+      },
+      hayDialogo: s.dialogo,
+      noCerrar: () => this.setState({ dialogo: false, msg: { tipo: 'info', titulo: 'No se inició la sesión', texto: 'La otra sesión sigue abierta (2d.2a).' } }),
+      siCerrar: () => { this.setState({ dialogo: false }); app.aviso('Se cerró la sesión del otro dispositivo.'); entrar(); },
+      campos, tyc: s.tyc, onTyc: e => this.setState({ tyc: e.target.checked, msg: null }),
+      completarRegistro: () => this.setState({ reg: { nombre: 'Julián', apellido: 'Pereyra', cuit: '20-30123456-3', correo: 'julian.pereyra@ejemplo.com', telefono: '+54 3464 555-0199', clave: 'Campo2026' }, regErr: {}, msg: null }),
+      registrar: e => {
+        e.preventDefault();
+        const r = s.reg, er = {};
+        if (!r.nombre.trim()) er.nombre = 'Ingresá tu nombre.';
+        if (!r.apellido.trim()) er.apellido = 'Ingresá tu apellido.';
+        if (!cuitValido(r.cuit)) er.cuit = 'El CUIL o CUIT no es válido: revisá los 11 dígitos.';
+        if (!MAIL.test(r.correo)) er.correo = 'Ingresá un correo válido.';
+        if (r.telefono.replace(/\D/g, '').length < 8) er.telefono = 'Ingresá un teléfono con código de área.';
+        if (r.clave.length < 8 || !/[A-Za-z]/.test(r.clave) || !/\d/.test(r.clave)) er.clave = 'Al menos 8 caracteres, con letras y números.';
+        if (Object.keys(er).length) { this.setState({ regErr: er, msg: { tipo: 'error', titulo: 'Revisá los datos marcados', texto: 'Hay datos incompletos o inválidos (2a).' } }); return; }
+        if (!s.tyc) { this.setState({ msg: { tipo: 'error', titulo: 'Falta aceptar los términos y condiciones', texto: 'Es obligatorio para crear la cuenta. No se creó ninguna cuenta (1a).' } }); return; }
+        if (r.correo.toLowerCase() === 'martina.sosa@ejemplo.com' || r.cuit.replace(/\D/g, '') === '27287654311') { this.setState({ regErr: { correo: 'Ya hay una cuenta con este correo o CUIT.' }, msg: { tipo: 'error', titulo: 'Ya existe una cuenta', texto: 'AgroCore admite una cuenta por CUIL o CUIT. Iniciá sesión o restablecé tu contraseña (2b).' } }); return; }
+        this.setState({ vista: 'registrado', correo: r.correo, clave: '', nuevaCuenta: true, msg: null, esc: 'ok' });
+      },
+      pedirReset: e => { e.preventDefault(); if (!MAIL.test(s.correo)) { this.setState({ malCorreo: true, msg: { tipo: 'error', titulo: 'Correo no válido', texto: 'Ingresá el correo electrónico de tu cuenta.' } }); return; } this.setState({ vista: 'enviado', msg: null }); },
+      abrirEnlace: () => this.setState({ vista: 'nueva', n1: '', n2: '', msg: null }),
+      n1: s.n1, n2: s.n2, onN1: e => this.setState({ n1: e.target.value, msg: null }), onN2: e => this.setState({ n2: e.target.value, msg: null }),
+      guardarClave: e => {
+        e.preventDefault();
+        if (s.n1.length < 8 || !/[A-Za-z]/.test(s.n1) || !/\d/.test(s.n1)) { this.setState({ msg: { tipo: 'error', titulo: 'Contraseña débil', texto: 'Usá al menos 8 caracteres, con letras y números.' } }); return; }
+        if (s.n1 !== s.n2) { this.setState({ msg: { tipo: 'error', titulo: 'Las contraseñas no coinciden', texto: 'Escribí la misma contraseña en los dos campos.' } }); return; }
+        this.setState({ vista: 'ingresar', clave: '', msg: { tipo: 'ok', titulo: 'Contraseña actualizada', texto: 'Ya podés ingresar con tu contraseña nueva (1a.4).' } });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+classDiagram
+    direction TB
+    class ControladorCompararRecomendacionExterna {
+      +ingresarRecomendacion(idCampania : Integer, idLote : Integer, fuente : String, fecha : Date, idCultivar : Integer, rendimiento : Real, unidad : String) Boolean
+      +confirmarRecomendacion() Prediccion[*]
+      +compararConPrediccion(idPrediccion : Integer) Real
+    }
+    class ServicioCompararRecomendacionExterna {
+      <<Service>>
+      -rec : RecomendacionExterna
+      +ingresarRecomendacion(idCampania : Integer, idLote : Integer, fuente : String, fecha : Date, idCultivar : Integer, rendimiento : Real, unidad : String) Boolean
+      +confirmarRecomendacion() Prediccion[*]
+      +compararConPrediccion(idPrediccion : Integer) Real
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorCampaniaYLote(idCampania : Integer, idLote : Integer) Planificacion
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getPredicciones() Prediccion[*]
+      +getPrediccion(idPrediccion : Integer) Prediccion
+    }
+    class CultivarDao {
+      <<Repository>>
+      +existe(idCultivar : Integer) Boolean
+    }
+    class RecomendacionExterna {
+      -idRecomendacion : Integer = QQ@Id @GeneratedValueQQ
+      +create(fuente : String, fecha : Date, idCultivar : Integer, rendimiento : Real, unidad : String, pl : Planificacion)
+      +calcularDiferencia(pred : Prediccion) Real
+    }
+    class RecomendacionExternaDao {
+      <<Repository>>
+      +save(rec : RecomendacionExterna)
+    }
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      -rendimientoP50 : Real
+      +getRendimientoP50() Real
+    }
+    ControladorCompararRecomendacionExterna "1" --> "1" ServicioCompararRecomendacionExterna : -servicio
+    ServicioCompararRecomendacionExterna "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioCompararRecomendacionExterna "*" --> "0..1" Planificacion : -pl
+    ServicioCompararRecomendacionExterna "*" --> "0..1" CultivarDao : -cvDao
+    ServicioCompararRecomendacionExterna "*" --> "0..1" RecomendacionExterna : -rec
+    ServicioCompararRecomendacionExterna "*" --> "0..1" RecomendacionExternaDao : -reDao
+    RecomendacionExterna "*" --> "1" Prediccion : -pred

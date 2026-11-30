@@ -1,0 +1,73 @@
+classDiagram
+    direction LR
+    class ControladorCambiarPlan {
+      +consultarPlanes() Plan[*]
+      +seleccionarPlan(idPlan : Integer) String
+      +confirmarCambio(datosMedioPago : String, idsActivas : Integer[*]) String
+    }
+    class ServicioCambiarPlan {
+      <<Service>>
+      -nuevoPlan : Plan
+      -ajuste : Real
+      +consultarPlanes() Plan[*]
+      +seleccionarPlan(idPlan : Integer) String
+      +confirmarCambio(datosMedioPago : String, idsActivas : Integer[*]) String
+    }
+    class PlanDao {
+      <<Repository>>
+      +buscarPagos() Plan[*]
+      +getOne(idPlan : Integer) Plan
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +calcularAjusteCambio(nuevoPlan : Plan) Real
+      +getCampaniasActivas() Campania[*]
+      +cambiarPlan(nuevoPlan : Plan, res : ResultadoPago)
+      +registrarCambioPendiente(nuevoPlan : Plan, idsActivas : Integer[*])
+    }
+    class Suscripcion {
+      -idSuscripcion : Integer = QQ@Id @GeneratedValueQQ
+      +calcularAjuste(nuevoPlan : Plan) Real
+      +cambiarPlan(nuevoPlan : Plan)
+      +registrarPlanPendiente(nuevoPlan : Plan)
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      -limiteCampaniasActivas : Integer
+      +getLimiteCampaniasActivas() Integer
+    }
+    class PasarelaPago {
+      <<Adapter>>
+      +solicitarPago(ajuste : Real, datosMedioPago : String) ResultadoPago
+    }
+    class ResultadoPago {
+      -estado : String
+      +getEstado() String
+    }
+    class Pago {
+      -idPago : Integer = QQ@Id @GeneratedValueQQ
+      +create(ajuste : Real, res : ResultadoPago)
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +programarCongelamiento(fecha : Date)
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +save(usuarioLogueado : Usuario)
+    }
+    ControladorCambiarPlan "1" --> "1" ServicioCambiarPlan : -servicio
+    ServicioCambiarPlan "*" --> "0..1" PlanDao : -pDao
+    ServicioCambiarPlan "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioCambiarPlan "*" --> "0..1" Cuenta : -cuenta
+    Cuenta "*" --> "0..1" Suscripcion : -suscripcionActual
+    ServicioCambiarPlan "*" --> "0..1" Plan : -nuevoPlan
+    ServicioCambiarPlan "*" --> "0..1" PasarelaPago : -pasarela
+    ServicioCambiarPlan "*" --> "0..1" ResultadoPago : -res
+    Cuenta "*" --> "0..1" Pago : -pg
+    Cuenta "*" --> "1" Campania : -cp
+    ServicioCambiarPlan "*" --> "0..1" UsuarioDao : -uDao

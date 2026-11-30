@@ -1,0 +1,38 @@
+classDiagram
+    direction TB
+    class ControladorPublicarAviso {
+      +ingresarAviso(idEstablecimiento : Integer, condiciones : String, declaracionTitularidad : Boolean) String
+      +publicar() String
+    }
+    class ServicioPublicarAviso {
+      <<Service>>
+      -nuevoAviso : AvisoAlquiler
+      +ingresarAviso(idEstablecimiento : Integer, condiciones : String, declaracionTitularidad : Boolean) String
+      +publicar() String
+    }
+    class EstablecimientoDao {
+      <<Repository>>
+      +getOne(idEstablecimiento : Integer) Establecimiento
+    }
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +tieneLotesAgricolas() Boolean
+    }
+    class AvisoAlquilerDao {
+      <<Repository>>
+      +existePublicado(est : Establecimiento) Boolean
+      +save(nuevoAviso : AvisoAlquiler)
+    }
+    class AvisoAlquiler {
+      -idAviso : Integer = QQ@Id @GeneratedValueQQ
+      +create(est : Establecimiento, condiciones : String, declaracionTitularidad : Boolean, publicante : Usuario)
+      +generarVistaPrevia() String
+      +publicar()
+      +guardarComoBorrador()
+    }
+    ControladorPublicarAviso "1" --> "1" ServicioPublicarAviso : -servicio
+    ServicioPublicarAviso "*" --> "0..1" EstablecimientoDao : -eDao
+    ServicioPublicarAviso "*" --> "0..1" Establecimiento : -est
+    ServicioPublicarAviso "*" --> "0..1" AvisoAlquilerDao : -avDao
+    ServicioPublicarAviso "*" --> "0..1" AvisoAlquiler : -nuevoAviso

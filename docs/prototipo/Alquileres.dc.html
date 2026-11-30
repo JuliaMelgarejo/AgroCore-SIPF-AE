@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alquileres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+
+  <sc-if value="{{ enLista }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <button type="button" onClick="{{ irInicio }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Inicio (mapa)</button>
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; color: #7A5230">Mercado de alquileres · CUU19</span>
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Campos en alquiler</h1>
+        </div>
+        <div style="flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" onClick="{{ irAvisos }}" style="flex: 1 1 auto; font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><span>Mis avisos y consultas</span><sc-if value="{{ hayPendientes }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #A4442A; color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ pendientes }}</span></sc-if></button>
+          <button type="button" onClick="{{ irPublicar }}" style="flex: 1 1 auto; font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #7A5230; color: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Publicar mi campo</span></button>
+        </div>
+      </header>
+
+      <div role="search" aria-label="Buscar campos" style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <label style="flex: 1 1 200px; min-width: 0; display: flex"><span style="position: absolute; left: -9999px">Ubicación</span><select value="{{ fUbic }}" onChange="{{ onUbic }}" style="flex: 1; min-width: 0; font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 999px; background: #FFFFFF; color: #1C2419"><option value="">Santa Fe · todos los departamentos</option><option value="Caseros">Santa Fe · departamento Caseros</option><option value="Iriondo">Santa Fe · departamento Iriondo</option></select></label>
+          <button type="button" onClick="{{ abrirFiltros }}" aria-haspopup="dialog" style="{{ estiloBotonFiltros }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg><span>Filtros</span><sc-if value="{{ hayFiltros }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #FFFFFF; color: #1C2419; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ nFiltros }}</span></sc-if></button>
+        </div>
+        <sc-if value="{{ hayFiltros }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <sc-for list="{{ chipsFiltro }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.quitar }}" aria-label="{{ c.aria }}" style="font: inherit; font-size: 14px; min-height: 36px; padding: 0 10px 0 14px; border: 1px solid #C9BFA9; border-radius: 999px; background: #EFE4D4; color: #5A3C20; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><span>{{ c.texto }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-for>
+            <button type="button" onClick="{{ limpiar }}" style="font: inherit; font-size: 14px; min-height: 36px; padding: 0 6px; border: 0; background: transparent; color: #2E6B37; text-decoration: underline; cursor: pointer">Quitar todos</button>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Buscando avisos…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+          <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos buscar avisos" texto="Reintentá en unos segundos." alReintentar="{{ reintentar }}" hint-size="100%,180px"></dc-import></sc-if>
+          <sc-if value="{{ sinResultados }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Ningún aviso cumple los criterios" texto="Ampliá la superficie, el precio o la ubicación (CUU19 2a). También podés evaluar un campo ofrecido por fuera del sistema." accionTexto="Limpiar filtros" alAccion="{{ limpiar }}" hint-size="100%,340px"></dc-import></sc-if>
+          <sc-if value="{{ hayResultados }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size: 14px; color: #5B6357">{{ cantidad }}</span>
+            <sc-for list="{{ avisos }}" as="a" hint-placeholder-count="4">
+              <article style="display: flex; flex-wrap: wrap; gap: 16px; padding: 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+                <img src="/_blob/eb0a04a40a547fd120fe04be42eda790" alt="" style="flex: 0 0 160px; width: 160px; height: 112px; object-fit: cover; border-radius: 12px">
+                <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: flex-start">
+                    <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 19px; font-weight: 600">{{ a.titulo }}</h2>
+                    <sc-if value="{{ a.conConsulta }}" hint-placeholder-val="{{ false }}"><span style="{{ a.chip }}">{{ a.consultaTexto }}</span></sc-if>
+                  </div>
+                  <span style="font-size: 14px; color: #5B6357">{{ a.zona }} · ubicación aproximada · publicado el {{ a.publicado }}</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px"><span><strong>{{ a.sau }} ha</strong> útiles</span><span><strong>{{ a.precio }}</strong> {{ a.equiv }}</span><span>{{ a.contrato }}</span><span>Disponible {{ a.disponible }}</span></div>
+                </div>
+                <div style="display: flex; align-items: center"><button type="button" onClick="{{ a.ver }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 1px solid #7A5230; border-radius: 10px; background: transparent; color: #7A5230; cursor: pointer">Ver aviso</button></div>
+              </article>
+            </sc-for>
+            <p style="margin: 0; font-size: 12px; color: #5B6357">Avisos de ejemplo. AgroCore no es parte del contrato de alquiler (RN18).</p>
+          </sc-if>
+      </div>
+    </div>
+
+    <sc-if value="{{ panelAbierto }}" hint-placeholder-val="{{ false }}">
+      <div style="{{ estiloCapa }}">
+        <button type="button" onClick="{{ cerrarFiltros }}" aria-label="Cerrar filtros" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(35, 39, 28, 0.45); cursor: pointer"></button>
+        <div role="dialog" aria-modal="true" aria-labelledby="t-filtros" style="{{ estiloHoja }}">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-bottom: 1px solid #E2E6DC">
+            <h2 id="t-filtros" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Filtros</h2>
+            <button type="button" onClick="{{ cerrarFiltros }}" aria-label="Cerrar" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: transparent; color: #1C2419; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+          <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 22px">
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="padding: 0 0 8px; font-weight: 700">Superficie agrícola útil</legend>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px"><span>Mínimo (ha)</span><input type="text" inputmode="numeric" value="{{ fMin }}" onChange="{{ onMin }}" placeholder="Sin mínimo" style="font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px"><span>Máximo (ha)</span><input type="text" inputmode="numeric" value="{{ fMax }}" onChange="{{ onMax }}" placeholder="Sin máximo" style="font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+              </div>
+            </fieldset>
+            <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700">Precio máximo</span>
+              <span style="display: flex; align-items: center; gap: 8px"><input type="text" inputmode="numeric" value="{{ fPrecio }}" onChange="{{ onPrecio }}" placeholder="Sin tope" style="flex: 1; min-width: 0; font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><span style="font-size: 14px; color: #5B6357; white-space: nowrap">USD/ha</span></span>
+              <span style="font-size: 13px; color: #5B6357">Los avisos en quintales de soja se comparan por su equivalente: USD 300/t de A3 del 12/10 (RN13).</span>
+            </label>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="padding: 0 0 8px; font-weight: 700">Tipo de contrato</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ contratos }}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{ k.sel }}" onClick="{{ k.elegir }}" style="{{ k.estilo }}">{{ k.texto }}</button></sc-for>
+              </div>
+            </fieldset>
+            <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700">Disponible desde</span><input type="date" value="{{ fDesde }}" onChange="{{ onDesde }}" style="font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+          <div style="display: flex; gap: 10px; padding: 14px 20px 18px; border-top: 1px solid #E2E6DC; background: #FFFFFF">
+            <button type="button" onClick="{{ limpiarPanel }}" style="font: inherit; min-height: 48px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 12px; background: transparent; color: #1C2419; cursor: pointer">Limpiar</button>
+            <button type="button" onClick="{{ aplicarFiltros }}" style="flex: 1; font: inherit; font-weight: 600; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ textoVer }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ enDetalle }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <button type="button" onClick="{{ volverLista }}" style="font: inherit; align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Avisos</button>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; color: #7A5230">Aviso publicado el {{ d.publicado }}</span>
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">{{ d.titulo }}</h1>
+          <span style="color: #5B6357">{{ d.sau }} ha agrícolas útiles · {{ d.precio }} {{ d.equiv }}</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" onClick="{{ abrirConsulta }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #7A5230; border-radius: 10px; background: #FFFFFF; color: #7A5230; font-weight: 600; cursor: pointer">{{ textoConsulta }}</button>
+          <button type="button" onClick="{{ evaluar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Evaluar viabilidad</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="t-ubic" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 id="t-ubic" style="margin: 0; font-size: 16px">Ubicación</h2>
+          <div style="position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #24502B">
+            <img src="/_blob/b729b1c6f0f13958204b59aad1256643" alt="" style="{{ d.estiloMapa }}">
+            <sc-if value="{{ d.aproximada }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px dashed #F6F7F3; background: rgba(187, 201, 149, 0.25)"></div></sc-if>
+            <sc-if value="{{ d.exacta }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 48%; top: 44%; width: 18px; height: 18px; border-radius: 9px; background: #A4442A; border: 3px solid #FFFFFF"></div></sc-if>
+          </div>
+          <span style="font-size: 14px">{{ d.ubicacionTexto }}</span>
+          <sc-if value="{{ d.exacta }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; background: #E1F0DC">
+              <strong style="color: #24502B">Consulta aceptada: datos compartidos</strong>
+              <span style="font-size: 14px">{{ d.contacto }}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ d.aproximada }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5B6357">La ubicación exacta y los datos de contacto se comparten cuando el publicante acepta tu consulta (RN18).</span></sc-if>
+        </section>
+        <section aria-labelledby="t-cond" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 id="t-cond" style="margin: 0; font-size: 16px">Condiciones</h2>
+          <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 12px; font-size: 14px">
+            <sc-for list="{{ d.condiciones }}" as="c" hint-placeholder-count="7"><dt style="color: #5B6357">{{ c.k }}</dt><dd style="margin: 0">{{ c.v }}</dd></sc-for>
+          </dl>
+        </section>
+      </div>
+
+      <section aria-labelledby="t-lotes" style="display: flex; flex-direction: column; gap: 10px">
+        <h2 id="t-lotes" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Loteo</h2>
+        <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+          <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px">
+            <thead><tr style="text-align: left; color: #5B6357; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 12px 16px">Lote</th><th scope="col" style="padding: 12px; text-align: right">Superficie</th><th scope="col" style="padding: 12px">Aptitud</th><th scope="col" style="padding: 12px">Antecesor</th><th scope="col" style="padding: 12px 16px; text-align: right">Índice de Productividad</th></tr></thead>
+            <tbody><sc-for list="{{ d.lotes }}" as="l" hint-placeholder-count="3"><tr style="border-top: 1px solid #E2E6DC"><td style="padding: 12px 16px; font-weight: 600">{{ l.n }}</td><td style="padding: 12px; text-align: right">{{ l.sup }} ha</td><td style="padding: 12px">{{ l.apt }}</td><td style="padding: 12px">{{ l.ant }}</td><td style="padding: 12px 16px; text-align: right">{{ l.ip }}</td></tr></sc-for></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verConsulta }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-con" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <form onSubmit="{{ enviarConsulta }}" style="width: 100%; max-width: 540px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-con" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Consultar al publicante</h2>
+        <sc-if value="{{ yaPendiente }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px; border-radius: 10px; background: #F5E7B8; color: #7A5A0C; font-size: 14px">Ya enviaste una consulta el {{ d.enviada }} y está pendiente. Te avisamos por correo cuando el publicante responda (CUU30 2b).</p></sc-if>
+        <sc-if value="{{ puedeConsultar }}" hint-placeholder-val="{{ true }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Mensaje</span><textarea value="{{ mensaje }}" onChange="{{ onMensaje }}" rows="4" style="font: inherit; font-weight: 400; padding: 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; resize: vertical"></textarea></label>
+          <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer"><input type="checkbox" checked="{{ consiento }}" onChange="{{ onConsiento }}" style="width: 20px; height: 20px; margin-top: 2px; accent-color: #2E6B37"><span>Acepto compartir mi nombre, correo y teléfono con el publicante cuando acepte la consulta.</span></label>
+          <sc-if value="{{ errConsulta }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">El consentimiento es necesario para enviar la consulta (CUU30 1a).</p></sc-if>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cerrarConsulta }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cerrar</button>
+          <sc-if value="{{ puedeConsultar }}" hint-placeholder-val="{{ true }}"><button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #7A5230; color: #FFFFFF; cursor: pointer">Enviar consulta</button></sc-if>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1000}}'>
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: {}, caps: { pago: true },
+    datos: { avisos: [
+      { id: 'a1', titulo: 'Campo agrícola en Chañar Ladeado', zona: 'Caseros, Santa Fe', aprox: 'Zona rural a unos 6 km de Chañar Ladeado', exacta: 'Camino rural 14, km 3,2', sau: 172, precio: 12, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '01/05/2027', acceso: 'Ripio, 4 km a ruta asfaltada', infra: 'Aguada, galpón', publicado: '14/10/2026', lotes: [['A', 64, 'Agrícola', 'Maíz', 78], ['B', 58, 'Agrícola', 'Soja', 74], ['C', 50, 'Agrícola', 'Soja', 66]], consulta: 'pendiente', enviada: '21/10/2026' },
+      { id: 'a2', titulo: 'Lotes agrícolas en Arteaga', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al norte de Arteaga', exacta: 'Ruta provincial 92, acceso por camino 7', sau: 95, precio: 320, unidad: 'USD/ha', contrato: 'Accidental por cosecha', plazo: '2 cosechas', doble: 'No', disponible: '01/11/2026', acceso: 'Tierra, 9 km a ruta asfaltada', infra: 'Sin mejoras', publicado: '18/10/2026', lotes: [['1', 55, 'Agrícola', 'Soja', 70], ['2', 40, 'Agrícola', 'Maíz', 68]], consulta: '' },
+      { id: 'a3', titulo: 'Fracción en Bigand', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al este de Bigand', exacta: 'Camino a Bombal, km 5', sau: 140, precio: 10, unidad: 'qq soja/ha', contrato: 'Accidental por cosecha', plazo: '1 cosecha', doble: 'Sí', disponible: '15/04/2027', acceso: 'Mejorado, 2 km a ruta asfaltada', infra: 'Aguada', publicado: '02/10/2026', lotes: [['Norte', 80, 'Agrícola', 'Maíz', 72], ['Sur', 60, 'Agrícola', 'Soja', 69]], consulta: 'aceptada', enviada: '05/10/2026', contacto: 'Raúl Benítez · raul.benitez@ejemplo.com · +54 3464 555-0187' },
+      { id: 'a4', titulo: 'Campo mixto en Los Molinos', zona: 'Caseros, Santa Fe', aprox: 'Zona rural al sur de Los Molinos', exacta: 'Camino vecinal 3, km 1,5', sau: 160, precio: 11, unidad: 'qq soja/ha', contrato: 'Arrendamiento', plazo: '3 cosechas', doble: 'Sí', disponible: '01/06/2027', acceso: 'Ripio, 6 km a ruta asfaltada', infra: 'Casa, galpón, manga', publicado: '09/10/2026', lotes: [['1', 70, 'Agrícola', 'Soja', 71], ['2', 90, 'Agrícola', 'Maíz', 73]], consulta: '' }
+    ] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+const PRECIO_SOJA = 300;
+function usdHa(a) { return a.unidad === 'USD/ha' ? a.precio : a.precio / 10 * PRECIO_SOJA; }
+function iso(t) { if (!t) return ''; const p = t.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = (props.app && props.app.params) || {};
+    const vacio = { ubic: '', min: '', max: '', precio: '', contrato: '', desde: '' };
+    this.state = { f: vacio, aplicado: vacio, sel: p.aviso || '', consulta: false, mensaje: 'Hola, me interesa el campo para la campaña 2027/28. ¿Podemos coordinar una visita?', consiento: false, err: false, local: null };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = s.local && !this.props.app ? s.local : app.datos;
+    const mutar = fn => { if (this.props.app) app.mutar(fn); else this.setState({ local: fn(JSON.parse(JSON.stringify(d))) }); };
+    const a = s.aplicado;
+    const filtrar = q => d.avisos.filter(x => (!q.min || x.sau >= +q.min) && (!q.max || x.sau <= +q.max) && (!q.precio || usdHa(x) <= +q.precio) && (!q.contrato || x.contrato === q.contrato) && (!q.desde || iso(x.disponible) >= q.desde) && (q.ubic !== 'Iriondo'));
+    const lista = filtrar(a);
+    const VACIO = { ubic: '', min: '', max: '', precio: '', contrato: '', desde: '' };
+    const dmy = v => { const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+    const quitar = claves => () => { const ap = Object.assign({}, a), fd = Object.assign({}, s.f); claves.forEach(k => { ap[k] = ''; fd[k] = ''; }); this.setState({ aplicado: ap, f: fd }); };
+    const chipsFiltro = [];
+    if (a.min || a.max) { const t = a.min && a.max ? 'De ' + a.min + ' a ' + a.max + ' ha' : a.min ? 'Desde ' + a.min + ' ha' : 'Hasta ' + a.max + ' ha'; chipsFiltro.push({ texto: t, aria: 'Quitar filtro: ' + t, quitar: quitar(['min', 'max']) }); }
+    if (a.precio) chipsFiltro.push({ texto: 'Hasta USD ' + a.precio + '/ha', aria: 'Quitar filtro de precio', quitar: quitar(['precio']) });
+    if (a.contrato) chipsFiltro.push({ texto: a.contrato, aria: 'Quitar filtro: ' + a.contrato, quitar: quitar(['contrato']) });
+    if (a.desde) chipsFiltro.push({ texto: 'Disponible desde ' + dmy(a.desde), aria: 'Quitar filtro de disponibilidad', quitar: quitar(['desde']) });
+    const nFiltros = chipsFiltro.length;
+    const nBorrador = filtrar(s.f).length;
+    const comp = !!app.compacto;
+    const sel = d.avisos.find(x => x.id === s.sel);
+    const chip = c => 'flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; ' + (c === 'aceptada' ? 'background: #E1F0DC; color: #24502B' : 'background: #F5E7B8; color: #7A5A0C');
+    const setF = c => this.setState({ f: Object.assign({}, s.f, c) });
+    const equiv = x => x.unidad === 'USD/ha' ? '' : '(≈ USD ' + Math.round(usdHa(x)) + '/ha)';
+    const modo = app.modo;
+    const detalle = sel ? {
+      titulo: sel.titulo, publicado: sel.publicado, sau: sel.sau, precio: sel.precio + ' ' + sel.unidad, equiv: equiv(sel), enviada: sel.enviada || '',
+      aproximada: sel.consulta !== 'aceptada', exacta: sel.consulta === 'aceptada',
+      estiloMapa: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; ' + (sel.consulta === 'aceptada' ? 'opacity: 0.9' : 'opacity: 0.7; filter: blur(3px)'),
+      ubicacionTexto: sel.consulta === 'aceptada' ? sel.exacta + ' · ' + sel.zona : sel.aprox + ' · ' + sel.zona,
+      contacto: sel.contacto || '',
+      condiciones: [['Precio', sel.precio + ' ' + sel.unidad + (sel.unidad === 'USD/ha' ? '' : ' · equivale a USD ' + Math.round(usdHa(sel)) + '/ha con el futuro de soja de la posición de pago (RN13)')], ['Tipo de contrato', sel.contrato], ['Plazo', sel.plazo], ['Doble cultivo', sel.doble], ['Disponible desde', sel.disponible], ['Acceso', sel.acceso], ['Infraestructura', sel.infra]].map(c => ({ k: c[0], v: c[1] })),
+      lotes: sel.lotes.map(l => ({ n: l[0], sup: l[1], apt: l[2], ant: l[3], ip: l[4] }))
+    } : { titulo: '', publicado: '', sau: '', precio: '', equiv: '', enviada: '', aproximada: true, exacta: false, estiloMapa: '', ubicacionTexto: '', contacto: '', condiciones: [], lotes: [] };
+    return {
+      enLista: !sel, enDetalle: !!sel,
+      fUbic: s.f.ubic, fMin: s.f.min, fMax: s.f.max, fPrecio: s.f.precio, fContrato: s.f.contrato, fDesde: s.f.desde,
+      onUbic: e => { const v = e.target.value; this.setState({ f: Object.assign({}, s.f, { ubic: v }), aplicado: Object.assign({}, a, { ubic: v }) }); },
+      onMin: e => setF({ min: e.target.value.replace(/\D/g, '') }), onMax: e => setF({ max: e.target.value.replace(/\D/g, '') }), onPrecio: e => setF({ precio: e.target.value.replace(/\D/g, '') }), onDesde: e => setF({ desde: e.target.value }),
+      contratos: [['', 'Cualquiera'], ['Accidental por cosecha', 'Accidental por cosecha'], ['Arrendamiento', 'Arrendamiento']].map(k => ({ texto: k[1], sel: s.f.contrato === k[0] ? 'true' : 'false', elegir: () => setF({ contrato: k[0] }),
+        estilo: 'font: inherit; font-size: 14px; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; ' + (s.f.contrato === k[0] ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      limpiar: () => this.setState({ f: VACIO, aplicado: VACIO }),
+      hayFiltros: nFiltros > 0, nFiltros, chipsFiltro,
+      estiloBotonFiltros: 'flex: 0 0 auto; font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; ' + (nFiltros ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419'),
+      panelAbierto: !!s.panel,
+      abrirFiltros: () => this.setState({ panel: true, f: Object.assign({}, a) }),
+      cerrarFiltros: () => this.setState({ panel: false, f: Object.assign({}, a) }),
+      aplicarFiltros: () => this.setState({ panel: false, aplicado: Object.assign({}, s.f) }),
+      limpiarPanel: () => setF({ min: '', max: '', precio: '', contrato: '', desde: '' }),
+      textoVer: nBorrador === 0 ? 'Ningún aviso coincide' : 'Ver ' + nBorrador + (nBorrador === 1 ? ' aviso' : ' avisos'),
+      estiloCapa: 'position: fixed; inset: 0; z-index: 50; display: flex; ' + (comp ? 'align-items: flex-end; justify-content: stretch' : 'align-items: stretch; justify-content: flex-end'),
+      estiloHoja: 'position: relative; display: flex; flex-direction: column; background: #FFFFFF; box-shadow: 0 -8px 30px rgba(35, 39, 28, 0.2); ' + (comp ? 'width: 100%; max-height: 88vh; border-radius: 20px 20px 0 0' : 'width: 400px; max-width: 100%; height: 100%'),
+      cargando: modo === 'cargando', conError: modo === 'error', tres: 3,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      sinResultados: modo === 'vacio' || (modo === 'normal' && lista.length === 0), hayResultados: modo === 'normal' && lista.length > 0,
+      cantidad: lista.length + (lista.length === 1 ? ' aviso publicado' : ' avisos publicados'),
+      avisos: lista.map(x => ({ titulo: x.titulo, zona: x.zona, publicado: x.publicado, sau: x.sau, precio: x.precio + ' ' + x.unidad, equiv: equiv(x), contrato: x.contrato, disponible: x.disponible,
+        conConsulta: !!x.consulta, consultaTexto: x.consulta === 'aceptada' ? 'Consulta aceptada' : 'Consulta pendiente', chip: chip(x.consulta),
+        ver: () => this.setState({ sel: x.id }) })),
+      irAvisos: () => app.go('avisos'), irEnviadas: () => app.go('avisos', { tab: 'enviadas' }), irInicio: () => app.go('inicio'),
+      irPublicar: () => app.go('avisos', { tab: 'publicar', desde: 'alquileres' }),
+      hayPendientes: (d.consultasRecibidasPendientes || 0) > 0, pendientes: d.consultasRecibidasPendientes || 0,
+      volverLista: () => this.setState({ sel: '' }),
+      d: detalle,
+      textoConsulta: sel && sel.consulta === 'aceptada' ? 'Consulta aceptada' : sel && sel.consulta === 'pendiente' ? 'Consulta pendiente' : 'Consultar',
+      abrirConsulta: () => this.setState({ consulta: true, err: false }),
+      evaluar: () => app.go('evaluar', { aviso: sel.id }),
+      verConsulta: s.consulta && !!sel, cerrarConsulta: () => this.setState({ consulta: false }),
+      yaPendiente: !!sel && sel.consulta === 'pendiente', puedeConsultar: !!sel && !sel.consulta,
+      mensaje: s.mensaje, onMensaje: e => this.setState({ mensaje: e.target.value }),
+      consiento: s.consiento, onConsiento: e => this.setState({ consiento: e.target.checked, err: false }),
+      errConsulta: s.err,
+      enviarConsulta: e => {
+        e.preventDefault();
+        if (!s.consiento) { this.setState({ err: true }); return; }
+        mutar(dd => { const x = dd.avisos.find(k => k.id === sel.id); x.consulta = 'pendiente'; x.enviada = '22/10/2026'; return dd; });
+        this.setState({ consulta: false });
+        app.aviso('Consulta enviada. Te avisamos por correo cuando el publicante responda.');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorExportarReporte
+    participant sv as sv:«Service»<br/>ServicioExportarReporte
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant r as r:Reporte
+    participant pdDao as pdDao:«Repository»<br/>PrediccionDao
+    participant p as p:Prediccion
+    Note over UI: UI recibe del actor: ids de resultados +<br/>formato
+    UI->>+c: exportar(ids : Integer[*], formato :<br/>String)
+    c->>+sv: exportar(ids : Integer[*], formato :<br/>String)
+    sv->>+usuarioLogueado: habilitaFormato(formato : String)
+    usuarioLogueado->>+cuenta: habilitaFormato(formato : String)
+    cuenta->>+planVigente: getFormatosHabilitados()
+    planVigente-->>-cuenta: «formatosHabilitados : String[*]»
+    cuenta-->>-usuarioLogueado: «habilitado : Boolean»
+    usuarioLogueado-->>-sv: «habilitado : Boolean»
+    opt habilitado == true
+        sv->>r: create(formato : String)
+        loop Para cada id en ids
+            sv->>+pdDao: getOne(id : Integer)
+            pdDao-->>-sv: «p : Prediccion»
+            sv->>+p: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+            p-->>-sv: «accesible : Boolean»
+            opt accesible == true
+                sv->>r: agregarResultado(p : Prediccion)
+            end
+        end
+        sv->>+r: generarArchivo()
+        r-->>-sv: «archivo : String»
+    end
+    sv-->>-c: «archivo : String»
+    c-->>-UI: «archivo : String»
+    Note over UI: UI muestra al actor: archivo para<br/>descargar, o los formatos habilitados<br/>del plan

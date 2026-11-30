@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarCampania
+    participant sv as sv:«Service»<br/>ServicioRegistrarCampania
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cuenta as cuenta:Cuenta
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarCampania()
+    c->>+sv: confirmarCampania()
+    sv->>caDao: save(nuevaCampania : Campania)
+    sv->>cuenta: registrarAltaCampania(cicloAgricola :<br/>String)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: idCampania + estado<br/>"En planificación"

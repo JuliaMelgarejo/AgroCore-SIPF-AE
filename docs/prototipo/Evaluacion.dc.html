@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluar la viabilidad de un alquiler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <button type="button" onClick="{{ volver }}" style="font: inherit; align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Volver al aviso</button>
+  <header style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 14px; color: #7A5230">CUU20 · evaluación lote por lote con la misma predicción que usás en tus campañas</span>
+    <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">¿Conviene alquilar «{{ aviso.titulo }}»?</h1>
+    <span style="color: #5B6357">{{ aviso.sau }} ha útiles · {{ aviso.precio }} · {{ aviso.zona }}</span>
+  </header>
+
+  <sc-if value="{{ bloqueo }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="Ya usaste tu predicción rápida" texto="En el plan Plano, evaluar un alquiler consume la única predicción rápida de la cuenta (RN25). Con un plan pago evaluás todos los campos que quieras y la evaluación se guarda en la campaña." accionTexto="{{ verPlanesTexto }}" secundariaTexto="" alAccion="{{ irPlan }}" hint-size="100%,200px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ puedeEvaluar }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <section aria-labelledby="t-dest" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <sc-if value="{{ esPago }}" hint-placeholder-val="{{ true }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600; flex: 1 1 260px"><span id="t-dest">Campaña de destino</span>
+            <select value="{{ campana }}" onChange="{{ onCampana }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcCampanas }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select>
+          </label>
+          <span style="flex: 2 1 320px; font-size: 14px; color: #5B6357">El establecimiento candidato y sus planificaciones quedan guardados en esta campaña para comparar candidatos (CUU17 4a).</span>
+        </sc-if>
+        <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}">
+          <p id="t-dest" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5E7B8; color: #7A5A0C; flex: 1 1 100%">Plan Plano: la evaluación se hace sin campaña, no se guarda y consume tu única predicción rápida aunque el campo tenga varios lotes (RN25, CUU20 2a).</p>
+        </sc-if>
+        <button type="button" onClick="{{ fueraDelSistema }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px dashed #7A5230; border-radius: 10px; background: transparent; color: #7A5230; cursor: pointer">¿El campo no está publicado? Delimitalo vos (CUU20 1a)</button>
+      </section>
+
+      <section aria-labelledby="t-sup" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <h2 id="t-sup" style="margin: 0; font-size: 16px">Supuestos económicos y alquiler</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Precio de venta (USD/t)</span><input type="number" value="{{ P }}" onChange="{{ onP }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos de comerc. (%)</span><input type="number" value="{{ gp }}" onChange="{{ onGp }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos por t (USD/t)</span><input type="number" value="{{ gt }}" onChange="{{ onGt }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Costos directos (USD/ha)</span><input type="number" value="{{ CD }}" onChange="{{ onCD }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #EBDDCB; color: #3A2A1C">
+          <strong>Alquiler:</strong>
+          <span>{{ conversion }}</span>
+          <button type="button" onClick="{{ alternarSinPrecio }}" style="font: inherit; font-size: 13px; margin-left: auto; min-height: 36px; padding: 0 10px; border: 1px dashed #7A5230; border-radius: 8px; background: transparent; color: #6A4527; cursor: pointer">Demo: {{ textoSinPrecio }}</button>
+        </div>
+        <sc-if value="{{ pidePrecio }}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; max-width: 360px"><span>No hay precio de soja de la posición de pago ni pizarra del día. Ingresá el precio de conversión (USD/t) · CUU20 4a</span><input type="number" value="{{ precioConv }}" onChange="{{ onPrecioConv }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        </sc-if>
+      </section>
+
+      <section aria-labelledby="t-lot" style="display: flex; flex-direction: column; gap: 10px">
+        <h2 id="t-lot" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Planificación de los lotes agrícolas</h2>
+        <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px">
+            <thead><tr style="text-align: left; color: #5B6357; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 10px 14px">Lote</th><th scope="col" style="padding: 10px">Del aviso</th><th scope="col" style="padding: 10px">Cultivar</th><th scope="col" style="padding: 10px">Siembra</th><th scope="col" style="padding: 10px">Densidad</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ lotes }}" as="l" hint-placeholder-count="3">
+                <tr style="border-top: 1px solid #E2E6DC">
+                  <td style="padding: 8px 14px; font-weight: 600">{{ l.n }} · {{ l.sup }} ha</td>
+                  <td style="padding: 8px 10px; color: #5B6357">{{ l.apt }} · antecesor {{ l.ant }} · IP {{ l.ip }}</td>
+                  <td style="padding: 8px 10px"><select value="{{ l.cultivar }}" onChange="{{ l.onCultivar }}" aria-label="{{ l.ariaCultivar }}" style="font: inherit; min-height: 40px; padding: 0 6px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"><sc-for list="{{ cultivares }}" as="c" hint-placeholder-count="2"><option value="{{ c }}">{{ c }}</option></sc-for></select></td>
+                  <td style="padding: 8px 10px"><input type="date" value="{{ l.fecha }}" onChange="{{ l.onFecha }}" aria-label="{{ l.ariaFecha }}" style="font: inherit; min-height: 40px; padding: 0 6px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></td>
+                  <td style="padding: 8px 10px"><input type="number" value="{{ l.dens }}" onChange="{{ l.onDens }}" aria-label="{{ l.ariaDens }}" style="font: inherit; width: 110px; min-height: 40px; padding: 0 6px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; justify-content: flex-end">
+          <button type="button" onClick="{{ evaluar }}" style="font: inherit; font-weight: 600; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #2E6B37; color: #FFFFFF; cursor: pointer">{{ textoEvaluar }}</button>
+        </div>
+      </section>
+
+      <sc-if value="{{ calculando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Obteniendo una predicción por lote…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+
+      <sc-if value="{{ hayResultado }}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="t-res" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="{{ cajaConclusion }}">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B53A">Resultado de la evaluación</span>
+            <h2 id="t-res" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ conclusion }}</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px"><span>Margen bruto total P50 <strong>{{ total }}</strong></span><span>Por ha útil <strong>{{ porHa }}</strong></span><span>Rendimiento de indiferencia <strong>{{ rindTxt }}</strong></span></div>
+            <span style="font-size: 14px; color: #D9E4D5">{{ nota }}</span>
+          </div>
+          <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px">
+              <thead><tr style="text-align: left; color: #5B6357; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 10px 14px">Lote</th><th scope="col" style="padding: 10px; text-align: right">P10</th><th scope="col" style="padding: 10px; text-align: right">P50</th><th scope="col" style="padding: 10px; text-align: right">P90</th><th scope="col" style="padding: 10px; text-align: right">Margen P50/ha</th><th scope="col" style="padding: 10px; text-align: right">Margen P50 total</th><th scope="col" style="padding: 10px 14px">Riesgo</th></tr></thead>
+              <tbody><sc-for list="{{ resultado }}" as="r" hint-placeholder-count="3"><tr style="border-top: 1px solid #E2E6DC"><td style="padding: 10px 14px; font-weight: 600">{{ r.n }}</td><td style="padding: 10px; text-align: right">{{ r.p10 }}</td><td style="padding: 10px; text-align: right">{{ r.p50 }}</td><td style="padding: 10px; text-align: right">{{ r.p90 }}</td><td style="{{ r.estiloMb }}">{{ r.mb }}</td><td style="padding: 10px; text-align: right">{{ r.total }}</td><td style="{{ r.estiloRiesgo }}">{{ r.riesgo }}</td></tr></sc-for></tbody>
+            </table>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center">
+            <span style="font-size: 14px; color: #5B6357">{{ guardadoTexto }}</span>
+            <sc-if value="{{ esPago }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ loAlquile }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #7A5230; border-radius: 10px; background: transparent; color: #7A5230; font-weight: 600; cursor: pointer">Lo alquilé: pasarlo a mi cuenta</button></sc-if>
+            <sc-if value="{{ esPlano }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ irPlan }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; font-weight: 600; cursor: pointer">Guardar evaluaciones con un plan pago</button></sc-if>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: #5B6357">Rendimientos de ejemplo estimados a partir del Índice de Productividad; el prototipo no ejecuta el modelo. Márgenes con RN14 y RN15.</p>
+        </section>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verConfirmarRapida }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="t-cr" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-cr" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">¿Usar tu predicción rápida?</h2>
+        <p style="margin: 0">El plan Plano incluye una sola. Esta evaluación la consume aunque el campo tenga {{ cantLotes }} lotes, y el resultado no se guarda.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cancelarRapida }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Todavía no</button>
+          <button type="button" onClick="{{ confirmarRapida }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Usar y evaluar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1300}}'>
+const CULT = { 'Soja': ['Pampa 46 (GM IV corto)', 'Pampa 52 (GM V)'], 'Maíz': ['Litoral 125', 'Litoral 118'], 'Trigo': ['Austral 7', 'Austral 9'] };
+const DENS = { 'Soja': 320000, 'Maíz': 75000, 'Trigo': 280 };
+function rinde(esp, ip) {
+  const r = v => Math.round(v / 50) * 50;
+  if (esp === 'Maíz') { const p50 = r(4000 + 60 * ip); return [p50 - 1300, p50, p50 + 1200]; }
+  if (esp === 'Trigo') { const p50 = r(1200 + 32 * ip); return [p50 - 600, p50, p50 + 600]; }
+  const p50 = r(1550 + 27.5 * ip); return [p50 - 700, p50, p50 + 600];
+}
+function mb(R, s) { const t = R / 1000; return t * s.P * (1 - s.gp) - t * s.gt - s.CD - s.CA; }
+function rind(s) { return (s.CD + s.CA) / (s.P * (1 - s.gp) - s.gt) * 1000; }
+function usd(n) { return (n < 0 ? '−' : '') + 'USD ' + Math.round(Math.abs(n)).toLocaleString('es-AR'); }
+function kg(n) { return Math.round(n).toLocaleString('es-AR'); }
+
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: { aviso: 'a1' }, rapidaUsada: false,
+    caps: { pago: true, titular: true },
+    datos: {
+      avisos: [{ id: 'a1', titulo: 'Campo agrícola en Chañar Ladeado', zona: 'Caseros, Santa Fe', sau: 172, precio: 12, unidad: 'qq soja/ha', lotes: [['A', 64, 'Agrícola', 'Maíz', 78], ['B', 58, 'Agrícola', 'Soja', 74], ['C', 50, 'Agrícola', 'Soja', 66]] }],
+      planificaciones: [{ campana: 'c1', sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0 } }],
+      candidatos: []
+    },
+    vista: { campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', activa: true, congelada: false }, { id: 'c2', nombre: 'Maíz temprano 2026/27', especie: 'Maíz', activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}, usarRapida: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = (props.app && props.app.params) || {};
+    this.state = { campana: p.campana || '', sup: null, lotes: {}, fase: p.ver ? 'resultado' : 'datos', sinPrecio: false, precioConv: '', confirmar: false, fueraOk: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = app.datos;
+    const caps = app.caps;
+    const pr = app.params || {};
+    const esPlano = !caps.pago;
+    const fuera = pr.resultado && pr.resultado.tipo === 'establecimiento';
+    const aviso = fuera ? { id: 'fuera', titulo: pr.resultado.nombre || 'Campo ofrecido por fuera del sistema', zona: 'contorno delimitado por vos', sau: pr.resultado.sup, precio: 330, unidad: 'USD/ha', lotes: [['único', pr.resultado.sup, 'Agrícola', 'sin dato', 70]] } : (d.avisos.find(x => x.id === pr.aviso) || d.avisos[0]);
+    const activas = app.vista.campanas.filter(c => c.activa && !c.congelada && ['Soja', 'Maíz', 'Trigo'].indexOf(c.especie) >= 0);
+    const camp = activas.find(c => c.id === s.campana) || activas[0];
+    const especie = esPlano ? 'Soja' : (camp ? camp.especie : 'Soja');
+    const ref = d.planificaciones.find(p => camp && p.campana === camp.id && p.sup_);
+    const base = s.sup || (ref ? { P: ref.sup_.P, gp: Math.round(ref.sup_.gp * 100), gt: ref.sup_.gt, CD: ref.sup_.CD } : { P: 300, gp: 8, gt: 12, CD: 420 });
+    const setS = c => this.setState({ sup: Object.assign({}, base, c), fase: s.fase === 'resultado' ? 'datos' : s.fase });
+    const precioSoja = s.sinPrecio ? (+s.precioConv || 0) : 300;
+    const CA = aviso.unidad === 'USD/ha' ? aviso.precio : aviso.precio / 10 * precioSoja;
+    const sup = { P: +base.P, gp: (+base.gp) / 100, gt: +base.gt, CD: +base.CD, CA };
+    const agricolas = aviso.lotes.filter(l => l[2] === 'Agrícola');
+    const cult = CULT[especie] || CULT.Soja;
+    const lotes = agricolas.map(l => {
+      const x = s.lotes[l[0]] || {};
+      const up = c => this.setState({ lotes: Object.assign({}, s.lotes, { [l[0]]: Object.assign({}, x, c) }), fase: s.fase === 'resultado' ? 'datos' : s.fase });
+      return { n: 'Lote ' + l[0], sup: l[1], apt: l[2], ant: l[3], ip: l[4], cultivar: x.cultivar || cult[0], fecha: x.fecha || (especie === 'Trigo' ? '2027-06-05' : especie === 'Maíz' ? '2027-09-20' : '2027-11-05'), dens: x.dens || DENS[especie],
+        ariaCultivar: 'Cultivar del lote ' + l[0], ariaFecha: 'Fecha de siembra del lote ' + l[0], ariaDens: 'Densidad del lote ' + l[0],
+        onCultivar: e => up({ cultivar: e.target.value }), onFecha: e => up({ fecha: e.target.value }), onDens: e => up({ dens: e.target.value }) };
+    });
+    const ri = rind(sup);
+    const filas = agricolas.map(l => { const r = rinde(especie, l[4]); const m = mb(r[1], sup); return { n: 'Lote ' + l[0] + ' · ' + l[1] + ' ha', r, m, tot: m * l[1], riesgo: r[0] < ri }; });
+    const total = filas.reduce((t, f) => t + f.tot, 0);
+    const porHa = total / aviso.sau;
+    const enRiesgo = filas.filter(f => f.riesgo).length;
+    const conclusion = total < 0 ? 'Margen bruto negativo con estos supuestos' : enRiesgo === 0 ? 'Viable: todos los lotes superan la indiferencia aun en P10' : 'Viable en P50, con riesgo en ' + enRiesgo + ' de ' + filas.length + ' lotes';
+    const nota = total < 0 ? 'Es un resultado válido (CUU20 6b): con estos supuestos el alquiler no cubre los costos. Probá otro precio o negociá el alquiler.' : enRiesgo ? 'En los lotes marcados, el P10 queda por debajo del rendimiento de indiferencia: en un año malo el margen sería negativo.' : 'Incluso en el escenario bajo (P10) el margen es positivo.';
+    const bloqueo = esPlano && app.rapidaUsada && s.fase !== 'resultado';
+    const evaluarYa = () => {
+      this.setState({ fase: 'calculando', confirmar: false });
+      this.t = setTimeout(() => {
+        this.setState({ fase: 'resultado' });
+        if (esPlano) app.usarRapida();
+        else app.mutar(dd => { dd.candidatos = (dd.candidatos || []).filter(k => !(k.campana === camp.id && k.aviso === aviso.id)); dd.candidatos.push({ campana: camp.id, aviso: aviso.id, nombre: aviso.titulo, mbTotal: Math.round(total), mbHa: Math.round(porHa), riesgo: enRiesgo, fecha: '22/10/2026' }); return dd; });
+      }, 1300);
+    };
+    return {
+      aviso: { titulo: aviso.titulo, sau: aviso.sau, precio: aviso.precio + ' ' + aviso.unidad, zona: aviso.zona },
+      volver: () => app.go('alquileres', fuera ? {} : { aviso: aviso.id }),
+      bloqueo, puedeEvaluar: !bloqueo, verPlanesTexto: caps.titular ? 'Ver planes' : '', irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      esPago: !esPlano, esPlano,
+      campana: camp ? camp.id : '', opcCampanas: activas.map(c => ({ v: c.id, t: c.nombre })), onCampana: e => this.setState({ campana: e.target.value, sup: null, fase: 'datos' }),
+      fueraDelSistema: () => app.go('poligono', { tipo: 'establecimiento', borrador: { nombre: 'Campo ofrecido por fuera del sistema', localidad: '' }, volver: 'evaluar' }),
+      P: base.P, gp: base.gp, gt: base.gt, CD: base.CD,
+      onP: e => setS({ P: e.target.value }), onGp: e => setS({ gp: e.target.value }), onGt: e => setS({ gt: e.target.value }), onCD: e => setS({ CD: e.target.value }),
+      conversion: aviso.unidad === 'USD/ha' ? 'USD ' + aviso.precio + '/ha según el aviso.' : (s.sinPrecio && !s.precioConv ? aviso.precio + ' qq de soja/ha: falta el precio de conversión.' : aviso.precio + ' qq/ha × 100 kg × USD ' + precioSoja + '/t ' + (s.sinPrecio ? '(precio informado por vos)' : '(futuro soja de la posición de pago, A3 Mercados 12/10)') + ' = USD ' + Math.round(CA) + '/ha · RN13'),
+      textoSinPrecio: s.sinPrecio ? 'con precio de soja disponible' : 'sin precio de soja',
+      alternarSinPrecio: () => this.setState({ sinPrecio: !s.sinPrecio, fase: 'datos' }),
+      pidePrecio: s.sinPrecio && aviso.unidad !== 'USD/ha', precioConv: s.precioConv, onPrecioConv: e => this.setState({ precioConv: e.target.value }),
+      lotes, cultivares: cult,
+      textoEvaluar: esPlano ? 'Evaluar con mi predicción rápida' : 'Evaluar viabilidad',
+      evaluar: () => {
+        if (s.sinPrecio && aviso.unidad !== 'USD/ha' && !(+s.precioConv > 0)) { app.aviso('Ingresá el precio de conversión de la soja.', 'error'); return; }
+        if (esPlano) { this.setState({ confirmar: true }); return; }
+        evaluarYa();
+      },
+      verConfirmarRapida: s.confirmar, cantLotes: agricolas.length, cancelarRapida: () => this.setState({ confirmar: false }), confirmarRapida: evaluarYa,
+      calculando: s.fase === 'calculando', tres: 3,
+      hayResultado: s.fase === 'resultado',
+      cajaConclusion: 'display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 16px; color: #FFFFFF; background: ' + (total < 0 ? '#6B2E1E' : '#133019'),
+      conclusion, nota, total: usd(total), porHa: usd(porHa), rindTxt: kg(ri) + ' kg/ha',
+      resultado: filas.map(f => ({ n: f.n, p10: kg(f.r[0]), p50: kg(f.r[1]), p90: kg(f.r[2]), mb: usd(f.m), total: usd(f.tot), riesgo: f.riesgo ? 'P10 bajo la indiferencia' : 'Bajo',
+        estiloMb: 'padding: 10px; text-align: right; font-weight: 600; color: ' + (f.m < 0 ? '#A4442A' : '#1C2419'),
+        estiloRiesgo: 'padding: 10px 14px; font-weight: 600; color: ' + (f.riesgo ? '#A4442A' : '#24502B') })),
+      guardadoTexto: esPlano ? 'No se guardó: el plan Plano no guarda evaluaciones (RN26).' : 'Guardado en «' + (camp ? camp.nombre : '') + '» como establecimiento candidato.',
+      loAlquile: () => {
+        app.mutar(dd => { dd.establecimientos.push({ id: 'e' + Date.now(), nombre: aviso.titulo.replace('Campo agrícola en ', '') + ' (alquilado)', localidad: aviso.zona, sup: aviso.sau, sau: aviso.sau, lotes: [], destino: 'Alquilado para la campaña' }); return dd; });
+        app.aviso('El establecimiento pasó a tu cuenta; sus planificaciones siguen en la campaña para el seguimiento (CUU20 6c).');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

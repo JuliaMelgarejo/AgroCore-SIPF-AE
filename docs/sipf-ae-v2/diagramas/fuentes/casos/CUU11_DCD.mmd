@@ -1,0 +1,57 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarAnalisisSuelo {
+      +iniciarAnalisis(idLote : Integer, fecha : Date, procedencia : String) AnalisisSuelo
+      +agregarHorizonte(desde : Real, hasta : Real, mediciones : String) Boolean
+      +confirmarAnalisis() String
+    }
+    class ServicioRegistrarAnalisisSuelo {
+      <<Service>>
+      -an : AnalisisSuelo
+      +iniciarAnalisis(idLote : Integer, fecha : Date, procedencia : String) AnalisisSuelo
+      +agregarHorizonte(desde : Real, hasta : Real, mediciones : String) Boolean
+      +confirmarAnalisis() String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class LoteDao {
+      <<Repository>>
+      +getOne(idLote : Integer) Lote
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+    }
+    class AnalisisSuelo {
+      -idAnalisis : Integer = QQ@Id @GeneratedValueQQ
+      +create(fecha : Date, procedencia : String, lt : Lote)
+      +agregarHorizonte(desde : Real, hasta : Real, mediciones : String) Boolean
+    }
+    class HorizonteSuelo {
+      -idHorizonte : Integer = QQ@Id @GeneratedValueQQ
+      +create(desde : Real, hasta : Real, mediciones : String)
+      +validarRangos() Boolean
+    }
+    class AnalisisSueloDao {
+      <<Repository>>
+      +save(an : AnalisisSuelo)
+    }
+    ControladorRegistrarAnalisisSuelo "1" --> "1" ServicioRegistrarAnalisisSuelo : -servicio
+    ServicioRegistrarAnalisisSuelo "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioRegistrarAnalisisSuelo "*" --> "0..1" LoteDao : -lDao
+    ServicioRegistrarAnalisisSuelo "*" --> "0..1" Lote : -lt
+    ServicioRegistrarAnalisisSuelo "*" --> "0..1" AnalisisSuelo : -an
+    AnalisisSuelo "*" --> "0..1" HorizonteSuelo : -hz
+    ServicioRegistrarAnalisisSuelo "*" --> "0..1" AnalisisSueloDao : -aDao

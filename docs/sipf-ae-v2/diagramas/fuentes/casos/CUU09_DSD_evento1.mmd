@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarLote
+    participant sv as sv:«Service»<br/>ServicioRegistrarLote
+    participant eDao as eDao:«Repository»<br/>EstablecimientoDao
+    participant est as est:Establecimiento
+    participant nuevoLote as nuevoLote:Lote
+    participant cartas as cartas:«Adapter»<br/>ProveedorCartasSuelo
+    participant suelo as suelo:«Adapter»<br/>ProveedorSuelo
+    Note over UI: UI recibe del actor: idEstablecimiento +<br/>nombre + aptitud + antecesor + contorno<br/>(obtenido mediante CUU38)
+    UI->>+c: ingresarLote(idEstablecimiento :<br/>Integer, nombre : String, aptitud :<br/>String, antecesor : String, contorno :<br/>Poligono)
+    c->>+sv: ingresarLote(idEstablecimiento :<br/>Integer, nombre : String, aptitud :<br/>String, antecesor : String, contorno :<br/>Poligono)
+    sv->>+eDao: getOne(idEstablecimiento : Integer)
+    eDao-->>-sv: «est : Establecimiento»
+    sv->>+est: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    est-->>-sv: «accesible : Boolean»
+    opt accesible == true
+        sv->>nuevoLote: create(nombre : String, aptitud :<br/>String, antecesor : String, contorno :<br/>Poligono, est : Establecimiento)
+        sv->>+cartas: calcularIndiceProductividad(contorno :<br/>Poligono)
+        cartas-->>-sv: «ip : Real»
+        Note over cartas: ip = suma(IP de cada unidad cartográfica<br/>x superficie de intersección) /<br/>superficie del lote, NULL si no hay<br/>cobertura
+        sv->>nuevoLote: setIndiceProductividad(ip : Real, origen<br/>: String)
+        sv->>+suelo: obtenerPropiedades(latitud : Real,<br/>longitud : Real)
+        suelo-->>-sv: «propiedades : String»
+    end
+    sv-->>-c: «nuevoLote : Lote»
+    c-->>-UI: «nuevoLote : Lote»
+    Note over UI: UI muestra al actor: lote + superficieHa<br/>+ indiceProductividad con su origen<br/>(INTA o sin cobertura) + referencias de<br/>suelo

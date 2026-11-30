@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Seguimiento de la campaña</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <dc-import name="CampanaCabecera" app="{{ app }}" tab="seguimiento" hint-size="100%,190px"></dc-import>
+
+  <sc-if value="{{ sinPlan }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="El seguimiento diario requiere un plan pago" texto="Con Básico, Profesional o Empresarial, las campañas en curso se actualizan todos los días y recibís alertas por correo (RN12, CUU34 2a)." accionTexto="{{ verPlanesTexto }}" secundariaTexto="" alAccion="{{ irPlan }}" hint-size="100%,190px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ detenido }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E7EBF0; color: #3E5C76">{{ detenidoTexto }}</p></sc-if>
+  <sc-if value="{{ sinSiembra }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Vacio" titulo="El seguimiento empieza con la siembra" texto="Cuando registres la siembra de un lote, la campaña pasa a En curso y el sistema actualiza todos los días el clima, la etapa fenológica, el rendimiento reestimado y el margen (CUU34 2b)." accionTexto="{{ textoIrSiembra }}" alAccion="{{ irSiembra }}" hint-size="100%,360px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Actualizando el seguimiento…" cantidad="{{ tres }}" hint-size="100%,260px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar el seguimiento" texto="Se muestran los últimos datos disponibles cuando la conexión vuelva." detalle="Última actualización correcta: hoy 05:00." alReintentar="{{ reintentar }}" hint-size="100%,200px"></dc-import></sc-if>
+
+  <sc-if value="{{ normal }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+        <div role="tablist" aria-label="Lotes en seguimiento" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ selLotes }}" as="l" hint-placeholder-count="2">
+            <button type="button" role="tab" aria-selected="{{ l.sel }}" onClick="{{ l.elegir }}" style="{{ l.estilo }}">{{ l.texto }}<sc-if value="{{ l.alerta }}" hint-placeholder-val="{{ false }}"><span aria-label="con alertas" style="display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 4px; background: #A4442A"></span></sc-if></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirAplicacion }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Registrar aplicación</button></sc-if>
+          <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirObservacion }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar observación</button></sc-if>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">{{ titulo }}</h2>
+        <span style="font-size: 13px; color: #5B6357">{{ subtitulo }}</span>
+      </div>
+
+      <sc-for list="{{ alertas }}" as="a" hint-placeholder-count="1">
+        <div role="alert" style="{{ a.caja }}">
+          <span aria-hidden="true" style="{{ a.icono }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><strong>{{ a.tipo }}</strong><span style="font-size: 14px">{{ a.detalle }}</span><span style="font-size: 12px; color: #5B6357">Detectada el {{ a.fecha }} · enviada por correo a los usuarios de la cuenta</span></span>
+        </div>
+      </sc-for>
+
+      <section aria-labelledby="t-etapa" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><h3 id="t-etapa" style="margin: 0; font-size: 16px">Etapa fenológica</h3><span style="font-size: 13px; color: #5B6357">Estimada por grados día · {{ etapaFuente }}</span></div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px">
+          <sc-for list="{{ etapas }}" as="e" hint-placeholder-count="6">
+            <li aria-current="{{ e.actual }}" style="{{ e.caja }}"><span style="font-weight: 700">{{ e.nombre }}</span><span style="font-size: 12px">{{ e.fecha }}</span></li>
+          </sc-for>
+        </ol>
+      </section>
+
+      <section aria-label="Indicadores del lote" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <span style="font-size: 13px; color: #5B6357">Lluvia acumulada desde la siembra</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ lluvia }} mm</span>
+          <div style="display: flex; flex-direction: column; gap: 4px" aria-hidden="true">
+            <div style="height: 10px; border-radius: 5px; background: #E7EBE3; overflow: hidden"><div style="{{ barraLluvia }}"></div></div>
+            <div style="height: 10px; border-radius: 5px; background: #E7EBE3; overflow: hidden"><div style="{{ barraNormal }}"></div></div>
+          </div>
+          <span style="{{ estiloLluvia }}">{{ lluviaTexto }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <span style="font-size: 13px; color: #5B6357">Rendimiento reestimado</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ rReest }}</span>
+          <span style="font-size: 14px">{{ rReestTexto }}</span>
+          <span style="font-size: 12px; color: #5B6357">Se reestima al cambiar la etapa fenológica (RN12).</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <span style="font-size: 13px; color: #5B6357">Margen bruto actualizado</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ mbAct }}</span>
+          <span style="font-size: 14px">{{ mbActTexto }}</span>
+        </div>
+        <div style="{{ cajaIndif }}">
+          <span style="font-size: 13px; color: #5B6357">Precio de indiferencia</span>
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ pInd }}</span>
+          <span style="font-size: 14px">{{ pIndTexto }}</span>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="t-fuentes" style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h3 id="t-fuentes" style="margin: 0; font-size: 16px">Último dato de cada fuente</h3>
+          <sc-for list="{{ fuentes }}" as="f" hint-placeholder-count="4">
+            <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1EA"><span>{{ f.nombre }} · {{ f.dato }}</span><span style="{{ f.estilo }}">{{ f.texto }}</span></div>
+          </sc-for>
+        </section>
+        <section aria-labelledby="t-reg" style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h3 id="t-reg" style="margin: 0; font-size: 16px">Registros de campo</h3>
+          <sc-if value="{{ sinRegistros }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5B6357">Todavía no hay observaciones ni aplicaciones en este lote.</p></sc-if>
+          <sc-for list="{{ registros }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1EA"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ r.titulo }}</span><span style="color: #5B6357">{{ r.detalle }}</span></span><span style="color: #5B6357; white-space: nowrap">{{ r.fecha }}</span></div>
+          </sc-for>
+        </section>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #5B6357">Datos de ejemplo. La actualización real la ejecuta el temporizador diario (CUU33).</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verObs }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-obs" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <form onSubmit="{{ guardarObs }}" style="width: 100%; max-width: 520px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-obs" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Observación de campo · {{ titulo }}</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">CUU35 · el dato observado reemplaza al estimado y el seguimiento se recalcula.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fecha</span><input type="date" value="{{ oFecha }}" onChange="{{ onOFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Qué observaste</span><select value="{{ oTipo }}" onChange="{{ onOTipo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="lluvia">Lluvia</option><option value="etapa">Etapa fenológica</option></select></label>
+          <sc-if value="{{ oEsLluvia }}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Lluvia (mm)</span><input type="number" value="{{ oMm }}" onChange="{{ onOMm }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label></sc-if>
+          <sc-if value="{{ oEsEtapa }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Etapa observada</span><select value="{{ oEtapa }}" onChange="{{ onOEtapa }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ opcEtapas }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select></label></sc-if>
+        </div>
+        <sc-if value="{{ oError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ oErrorTexto }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verApl }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-apl" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <form onSubmit="{{ guardarApl }}" style="width: 100%; max-width: 560px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-apl" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Aplicación de insumos · {{ titulo }}</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">CUU14 · se registra en la planificación del lote.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; grid-column: 1 / -1"><span>Insumo</span><select value="{{ aInsumo }}" onChange="{{ onAInsumo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Elegí un insumo del catálogo</option><option>Glifosato 62 %</option><option>Atrazina 90 %</option><option>Urea</option><option>Fosfato monoamónico</option><option>Fosfato diamónico</option><option>Fungicida triazol + estrobilurina</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fecha</span><input type="date" value="{{ aFecha }}" onChange="{{ onAFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Dosis por ha</span><input type="number" value="{{ aDosis }}" onChange="{{ onADosis }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Unidad</span><select value="{{ aUnidad }}" onChange="{{ onAUnidad }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="kg/ha">kg/ha</option><option value="l/ha">l/ha</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Costo (USD/ha)</span><input type="number" value="{{ aCosto }}" onChange="{{ onACosto }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        </div>
+        <sc-if value="{{ aError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ aErrorTexto }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Registrar aplicación</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1300}}'>
+const ESCALA = { 'Maíz': ['VE', 'V4', 'V8', 'V9', 'V12', 'VT', 'R1', 'R3', 'R6'], 'Trigo': ['Macollaje', 'Encañazón', 'Espigazón', 'Antesis', 'Llenado', 'Madurez'], 'Soja': ['VE', 'V3', 'R1', 'R3', 'R5', 'R7', 'R8'], 'Girasol': ['VE', 'V6', 'R1', 'R5', 'R9'] };
+function mb(R, s, P) { const t = R / 1000; return t * P * (1 - s.gp) - t * s.gt - s.CD - s.CA; }
+function pind(R, s) { return ((s.CD + s.CA) / (R / 1000) + s.gt) / (1 - s.gp); }
+function usd(n) { return (n < 0 ? '−' : '') + 'USD ' + Math.round(Math.abs(n)).toLocaleString('es-AR'); }
+function kg(n) { return Math.round(n).toLocaleString('es-AR') + ' kg/ha'; }
+function iso(t) { if (!t) return ''; const p = t.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; }
+function dmy(v) { if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: { id: 'c2', tab: 'seguimiento' },
+    caps: { pago: true, gestion: true, seguimiento: true, titular: true, formatos: ['PDF'] },
+    datos: {
+      lotes: [{ id: 'l3', nombre: 'Ruta 33', sup: 84 }, { id: 'l5', nombre: 'Norte', sup: 120 }],
+      planificaciones: [
+        { id: 'p3', campana: 'c2', lote: 'l3', cultivar: 'Litoral 125', siembra: '18/09/2026', sup: 84, version: 1, sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 0 } },
+        { id: 'p4', campana: 'c2', lote: 'l5', cultivar: 'Litoral 125', siembra: '20/09/2026', sup: 120, version: 1, sup_: { P: 175, gp: 0.10, gt: 15, CD: 690, CA: 380 } }
+      ],
+      predicciones: [{ id: 'pr4', plan: 'p3', p50: 8400, version: 1 }, { id: 'pr5', plan: 'p4', p50: 8900, version: 1 }],
+      seguimiento: {
+        p3: { etapa: 'V8', desde: '20/10/2026', etapas: [['VE', '25/09', 'hecha'], ['V4', '08/10', 'hecha'], ['V8', '20/10', 'actual'], ['VT', '≈ 28/11', 'futura'], ['R1', '≈ 03/12', 'futura'], ['R6', '≈ 10/02', 'futura']], lluvia: 86, normal: 142, rReest: 8100, mercado: 157, mercadoFuente: 'Pizarra maíz · BCR · 19/10' },
+        p4: { etapa: 'V9', desde: '21/10/2026', etapas: [['VE', '27/09', 'hecha'], ['V4', '10/10', 'hecha'], ['V9', '21/10', 'actual'], ['VT', '≈ 30/11', 'futura'], ['R1', '≈ 05/12', 'futura'], ['R6', '≈ 12/02', 'futura']], lluvia: 112, normal: 140, rReest: 8300, mercado: 157, mercadoFuente: 'Pizarra maíz · BCR · 19/10' }
+      },
+      alertas: [
+        { id: 'a1', tipo: 'Déficit hídrico', campana: 'c2', lote: 'Ruta 33', plan: 'p3', detalle: 'Lluvia acumulada 39 % por debajo de la normal desde la siembra.', fecha: '19/10/2026', grave: true },
+        { id: 'a3', tipo: 'Precio bajo el de indiferencia', campana: 'c2', lote: 'Norte', plan: 'p4', detalle: 'Maíz pizarra USD 157/t; precio de indiferencia USD 160/t.', fecha: '19/10/2026', grave: false }
+      ],
+      fuentes: [{ nombre: 'NASA POWER', dato: 'Clima observado', ultimo: '21/10/2026', estado: 'ok' }, { nombre: 'OpenWeather', dato: 'Pronóstico', ultimo: '22/10/2026', estado: 'ok' }, { nombre: 'BCR', dato: 'Precios pizarra', ultimo: '19/10/2026', estado: 'ok' }, { nombre: 'A3 Mercados', dato: 'Futuros', ultimo: '12/10/2026', estado: 'pendiente' }],
+      aplicaciones: [{ plan: 'p3', insumo: 'Atrazina 90 %', fecha: '20/09/2026', dosis: '1,5 kg/ha', costo: 9 }, { plan: 'p3', insumo: 'Urea', fecha: '15/10/2026', dosis: '150 kg/ha', costo: 98 }],
+      observaciones: [{ plan: 'p3', fecha: '16/10/2026', tipo: 'Lluvia', valor: '12 mm' }]
+    },
+    vista: { campanas: [{ id: 'c2', nombre: 'Maíz temprano 2026/27', especie: 'Maíz', ciclo: '2026/27', estado: 'En curso', lotes: ['l3', 'l5'], activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { planSel: '', modal: '', o: null, a: null, err: '', local: null };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = s.local && !this.props.app ? s.local : app.datos;
+    const mutar = fn => { if (this.props.app) app.mutar(fn); else this.setState({ local: fn(JSON.parse(JSON.stringify(d))) }); };
+    const caps = app.caps;
+    const id = (app.params && app.params.id) || 'c2';
+    const cv = app.vista.campanas.find(x => x.id === id) || app.vista.campanas[0];
+    const lote = lid => d.lotes.find(l => l.id === lid) || { nombre: lid, sup: 0 };
+    const planes = d.planificaciones.filter(p => p.campana === cv.id);
+    const sembrados = planes.filter(p => p.siembra && d.seguimiento[p.id]);
+    const activa = cv.activa && !cv.congelada;
+    const editable = activa && caps.seguimiento;
+    const p = sembrados.find(x => x.id === s.planSel) || sembrados[0];
+    const seg = p ? d.seguimiento[p.id] : null;
+    const modo = app.modo;
+    const base = !caps.seguimiento ? 'gate' : (!activa ? 'detenido' : (sembrados.length === 0 ? 'sin' : 'ok'));
+
+    const alertasPlan = p ? (d.alertas || []).filter(a => a.plan === p.id) : [];
+    const pred = p ? d.predicciones.filter(x => x.plan === p.id && x.version === p.version)[0] : null;
+    const sup = p && p.sup_ ? p.sup_ : null;
+    const etapas = seg ? seg.etapas.map(e => ({ nombre: e[0], fecha: e[1], actual: e[2] === 'actual' ? 'step' : 'false',
+      caja: 'display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; ' + (e[2] === 'actual' ? 'background: #2E6B37; color: #FFFFFF' : e[2] === 'hecha' ? 'background: #E1F0DC; color: #24502B' : 'background: #F6F7F3; color: #5B6357; border: 1px dashed #BAC1B2') })) : [];
+    const desvLluvia = seg ? (seg.lluvia - seg.normal) / seg.normal * 100 : 0;
+    const maxL = seg ? Math.max(seg.lluvia, seg.normal) : 1;
+    const pIndV = seg && sup ? pind(seg.rReest, sup) : 0;
+    const debajo = seg && sup ? seg.mercado < pIndV : false;
+    const obs = p ? (d.observaciones || []).filter(o => o.plan === p.id).map(o => ({ titulo: 'Observación · ' + o.tipo, detalle: o.valor + (o.tipo === 'Lluvia' ? ' (reemplaza la estimación de ese día)' : ''), fecha: o.fecha })) : [];
+    const apl = p ? (d.aplicaciones || []).filter(a => a.plan === p.id).map(a => ({ titulo: 'Aplicación · ' + a.insumo, detalle: a.dosis + ' · USD ' + a.costo + '/ha', fecha: a.fecha })) : [];
+    const registros = obs.concat(apl).sort((x, y) => iso(y.fecha).localeCompare(iso(x.fecha)));
+
+    const o = s.o || { fecha: '2026-10-22', tipo: 'lluvia', mm: '', etapa: seg ? seg.etapa : '' };
+    const setO = c => this.setState({ o: Object.assign({}, o, c), err: '' });
+    const a = s.a || { insumo: '', fecha: '2026-10-22', dosis: '', unidad: 'kg/ha', costo: '' };
+    const setA = c => this.setState({ a: Object.assign({}, a, c), err: '' });
+    const escala = ESCALA[cv.especie] || [];
+    const idxActual = seg ? escala.indexOf(seg.etapa === 'Llenado de grano' ? 'Llenado' : seg.etapa) : -1;
+
+    return {
+      app,
+      sinPlan: base === 'gate', verPlanesTexto: caps.titular ? 'Ver planes' : '', irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      detenido: base === 'detenido', detenidoTexto: cv.congelada ? 'El seguimiento está detenido mientras la campaña esté congelada (RN22).' : 'El seguimiento se detuvo al finalizar la campaña (CUU36).',
+      sinSiembra: base === 'sin' && modo === 'normal', textoIrSiembra: editable ? 'Registrar siembra' : '', irSiembra: () => app.go('campana', { id: cv.id, tab: 'planificacion' }),
+      cargando: base === 'ok' && modo === 'cargando', conError: base === 'ok' && modo === 'error', tres: 3,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      normal: base === 'ok' && (modo === 'normal' || modo === 'vacio'),
+      editable,
+      selLotes: sembrados.map(x => ({ texto: lote(x.lote).nombre, sel: x === p ? 'true' : 'false', alerta: (d.alertas || []).some(al => al.plan === x.id), elegir: () => this.setState({ planSel: x.id }),
+        estilo: 'font: inherit; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; ' + (x === p ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419') })),
+      titulo: p ? lote(p.lote).nombre + ' · ' + p.sup + ' ha' : '',
+      subtitulo: p ? p.cultivar + ' · sembrado el ' + p.siembra + ' · actualizado hoy 05:00' : '',
+      alertas: alertasPlan.map(al => ({ tipo: al.tipo, detalle: al.detalle, fecha: al.fecha,
+        caja: 'display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: ' + (al.grave ? '#F6DFD6' : '#F5E7B8'),
+        icono: 'flex: 0 0 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; color: ' + (al.grave ? '#A4442A' : '#7A5A0C') })),
+      etapaFuente: seg ? 'etapa actual desde el ' + seg.desde : '', etapas,
+      lluvia: seg ? seg.lluvia : 0,
+      barraLluvia: seg ? 'height: 100%; width: ' + Math.round(seg.lluvia / maxL * 100) + '%; background: #3E5C76' : '',
+      barraNormal: seg ? 'height: 100%; width: ' + Math.round(seg.normal / maxL * 100) + '%; background: #B9C6D2' : '',
+      lluviaTexto: seg ? 'Normal para el período: ' + seg.normal + ' mm (' + (desvLluvia >= 0 ? '+' : '−') + Math.abs(Math.round(desvLluvia)) + ' %). Barra oscura: observada; clara: normal.' : '',
+      estiloLluvia: 'font-size: 14px; color: ' + (desvLluvia < -30 ? '#A4442A' : '#2F3A2D'),
+      rReest: seg ? kg(seg.rReest) : '—',
+      rReestTexto: seg && pred ? 'Predicción al sembrar: P50 ' + kg(pred.p50) + ' (' + ((seg.rReest - pred.p50) / pred.p50 * 100 >= 0 ? '+' : '−') + Math.abs(Math.round((seg.rReest - pred.p50) / pred.p50 * 100)) + ' %).' : '',
+      mbAct: seg && sup ? usd(mb(seg.rReest, sup, seg.mercado)) + '/ha' : '—',
+      mbActTexto: seg && sup ? 'Con el rendimiento reestimado y ' + seg.mercadoFuente + ' (USD ' + seg.mercado + '/t).' : '',
+      pInd: seg && sup ? 'USD ' + Math.round(pIndV) + '/t' : '—',
+      pIndTexto: seg && sup ? (debajo ? 'El precio de mercado (USD ' + seg.mercado + '/t) está por debajo: el margen sería negativo.' : 'El precio de mercado (USD ' + seg.mercado + '/t) lo supera en USD ' + Math.round(seg.mercado - pIndV) + '/t.') : '',
+      cajaIndif: 'display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 1px solid ' + (debajo ? '#E2B5A6' : '#E2E6DC') + '; background: ' + (debajo ? '#F6DFD6' : '#FFFFFF'),
+      fuentes: (d.fuentes || []).map(f => ({ nombre: f.nombre, dato: f.dato, texto: f.estado === 'ok' ? f.ultimo : 'Último dato ' + f.ultimo + ' · sin respuesta el 19/10', estilo: 'white-space: nowrap; color: ' + (f.estado === 'ok' ? '#2F3A2D' : '#7A5A0C') + '; font-weight: ' + (f.estado === 'ok' ? '400' : '600') })),
+      registros, sinRegistros: registros.length === 0,
+      abrirObservacion: () => this.setState({ modal: 'obs', o: null, err: '' }),
+      abrirAplicacion: () => this.setState({ modal: 'apl', a: null, err: '' }),
+      cerrar: () => this.setState({ modal: '' }),
+      verObs: s.modal === 'obs', verApl: s.modal === 'apl',
+      oFecha: o.fecha, oTipo: o.tipo, oMm: o.mm, oEtapa: o.etapa, oEsLluvia: o.tipo === 'lluvia', oEsEtapa: o.tipo === 'etapa', opcEtapas: escala,
+      onOFecha: e => setO({ fecha: e.target.value }), onOTipo: e => setO({ tipo: e.target.value }), onOMm: e => setO({ mm: e.target.value }), onOEtapa: e => setO({ etapa: e.target.value }),
+      oError: s.modal === 'obs' && !!s.err, oErrorTexto: s.err,
+      guardarObs: e => {
+        e.preventDefault();
+        if (!o.fecha || o.fecha > '2026-10-22') { this.setState({ err: 'La fecha no puede ser futura (CUU35 2a).' }); return; }
+        if (o.fecha < iso(p.siembra)) { this.setState({ err: 'La fecha no puede ser anterior a la siembra (' + p.siembra + ').' }); return; }
+        if (o.tipo === 'lluvia' && !(+o.mm >= 0 && o.mm !== '')) { this.setState({ err: 'Indicá los milímetros de lluvia.' }); return; }
+        if (o.tipo === 'lluvia' && +o.mm > 300) { this.setState({ err: 'El valor supera el máximo admitido para un día (300 mm).' }); return; }
+        if (o.tipo === 'etapa' && escala.indexOf(o.etapa) < idxActual - 1) { this.setState({ err: 'La etapa no es coherente con la escala fenológica: es anterior a la etapa ya alcanzada.' }); return; }
+        mutar(dd => {
+          dd.observaciones.push({ plan: p.id, fecha: dmy(o.fecha), tipo: o.tipo === 'lluvia' ? 'Lluvia' : 'Etapa', valor: o.tipo === 'lluvia' ? o.mm + ' mm' : o.etapa });
+          if (o.tipo === 'lluvia') dd.seguimiento[p.id].lluvia += +o.mm;
+          return dd;
+        });
+        this.setState({ modal: '' });
+        app.aviso('Observación registrada: el seguimiento se recalculó con el dato observado.');
+      },
+      aInsumo: a.insumo, aFecha: a.fecha, aDosis: a.dosis, aUnidad: a.unidad, aCosto: a.costo,
+      onAInsumo: e => setA({ insumo: e.target.value }), onAFecha: e => setA({ fecha: e.target.value }), onADosis: e => setA({ dosis: e.target.value }), onAUnidad: e => setA({ unidad: e.target.value }), onACosto: e => setA({ costo: e.target.value }),
+      aError: s.modal === 'apl' && !!s.err, aErrorTexto: s.err,
+      guardarApl: e => {
+        e.preventDefault();
+        if (!a.insumo) { this.setState({ err: 'Elegí un insumo del catálogo (CUU14 2a).' }); return; }
+        if (!a.fecha || a.fecha > '2026-10-22') { this.setState({ err: 'La fecha de la aplicación no puede ser futura.' }); return; }
+        if (!(+a.dosis > 0)) { this.setState({ err: 'La dosis debe ser positiva.' }); return; }
+        if (a.costo === '' || +a.costo < 0) { this.setState({ err: 'El costo no puede ser negativo.' }); return; }
+        mutar(dd => { dd.aplicaciones.push({ plan: p.id, insumo: a.insumo, fecha: dmy(a.fecha), dosis: String(a.dosis).replace('.', ',') + ' ' + a.unidad, costo: +a.costo }); return dd; });
+        this.setState({ modal: '' });
+        app.aviso('Aplicación de ' + a.insumo + ' registrada.');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

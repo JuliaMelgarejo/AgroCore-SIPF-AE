@@ -1,0 +1,36 @@
+classDiagram
+    direction LR
+    class ControladorConsultarResultados {
+      +consultarCampanias() Campania[*]
+      +seleccionarCampania(idCampania : Integer) String
+    }
+    class ServicioConsultarResultados {
+      <<Service>>
+      +consultarCampanias() Campania[*]
+      +seleccionarCampania(idCampania : Integer) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class CampaniaDao {
+      <<Repository>>
+      +buscarPorCuenta(cuenta : Cuenta) Campania[*]
+      +getOne(idCampania : Integer) Campania
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      -estado : String
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getEstado() String
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +getPredicciones() Prediccion[*]
+      +getEscenariosSimulados() EscenarioSimulado[*]
+    }
+    ControladorConsultarResultados "1" --> "1" ServicioConsultarResultados : -servicio
+    ServicioConsultarResultados "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioConsultarResultados "*" --> "0..1" CampaniaDao : -caDao
+    ServicioConsultarResultados "*" --> "0..1" Campania : -cp
+    ServicioConsultarResultados "*" --> "0..1" Planificacion : -pl

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campañas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 20px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+
+  <sc-if value="{{ enLista }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <button type="button" onClick="{{ irInicio }}" style="font: inherit; align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Inicio</button>
+      <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; color: #5B6357">CUU06 · CUU05</span>
+          <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Campañas</h1>
+        </div>
+        <button type="button" onClick="{{ abrirAlta }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Nueva campaña</button>
+      </header>
+
+      <sc-if value="{{ bloqueoVisible }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="Limite" tipo="limite" titulo="{{ bloqueoTitulo }}" texto="{{ bloqueoTexto }}" accionTexto="{{ bloqueoAccion }}" secundariaTexto="Entendido" alAccion="{{ irPlan }}" alSecundaria="{{ cerrarBloqueo }}" hint-size="100%,200px"></dc-import>
+      </sc-if>
+
+      <div role="group" aria-label="Filtrar campañas" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="6">
+          <button type="button" onClick="{{ f.elegir }}" aria-pressed="{{ f.activo }}" style="{{ f.estilo }}">{{ f.texto }} <span style="opacity: 0.75">{{ f.cuenta }}</span></button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando campañas…" cantidad="{{ cuatro }}" hint-size="100%,340px"></dc-import></sc-if>
+      <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar tus campañas" texto="Volvé a intentar en unos segundos. Las campañas registradas no se modificaron." alReintentar="{{ reintentar }}" hint-size="100%,190px"></dc-import></sc-if>
+      <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Todavía no registraste campañas" texto="Una campaña reúne un cultivo de una especie en un ciclo agrícola sobre uno o más lotes. Registrá la primera para planificar, predecir y simular." accionTexto="Registrar campaña" alAccion="{{ abrirAlta }}" hint-size="100%,360px"></dc-import></sc-if>
+      <sc-if value="{{ filtroVacio }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px; border-radius: 14px; background: #FFFFFF; color: #5B6357">Ninguna campaña coincide con este filtro.</p></sc-if>
+
+      <sc-if value="{{ verTabla }}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-x: auto; border-radius: 16px; border: 1px solid #E2E6DC; background: #FFFFFF">
+          <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 760px">
+            <thead>
+              <tr style="text-align: left; color: #5B6357; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em">
+                <th scope="col" style="padding: 14px 18px; font-weight: 700">Campaña</th>
+                <th scope="col" style="padding: 14px 12px; font-weight: 700">Ciclo</th>
+                <th scope="col" style="padding: 14px 12px; font-weight: 700">Lotes</th>
+                <th scope="col" style="padding: 14px 12px; font-weight: 700; text-align: right">Superficie</th>
+                <th scope="col" style="padding: 14px 12px; font-weight: 700">Estado</th>
+                <th scope="col" style="padding: 14px 18px; font-weight: 700"><span style="position: absolute; left: -9999px">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ filas }}" as="c" hint-placeholder-count="5">
+                <tr style="border-top: 1px solid #E2E6DC">
+                  <td style="padding: 14px 18px"><span style="display: flex; flex-direction: column"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 17px; font-weight: 600">{{ c.nombre }}</span><span style="font-size: 13px; color: #5B6357">{{ c.especie }}{{ c.extra }}</span></span></td>
+                  <td style="padding: 14px 12px">{{ c.ciclo }}</td>
+                  <td style="padding: 14px 12px">{{ c.lotesTexto }}</td>
+                  <td style="padding: 14px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ c.ha }} ha</td>
+                  <td style="padding: 14px 12px"><span style="{{ c.chip }}">{{ c.estadoTexto }}</span></td>
+                  <td style="padding: 10px 18px; text-align: right"><button type="button" onClick="{{ c.abrir }}" style="font: inherit; font-weight: 600; min-height: 40px; padding: 0 14px; border: 1px solid #2E6B37; border-radius: 10px; background: transparent; color: #2E6B37; cursor: pointer">Abrir</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ verTarjetas }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ filas }}" as="c" hint-placeholder-count="4">
+            <button type="button" onClick="{{ c.abrir }}" style="font: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid #E2E6DC; border-radius: 14px; background: #FFFFFF; color: #1C2419; cursor: pointer">
+              <span style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 17px; font-weight: 600">{{ c.nombre }}</span><span style="{{ c.chip }}">{{ c.estadoTexto }}</span></span>
+              <span style="font-size: 14px; color: #5B6357">{{ c.lotesTexto }} · {{ c.ha }} ha</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <p style="margin: 0; font-size: 13px; color: #5B6357">Las campañas eliminadas no se listan (CUU37). Las congeladas se consultan en solo lectura (RN22).</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ enAlta }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 18px; max-width: 980px">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <button type="button" onClick="{{ cancelarAlta }}" style="font: inherit; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Campañas</button>
+        <span style="font-size: 14px; color: #5B6357">CUU05 · Registrar una campaña agrícola</span>
+      </div>
+      <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">Nueva campaña</h1>
+
+      <ol aria-label="Pasos" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ pasos }}" as="p" hint-placeholder-count="3">
+          <li aria-current="{{ p.actual }}" style="{{ p.estilo }}"><span style="{{ p.num }}">{{ p.n }}</span><span>{{ p.texto }}</span></li>
+        </sc-for>
+      </ol>
+
+      <sc-if value="{{ altaBloqueada }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="Limite" tipo="{{ tipoBloqueo }}" titulo="{{ bloqueoTitulo }}" texto="{{ bloqueoTexto }}" accionTexto="{{ bloqueoAccion }}" secundariaTexto="Volver a campañas" alAccion="{{ irPlan }}" alSecundaria="{{ cancelarAlta }}" hint-size="100%,200px"></dc-import>
+      </sc-if>
+
+      <sc-if value="{{ paso1 }}" hint-placeholder-val="{{ true }}">
+        <section aria-label="Datos de la campaña" style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Especie
+              <select value="{{ especie }}" onChange="{{ onEspecie }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                <option value="">Elegí una especie</option><option value="Soja">Soja</option><option value="Maíz">Maíz</option><option value="Trigo">Trigo</option><option value="Girasol">Girasol</option>
+              </select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Ciclo agrícola
+              <select value="{{ ciclo }}" onChange="{{ onCiclo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                <option value="2026/27">2026/27 (1/7/2026 al 30/6/2027)</option><option value="2027/28">2027/28 (1/7/2027 al 30/6/2028)</option>
+              </select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Nombre
+              <input type="text" value="{{ nombre }}" onChange="{{ onNombre }}" placeholder="{{ sugerencia }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 12px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+              <span style="font-size: 13px; font-weight: 400; color: #5B6357">Sugerido a partir de la especie y el ciclo; podés cambiarlo.</span>
+            </label>
+          </div>
+          <sc-if value="{{ errorPaso1 }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A">Elegí la especie para continuar (CUU05 2b).</p></sc-if>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: #E1F0DC; font-size: 14px">
+            <strong style="color: #24502B">Cupo del plan {{ plan }}:</strong>
+            <span>{{ cupoTexto }}</span>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px">
+            <button type="button" onClick="{{ cancelarAlta }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+            <button type="button" onClick="{{ irPaso2 }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Continuar</button>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ paso2 }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Lotes y planificación" style="display: flex; flex-direction: column; gap: 14px">
+          <p style="margin: 0; color: #5B6357">Elegí los lotes agrícolas de la campaña y completá la planificación de cada uno. Solo se ofrecen cultivares de {{ especie }} (CUU05 4c se previene en la interfaz).</p>
+          <sc-for list="{{ lotes }}" as="l" hint-placeholder-count="5">
+            <div style="{{ l.caja }}">
+              <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer">
+                <input type="checkbox" checked="{{ l.sel }}" onChange="{{ l.alternar }}" style="width: 20px; height: 20px; accent-color: #2E6B37">
+                <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ l.nombre }} · {{ l.sup }} ha</span><span style="font-size: 13px; color: #5B6357">{{ l.detalle }}</span></span>
+              </label>
+              <sc-if value="{{ l.sel }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px; padding-top: 6px">
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600">Cultivar
+                    <select value="{{ l.cultivar }}" onChange="{{ l.onCultivar }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                      <sc-for list="{{ cultivares }}" as="cv" hint-placeholder-count="3"><option value="{{ cv }}">{{ cv }}</option></sc-for>
+                    </select>
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600">Siembra prevista
+                    <input type="date" value="{{ l.fecha }}" onChange="{{ l.onFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Densidad ({{ unidadDensidad }})</span>
+                    <input type="number" value="{{ l.densidad }}" onChange="{{ l.onDensidad }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600">Superficie a sembrar (ha)
+                    <input type="number" value="{{ l.supSiembra }}" onChange="{{ l.onSup }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600">Antecesor
+                    <input type="text" value="{{ l.antecesor }}" onChange="{{ l.onAntecesor }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+                  </label>
+                </div>
+                <sc-if value="{{ l.hayError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">{{ l.error }}</p></sc-if>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ errorPaso2 }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A">{{ errorPaso2Texto }}</p></sc-if>
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+            <button type="button" onClick="{{ irPaso1 }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Atrás</button>
+            <button type="button" onClick="{{ irPaso3 }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Revisar resumen</button>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ paso3 }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Resumen" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">{{ nombreFinal }}</h2>
+          <p style="margin: 0; color: #5B6357">{{ especie }} · ciclo {{ ciclo }} · {{ totalHa }} ha en {{ cantLotes }} lotes. Se registra en estado <strong>En planificación</strong>.</p>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+              <thead><tr style="text-align: left; color: #5B6357"><th scope="col" style="padding: 8px">Lote</th><th scope="col" style="padding: 8px">Cultivar</th><th scope="col" style="padding: 8px">Siembra prevista</th><th scope="col" style="padding: 8px; text-align: right">Densidad</th><th scope="col" style="padding: 8px; text-align: right">Superficie</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ resumen }}" as="r" hint-placeholder-count="2">
+                  <tr style="border-top: 1px solid #E2E6DC"><td style="padding: 8px">{{ r.nombre }}</td><td style="padding: 8px">{{ r.cultivar }}</td><td style="padding: 8px">{{ r.fecha }}</td><td style="padding: 8px; text-align: right">{{ r.densidad }}</td><td style="padding: 8px; text-align: right">{{ r.sup }} ha</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: #E1F0DC; font-size: 14px">
+            <strong style="color: #24502B">Después de confirmar:</strong>
+            <span>{{ cupoDespues }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+            <button type="button" onClick="{{ irPaso2 }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Atrás</button>
+            <button type="button" onClick="{{ confirmar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Confirmar campaña</button>
+          </div>
+        </section>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":900}}'>
+const CULTIVARES = { 'Soja': ['Pampa 46 (GM IV corto)', 'Pampa 52 (GM V)', 'Pampa 62 STS (GM VI)'], 'Maíz': ['Litoral 125', 'Litoral 118'], 'Trigo': ['Austral 7', 'Austral 9'], 'Girasol': ['Sol 220'] };
+const DENSIDAD = { 'Soja': ['pl/ha', 320000], 'Maíz': ['pl/ha', 75000], 'Trigo': ['pl/m²', 280], 'Girasol': ['pl/ha', 50000] };
+
+function appDemo() {
+  return {
+    plan: 'Profesional', rol: 'titular', modo: 'normal', compacto: false, params: {},
+    caps: { pago: true, gestion: true, maxActivas: Infinity, maxAltas: Infinity, titular: true },
+    datos: {
+      ciclo: '2026/27',
+      lotes: [
+        { id: 'l1', est: 'e1', nombre: 'El Bajo', sup: 96, aptitud: 'Agrícola', antecesor: 'Maíz' },
+        { id: 'l2', est: 'e1', nombre: 'Molino', sup: 118, aptitud: 'Agrícola', antecesor: 'Soja' },
+        { id: 'l3', est: 'e1', nombre: 'Ruta 33', sup: 84, aptitud: 'Agrícola', antecesor: 'Trigo / Soja de segunda' },
+        { id: 'l4', est: 'e1', nombre: 'Monte', sup: 62, aptitud: 'Ganadera', antecesor: 'Pastura' },
+        { id: 'l5', est: 'e2', nombre: 'Norte', sup: 120, aptitud: 'Agrícola', antecesor: 'Soja' },
+        { id: 'l6', est: 'e2', nombre: 'Sur', sup: 110, aptitud: 'Agrícola', antecesor: 'Maíz' }
+      ],
+      establecimientos: [{ id: 'e1', nombre: 'La Esperanza' }, { id: 'e2', nombre: 'San José' }],
+      campanas: []
+    },
+    vista: {
+      activas: 4, altas: 4,
+      campanas: [
+        { id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], activa: true, congelada: false },
+        { id: 'c2', nombre: 'Maíz temprano 2026/27', especie: 'Maíz', ciclo: '2026/27', estado: 'En curso', lotes: ['l3', 'l5'], activa: true, congelada: false },
+        { id: 'c3', nombre: 'Trigo 2026/27', especie: 'Trigo', ciclo: '2026/27', estado: 'En curso', lotes: ['l6'], activa: true, congelada: false },
+        { id: 'c4', nombre: 'Soja de segunda 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l6'], activa: true, congelada: false, doble: true },
+        { id: 'c5', nombre: 'Soja de primera 2025/26', especie: 'Soja', ciclo: '2025/26', estado: 'Finalizada', lotes: ['l1', 'l2'], activa: false, congelada: false }
+      ]
+    },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const app = props.app || {};
+    this.state = { filtro: 'todas', alta: !!(app.params && app.params.nueva), paso: 1, especie: '', ciclo: '2026/27', nombre: '', sel: {}, err1: false, err2: '', bloqueo: false, extra: [] };
+  }
+
+  app() { return this.props.app || appDemo(); }
+
+  bloqueoDe(app, ciclo) {
+    const c = app.caps, v = app.vista;
+    if (!c.gestion) return { tipo: 'limite', titulo: 'Las campañas requieren un plan pago', texto: 'En el plan Plano podés hacer una predicción rápida y usar el mercado de alquileres. Para registrar campañas, contratá Básico, Profesional o Empresarial (CUU05, *t5).', accion: c.titular ? 'Ver planes' : '' };
+    if (v.activas >= c.maxActivas) return { tipo: 'limite', titulo: 'Alcanzaste las ' + c.maxActivas + ' campañas activas del plan ' + app.plan, texto: 'Finalizá o eliminá una campaña activa para liberar cupo, o pasá a Profesional, que no tiene límite de campañas activas (RN03).', accion: c.titular ? 'Ver planes' : '' };
+    if (ciclo === app.datos.ciclo && v.altas >= c.maxAltas) return { tipo: 'limite', titulo: 'Alcanzaste las ' + c.maxAltas + ' altas del ciclo ' + ciclo, texto: 'El plan Básico permite dar de alta 4 campañas por ciclo agrícola. Eliminar una campaña no devuelve el alta (RN04 y RN23).', accion: c.titular ? 'Ver planes' : '' };
+    return null;
+  }
+
+  renderVals() {
+    const app = this.app();
+    const s = this.state;
+    const d = app.datos;
+    const caps = app.caps;
+    const compacto = app.compacto;
+    const modo = app.modo;
+    const lote = id => d.lotes.find(l => l.id === id) || { nombre: id, sup: 0 };
+    const todas = app.vista.campanas.concat(s.extra);
+
+    const estadoDe = c => c.congelada ? 'Congelada' : c.estado;
+    const filtrosDef = [['todas', 'Todas', () => true], ['activas', 'Activas', c => c.activa], ['curso', 'En curso', c => c.activa && c.estado === 'En curso'], ['plan', 'En planificación', c => c.activa && c.estado === 'En planificación'], ['fin', 'Finalizadas', c => c.estado === 'Finalizada'], ['cong', 'Congeladas', c => c.congelada]];
+    const filtros = filtrosDef.map(f => ({
+      texto: f[1], cuenta: String(todas.filter(f[2]).length), activo: s.filtro === f[0] ? 'true' : 'false',
+      estilo: 'font: inherit; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; ' + (s.filtro === f[0] ? 'border: 1px solid #2E6B37; background: #2E6B37; color: #FFFFFF' : 'border: 1px solid #BAC1B2; background: #FFFFFF; color: #1C2419'),
+      elegir: () => this.setState({ filtro: f[0] })
+    }));
+    const fn = (filtrosDef.find(f => f[0] === s.filtro) || filtrosDef[0])[2];
+    const chip = c => {
+      const e = estadoDe(c);
+      const m = { 'Congelada': ['#E7EBF0', '#3E5C76'], 'En curso': ['#E1F0DC', '#24502B'], 'En planificación': ['#F5E7B8', '#7A5A0C'], 'Finalizada': ['#E7EBE3', '#5B6357'] }[e] || ['#E7EBE3', '#5B6357'];
+      return 'display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: ' + m[0] + '; color: ' + m[1];
+    };
+    const filas = todas.filter(fn).map(c => ({
+      nombre: c.nombre, especie: c.especie, extra: c.doble ? ' · doble cultivo' : '', ciclo: c.ciclo,
+      lotesTexto: c.lotes.map(id => lote(id).nombre).join(', '),
+      ha: c.lotes.reduce((t, id) => t + lote(id).sup, 0),
+      estadoTexto: estadoDe(c), chip: chip(c),
+      abrir: () => app.go('campana', { id: c.id, tab: 'resumen' })
+    }));
+
+    const bloqueo = this.bloqueoDe(app, s.ciclo);
+    const abrirAlta = () => {
+      const b = this.bloqueoDe(app, '2026/27');
+      if (b && !caps.gestion) { this.setState({ bloqueo: true }); return; }
+      this.setState({ alta: true, paso: 1, especie: '', nombre: '', sel: {}, err1: false, err2: '', bloqueo: false });
+    };
+
+    const especie = s.especie;
+    const cultivares = CULTIVARES[especie] || [];
+    const dens = DENSIDAD[especie] || ['pl/ha', ''];
+    const sugerencia = especie ? especie + ' ' + s.ciclo : 'Por ejemplo: Soja de primera 2026/27';
+    const iso = t => { const p = t.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; };
+    const fechaTexto = v => { if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+
+    const errLote = (l, x) => {
+      if (!x) return '';
+      if (!x.fecha) return 'Indicá la fecha de siembra prevista.';
+      if (+x.supSiembra > l.sup) return 'La superficie a sembrar no puede superar los ' + l.sup + ' ha del lote.';
+      if (l.id === 'l6' && x.fecha < '2026-12-11' && s.ciclo === '2026/27') return 'El lote Sur tiene trigo con cosecha prevista el 10/12/2026. La siembra debe ser posterior para no superponerse (RN19, CUU05 4b).';
+      return '';
+    };
+    const agricolas = d.lotes.filter(l => l.aptitud === 'Agrícola');
+    const nombreEst = id => (d.establecimientos.find(e => e.id === id) || {}).nombre || '';
+    const lotes = agricolas.map(l => {
+      const x = s.sel[l.id];
+      const upd = cambios => this.setState(st => ({ sel: Object.assign({}, st.sel, { [l.id]: Object.assign({}, st.sel[l.id], cambios) }), err2: '' }));
+      const e = errLote(l, x);
+      return {
+        nombre: l.nombre, sup: l.sup, detalle: nombreEst(l.est) + ' · antecesor ' + l.antecesor + (l.id === 'l6' ? ' · trigo en curso hasta 10/12/2026' : '') + (l.est === 'e3' ? ' · ofrecido en alquiler' : ''),
+        sel: !!x,
+        caja: 'display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid ' + (x ? '#2E6B37' : '#E2E6DC'),
+        alternar: () => this.setState(st => { const n = Object.assign({}, st.sel); if (n[l.id]) delete n[l.id]; else n[l.id] = { cultivar: cultivares[0] || '', fecha: l.id === 'l6' ? '2026-12-05' : '2026-11-10', densidad: dens[1], supSiembra: l.sup, antecesor: l.antecesor }; return { sel: n, err2: '' }; }),
+        cultivar: x ? x.cultivar : '', fecha: x ? x.fecha : '', densidad: x ? x.densidad : '', supSiembra: x ? x.supSiembra : '', antecesor: x ? x.antecesor : '',
+        onCultivar: ev => upd({ cultivar: ev.target.value }), onFecha: ev => upd({ fecha: ev.target.value }), onDensidad: ev => upd({ densidad: ev.target.value }), onSup: ev => upd({ supSiembra: ev.target.value }), onAntecesor: ev => upd({ antecesor: ev.target.value }),
+        hayError: !!e, error: e
+      };
+    });
+    const elegidos = agricolas.filter(l => s.sel[l.id]);
+    const conError = elegidos.filter(l => errLote(l, s.sel[l.id]));
+    const resumen = elegidos.map(l => { const x = s.sel[l.id]; return { nombre: l.nombre, cultivar: x.cultivar, fecha: fechaTexto(x.fecha), densidad: Number(x.densidad).toLocaleString('es-AR') + ' ' + dens[0], sup: x.supSiembra }; });
+    const totalHa = elegidos.reduce((t, l) => t + Number(s.sel[l.id].supSiembra || 0), 0);
+    const v = app.vista;
+    const cupoTexto = caps.maxActivas === Infinity ? (v.activas + ' campañas activas, sin límite en tu plan.') : (v.activas + ' de ' + caps.maxActivas + ' campañas activas · ' + v.altas + ' de ' + caps.maxAltas + ' altas del ciclo.');
+    const cupoDespues = caps.maxActivas === Infinity ? ((v.activas + 1) + ' campañas activas (sin límite).') : ((v.activas + 1) + ' de ' + caps.maxActivas + ' activas · ' + (v.altas + 1) + ' de ' + caps.maxAltas + ' altas del ciclo.');
+    const nombreFinal = s.nombre || sugerencia;
+    const pasosDef = ['Datos de la campaña', 'Lotes y planificación', 'Resumen y confirmación'];
+    const pasos = pasosDef.map((t, i) => {
+      const n = i + 1; const act = s.paso === n; const hecho = s.paso > n;
+      return { n: String(n), texto: t, actual: act ? 'step' : 'false',
+        estilo: 'display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; ' + (act ? 'background: #FFFFFF; border: 1px solid #2E6B37; font-weight: 700' : 'background: #EDF0E8; border: 1px solid transparent; color: #5B6357'),
+        num: 'flex: 0 0 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 700; ' + (act || hecho ? 'background: #2E6B37; color: #FFFFFF' : 'background: #D9E4D5; color: #1C2419') };
+    });
+
+    return {
+      enLista: !s.alta, enAlta: s.alta,
+      cargando: modo === 'cargando', conError: modo === 'error', vacio: modo === 'vacio',
+      filtroVacio: modo === 'normal' && filas.length === 0,
+      verTabla: modo === 'normal' && filas.length > 0 && !compacto, verTarjetas: modo === 'normal' && filas.length > 0 && compacto,
+      cuatro: 4, filtros, filas,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      abrirAlta,
+      bloqueoVisible: s.bloqueo && !!bloqueo, cerrarBloqueo: () => this.setState({ bloqueo: false }),
+      altaBloqueada: !!bloqueo && s.paso === 1,
+      tipoBloqueo: bloqueo ? bloqueo.tipo : 'limite', bloqueoTitulo: bloqueo ? bloqueo.titulo : '', bloqueoTexto: bloqueo ? bloqueo.texto : '', bloqueoAccion: bloqueo ? bloqueo.accion : '',
+      irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      cancelarAlta: () => { if (app.params && app.params.nueva) app.go('inicio'); else this.setState({ alta: false, paso: 1 }); },
+      irInicio: () => app.go('inicio'),
+      pasos, paso1: s.paso === 1 && !bloqueo, paso2: s.paso === 2, paso3: s.paso === 3,
+      plan: app.plan, especie, ciclo: s.ciclo, nombre: s.nombre, sugerencia, cupoTexto, cupoDespues,
+      onEspecie: e => this.setState({ especie: e.target.value, sel: {}, err1: false }),
+      onCiclo: e => this.setState({ ciclo: e.target.value }),
+      onNombre: e => this.setState({ nombre: e.target.value }),
+      errorPaso1: s.err1,
+      irPaso1: () => this.setState({ paso: 1 }),
+      irPaso2: () => { if (!s.especie) { this.setState({ err1: true }); return; } this.setState({ paso: 2, err1: false }); },
+      irPaso3: () => {
+        if (elegidos.length === 0) { this.setState({ err2: 'Elegí al menos un lote.' }); return; }
+        if (conError.length) { this.setState({ err2: 'Corregí los datos marcados antes de continuar.' }); return; }
+        this.setState({ paso: 3, err2: '' });
+      },
+      errorPaso2: !!s.err2, errorPaso2Texto: s.err2,
+      lotes, cultivares, unidadDensidad: dens[0],
+      resumen, totalHa, cantLotes: elegidos.length, nombreFinal,
+      confirmar: () => {
+        const id = 'c' + (6 + s.extra.length);
+        const nueva = { id, nombre: nombreFinal, especie, ciclo: s.ciclo, estado: 'En planificación', lotes: elegidos.map(l => l.id), alta: '22/10/2026' };
+        if (this.props.app) {
+          app.mutar(dd => { dd.campanas.push(nueva); return dd; });
+          app.aviso('Campaña «' + nombreFinal + '» registrada en planificación.');
+          app.go('campana', { id, tab: 'resumen' });
+        } else {
+          this.setState({ extra: s.extra.concat([Object.assign({ activa: true, congelada: false }, nueva)]), alta: false, paso: 1 });
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

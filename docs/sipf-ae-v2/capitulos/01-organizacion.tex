@@ -1,0 +1,149 @@
+% !TeX root = ../main.tex
+\section{Análisis de la organización donde se implementará el sistema}
+
+\subsection{Nombre de la organización}
+
+La organización en la que se implementará el sistema es \textbf{AgroCore}. Este nombre fue elegido porque refleja la esencia y el enfoque principal de la start-up. La palabra «Agro» hace referencia al sector agropecuario, que constituye el mercado principal al que apunta la empresa; por otro lado, «Core» significa «núcleo» o «centro» en inglés y transmite la idea de que la tecnología que desarrolla la empresa tiene como función principal optimizar procesos, mejorar la productividad y aportar innovación al sector.
+
+Además, se realizó una búsqueda preliminar en el Instituto Nacional de la Propiedad Industrial (INPI) para verificar la disponibilidad del nombre «AgroCore» para su posible registro comercial. No se encontraron coincidencias exactas en la consulta de marcas del organismo, por lo que resulta potencialmente registrable. Se relevaron también los requisitos para registrar la marca con su logo (mayoría de edad, CUIL, clave fiscal nivel 2 o superior, entre otros) y se confirmó la capacidad de cumplirlos.
+
+\subsection{Objetivos principales y secundarios}
+
+\textbf{Objetivo principal}
+
+Posicionarse como una start-up tecnológica orientada al agro de precisión, brindando herramientas para optimizar la toma de decisiones productivas y económicas de los productores agropecuarios.
+
+\textbf{Objetivos secundarios}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Alcanzar un flujo de caja operativo positivo desde el primer mes de comercialización de SIPF-AE (marzo de 2027) y sostenerlo durante los primeros 24 meses de funcionamiento, mediante la venta de suscripciones mensuales a productores agropecuarios, cooperativas y empresas del sector.
+\item Contar con al menos \textbf{\ClientesTotal{} suscripciones pagas} (\ClientesBasico{} del plan Básico, \ClientesProfesional{} del plan Profesional y \ClientesEmpresarial{} del plan Empresarial) desde el lanzamiento comercial de marzo de 2027, cantidad mínima que requiere el flujo de caja de la sección~\ref{sec:economica}.
+\item Extender la utilización de SIPF-AE a al menos tres regiones agrícolas fuera de la provincia de Santa Fe dentro de los primeros 36 meses, adaptando los modelos predictivos y las variables agroclimáticas a las características de cada zona.
+\item Establecer al menos cinco alianzas estratégicas con organizaciones del sector (cooperativas, bolsas de cereales, instituciones académicas o empresas tecnológicas) durante los primeros dos años de operación, para fortalecer el acceso a datos, mejorar la validación del sistema y ampliar la presencia en el mercado.
+\item Desarrollar una arquitectura modular y escalable que permita incorporar nuevos cultivos, regiones, fuentes de datos y funcionalidades sin rediseñar el sistema, con una disponibilidad mínima del 95\,\% durante el primer año de operación.
+\end{itemize}
+
+\subsection{Organigrama}
+
+A continuación se presenta el organigrama preliminar de AgroCore, centrado en las áreas que intervienen en el sistema propuesto.
+
+\begin{center}
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{figuras/segunda-entrega/segunda-entrega-image1.png}
+\end{center}
+
+Por tratarse de una start-up en etapa inicial conformada por tres integrantes, las áreas de la organización no funcionan como departamentos independientes, sino como conjuntos de responsabilidades compartidas dentro del equipo de trabajo.
+
+En este contexto, el integrante que asume el rol de CEO también desempeña el cargo de CTO, ya que es la persona con mayor contacto directo con los clientes y con las problemáticas del sector agropecuario. Esta cercanía con el campo y con las necesidades reales de los usuarios permite orientar estratégicamente el desarrollo tecnológico de AgroCore y definir hacia dónde apunta la empresa.
+
+\subsection{Matriz FODA}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr0.94\linewidth/2-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.94\linewidth/2-2\tabcolsep\relax}|}
+\hline
+\textbf{Fortalezas} & \textbf{Oportunidades} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Fortalezas} & \textbf{Oportunidades} \\
+\hline
+\endhead
+\textbullet{}\ Equipo interdisciplinario con conocimientos en sistemas, análisis de datos y gestión de procesos, que permite una visión integral del negocio agropecuario.\par \textbullet{}\ Plataforma innovadora orientada a la predicción de rendimiento y margen, la simulación de escenarios productivo-económicos y el seguimiento de campañas.\par \textbullet{}\ Arquitectura modular y escalable, que facilita incorporar funcionalidades, regiones y cultivos.\par \textbullet{}\ Fuentes de datos confiables y herramientas de bajo costo, que reducen la inversión inicial.\par \textbullet{}\ Integración de variables productivas, climáticas y económicas en una única plataforma.\par \textbullet{}\ Flexibilidad propia de una start-up, que permite adaptarse rápido a cambios tecnológicos y del mercado. & \textbullet{}\ Crecimiento sostenido del sector AgTech y de la demanda de soluciones tecnológicas aplicadas al agro.\par \textbullet{}\ Necesidad creciente de digitalización en productores y cooperativas agrícolas.\par \textbullet{}\ Avance de la agricultura de precisión, impulsado por la variabilidad climática y la necesidad de optimizar recursos.\par \textbullet{}\ Posibilidad de alianzas con cooperativas, bolsas de cereales, universidades y empresas del sector.\par \textbullet{}\ Expansión futura hacia nuevas regiones agrícolas.\par \textbullet{}\ Disponibilidad creciente de datos abiertos y APIs de clima, suelos y mercados agrícolas. \\
+\hline
+\textbf{Debilidades} & \textbf{Amenazas} \\
+\hline
+\textbullet{}\ Start-up en etapa inicial, sin posicionamiento consolidado en el mercado agropecuario.\par \textbullet{}\ Recursos económicos y financieros limitados, que obligan a financiar el desarrollo con crédito.\par \textbullet{}\ Dependencia de fuentes de datos y APIs externas para la información climática, edáfica y económica.\par \textbullet{}\ Equipo reducido para abordar a la vez desarrollo, análisis, validación y comercialización.\par \textbullet{}\ Disponibilidad limitada de datos locales de rendimiento y fenología para entrenar y validar los modelos.\par \textbullet{}\ Riesgo de no cumplir objetivos técnicos exigentes en plazos acotados. & \textbullet{}\ Plataformas AgTech consolidadas con mayor presencia y capacidad financiera, como Auravant o Climate FieldView.\par \textbullet{}\ Inestabilidad económica y financiera del país, que puede afectar la inversión tecnológica del sector.\par \textbullet{}\ Cambios regulatorios o restricciones en el acceso a datos de mercado y servicios externos.\par \textbullet{}\ Resistencia al cambio de productores con bajo nivel de digitalización.\par \textbullet{}\ Variabilidad climática extrema, que puede afectar la precisión de los modelos predictivos.\par \textbullet{}\ Aparición constante de nuevas tecnologías y competidores en el ecosistema AgTech. \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection{Análisis de los principales procesos}
+
+Los procesos principales de la organización que intervienen en el proyecto son los siguientes.
+
+\subsubsection{Proceso 1: Pipeline de datos y entrenamiento de modelos predictivos}
+
+\textbf{Descripción:} proceso automatizado y continuo del backend. Constituye el cimiento tecnológico del sistema: obtiene, procesa y utiliza los datos externos para generar y mantener los modelos predictivos.
+
+\textbf{Entradas:} NASA POWER (clima observado), OpenWeather (pronóstico), SoilGrids (propiedades de suelo), cartas de suelo del INTA (Índice de Productividad), Bolsa de Comercio de Rosario y A3 Mercados (precios pizarra y futuros), catálogo de cultivares y ensayos, y las cosechas registradas por los usuarios junto con datasets históricos.
+
+\textbf{Actividades principales:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Conexión automática y descarga de los datos crudos de clima, suelo y mercado.
+\item Limpieza (nulos, unidades, duplicados) y normalización de los datos.
+\item Cálculo de variables derivadas: grados día de desarrollo e índices agroclimáticos.
+\item División de los datos en conjuntos de entrenamiento, prueba y validación; entrenamiento de los algoritmos de aprendizaje automático y ajuste de hiperparámetros.
+\item Validación estadística: una versión de modelo se habilita solo si alcanza una precisión de al menos 80\,\% para su especie y ámbito (regla RN20); si no la alcanza, se reentrena.
+\end{itemize}
+
+\textbf{Salidas:} modelos predictivos habilitados por especie y ámbito, y una base de datos centralizada en producción.
+
+\textbf{Análisis:} consolida la ingeniería de datos y el modelado predictivo en un ciclo continuo, garantizando que el motor de predicción esté listo y actualizado antes de cada interacción del usuario.
+
+\diagrama*{Proceso 1: Pipeline de datos y entrenamiento de modelos predictivos}{diagramas/procesos/proceso-1.svg}
+
+\subsubsection{Proceso 2: Ciclo comercial y alta de clientes}
+
+\textbf{Descripción:} representa el embudo de conversión del negocio y la puerta de entrada a la plataforma. Abarca desde el primer contacto con el productor hasta el cobro de la suscripción y la habilitación de las prestaciones de su plan.
+
+\textbf{Entradas:} estrategias comerciales, consultas de productores y cooperativas, planes y precios (Plano gratuito, Básico USD 25, Profesional USD 60 y Empresarial USD 150 por mes) y datos del cliente.
+
+\textbf{Actividades principales:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Contacto comercial y demostración de las capacidades de SIPF-AE.
+\item Registro gratuito: la cuenta nace en el plan Plano, sin solicitar un medio de pago.
+\item Uso del plan Plano: una predicción rápida y el mercado de alquileres (publicar un establecimiento o consultar avisos).
+\item Contratación de un plan pago y cobro mediante la pasarela de pagos.
+\item Habilitación de las prestaciones y los cupos del plan contratado.
+\end{itemize}
+
+\textbf{Salidas:} cuenta activa con su plan, suscripción activa con renovación mensual e ingreso registrado.
+
+\textbf{Análisis:} el plan Plano permite que el productor conozca la herramienta sin costo; la conversión a un plan pago ocurre cuando necesita guardar campañas, comparar predicciones, simular o hacer el seguimiento de sus lotes.
+
+\diagrama*{Proceso 2: Ciclo comercial y alta de clientes}{diagramas/procesos/proceso-2.svg}
+
+\subsubsection{Proceso 3: Operación del usuario (predicción, simulación, seguimiento y alquileres)}
+
+\textbf{Descripción:} flujo principal de interacción en el frontend, donde el productor obtiene el valor agregado de la herramienta. Centraliza la planificación de las campañas, su evaluación técnica y económica, su seguimiento y la evaluación de establecimientos para alquilar.
+
+\textbf{Entradas:} datos del establecimiento y de sus lotes (polígono, aptitud, antecesor e Índice de Productividad), supuestos económicos, modelos predictivos habilitados y avisos de alquiler publicados por otros usuarios.
+
+\textbf{Actividades principales:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Carga de la base productiva: establecimiento, loteo sobre el mapa, ambientes y análisis de suelo.
+\item Planificación de la campaña: especie, cultivar, fecha y densidad de siembra por lote.
+\item Predicción de rendimiento (P10, P50 y P90) y de margen bruto, y comparación de predicciones.
+\item Simulación de escenarios con parámetros modificables, según el cupo del plan.
+\item Seguimiento de la campaña en curso, con alertas por correo electrónico.
+\item Mercado de alquileres: publicación de avisos, consultas de contacto y evaluación de la viabilidad de un alquiler lote por lote.
+\end{itemize}
+
+\textbf{Salidas:} predicciones y escenarios simulados guardados, comparaciones y reportes (en el formato que habilita el plan), alertas, evaluaciones de alquileres, avisos y consultas de contacto.
+
+\textbf{Análisis:} es el núcleo funcional del software. La evaluación de un alquiler reutiliza la misma predicción que la planificación de una campaña propia, lo que simplifica la interfaz y garantiza resultados comparables.
+
+\diagrama*{Proceso 3: Operación del usuario}{diagramas/procesos/proceso-3.svg}
+
+\subsubsection{Proceso 4: Soporte técnico y evolución del sistema}
+
+\textbf{Descripción:} cierra el ciclo de vida operativo del software. Garantiza la asistencia al usuario mientras recopila información del entorno real para mantener los modelos actualizados y mejorar la plataforma.
+
+\textbf{Entradas:} reportes de errores, consultas de usuarios (con respuesta dentro de las 24 horas en los planes pagos), desvíos entre las predicciones y las cosechas registradas, observaciones de campo y nuevas tecnologías o fuentes de datos.
+
+\textbf{Actividades principales:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Recepción, diagnóstico y resolución de incidencias y consultas.
+\item Registro y clasificación de las sugerencias de los usuarios.
+\item Evaluación técnica de parches y nuevas funcionalidades.
+\item Reentrenamiento periódico de los modelos con los desvíos y las observaciones registradas (Proceso 1).
+\item Despliegue de nuevas versiones de la plataforma y de los modelos habilitados.
+\end{itemize}
+
+\textbf{Salidas:} incidencias resueltas, plan de mejoras priorizado y nuevas versiones en producción.
+
+\textbf{Análisis:} es el lazo de retroalimentación de la organización: la atención al cliente y los resultados reales de cada campaña se traducen en mejoras de la plataforma y en mayor precisión de los modelos.
+
+\diagrama*{Proceso 4: Soporte técnico y evolución del sistema}{diagramas/procesos/proceso-4.svg}

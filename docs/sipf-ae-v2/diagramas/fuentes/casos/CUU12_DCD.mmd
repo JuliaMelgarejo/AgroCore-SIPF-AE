@@ -1,0 +1,23 @@
+classDiagram
+    direction TB
+    class ControladorConsultarCultivares {
+      +buscarCultivares(idEspecie : Integer, criterios : String) Cultivar[*]
+      +seleccionarCultivar(idCultivar : Integer) Cultivar
+    }
+    class ServicioConsultarCultivares {
+      <<Service>>
+      +buscarCultivares(idEspecie : Integer, criterios : String) Cultivar[*]
+      +seleccionarCultivar(idCultivar : Integer) Cultivar
+    }
+    class CultivarDao {
+      <<Repository>>
+      +buscarPorEspecie(idEspecie : Integer, criterios : String) Cultivar[*]
+      +getOne(idCultivar : Integer) Cultivar
+    }
+    class Cultivar {
+      -idCultivar : Integer = QQ@Id @GeneratedValueQQ
+      +getEnsayos() Ensayo[*]
+    }
+    ControladorConsultarCultivares "1" --> "1" ServicioConsultarCultivares : -servicio
+    ServicioConsultarCultivares "*" --> "0..1" CultivarDao : -cvDao
+    ServicioConsultarCultivares "*" --> "0..1" Cultivar : -cv

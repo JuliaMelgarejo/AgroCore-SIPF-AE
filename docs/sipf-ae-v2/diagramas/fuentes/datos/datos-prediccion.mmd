@@ -1,0 +1,117 @@
+classDiagram
+    direction LR
+    class Prediccion {
+      -idPrediccion : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -fecha : Date
+      -entradas : String
+      -versionModelo : String
+      -rendimientoP10 : Real
+      -rendimientoP50 : Real
+      -rendimientoP90 : Real
+      -margenBrutoUsdHa : Real
+      -rendimientoIndiferenciaKgHa : Real
+      -moneda : String
+      -superficieHa : Real
+    }
+    class EscenarioSimulado {
+      -idEscenario : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -parametros : String
+      -rendimientoP10 : Real
+      -rendimientoP50 : Real
+      -rendimientoP90 : Real
+      -margenBrutoUsdHa : Real
+      -fechaActualizacion : Date
+    }
+    class Modelo {
+      -idModelo : Integer = QQ@Id @GeneratedValueQQ
+      -version : String
+      -estado : String
+      -ambito : String
+      -precision : Real
+      -limitaciones : String
+    }
+    class EvaluacionModelo {
+      -idEvaluacion : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -metricas : String
+      -poblacion : String
+      -periodo : String
+      -precision : Real
+    }
+    class Seguimiento {
+      -idSeguimiento : Integer = QQ@Id @GeneratedValueQQ
+      -etapaFenologica : String
+      -fechaProximaEtapa : Date
+      -lluviaAcumuladaMm : Real
+      -lluviaNormalMm : Real
+      -margenActualizadoUsdHa : Real
+      -precioIndiferenciaUsdT : Real
+      -rendimientoReestimadoP50 : Real
+      -fechaActualizacion : Date
+    }
+    class Alerta {
+      -idAlerta : Integer = QQ@Id @GeneratedValueQQ
+      -tipo : String
+      -mensaje : String
+      -fecha : Date
+      -estado : String
+    }
+    class ObservacionCampo {
+      -idObservacion : Integer = QQ@Id @GeneratedValueQQ
+      -tipo : String
+      -fecha : Date
+      -valor : Real
+      -etapa : String
+    }
+    class RegistroClimatico {
+      -idRegistro : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -latitud : Real
+      -longitud : Real
+      -temperaturaMax : Real
+      -temperaturaMin : Real
+      -precipitacionMm : Real
+      -humedadRelativa : Real
+      -radiacionSolar : Real
+      -velocidadViento : Real
+      -fuente : String
+    }
+    class PrecioReferencia {
+      -idPrecio : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -tipo : String
+      -posicion : String
+      -precioUsdT : Real
+      -fuente : String
+    }
+    class FuenteDato {
+      -idFuente : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -ultimaActualizacion : Date
+      -estado : String
+    }
+    class RecomendacionExterna {
+      -idRecomendacion : Integer = QQ@Id @GeneratedValueQQ
+      -fuente : String
+      -fecha : Date
+      -rendimientoEsperado : Real
+      -unidad : String
+      -datosOriginales : String
+    }
+    class Planificacion
+    style Planificacion fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Especie
+    style Especie fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    Planificacion "1" -- "0..*" Prediccion : predicciones
+    Prediccion "*" --> "1" Modelo : modelo
+    Prediccion "1" -- "0..*" EscenarioSimulado : escenarios
+    Modelo "*" --> "1" Especie : especie
+    Modelo "1" *-- "0..*" EvaluacionModelo : evaluaciones
+    Planificacion "1" *-- "0..1" Seguimiento : seguimiento
+    Seguimiento "1" *-- "0..*" Alerta : alertas
+    Planificacion "1" *-- "0..*" ObservacionCampo : observaciones
+    RegistroClimatico "*" --> "1" FuenteDato : fuente
+    PrecioReferencia "*" --> "1" FuenteDato : fuente
+    Planificacion "1" -- "0..*" RecomendacionExterna : recomendaciones

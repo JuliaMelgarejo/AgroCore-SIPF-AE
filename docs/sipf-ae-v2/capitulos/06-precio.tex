@@ -1,0 +1,57 @@
+% !TeX root = ../main.tex
+\section{Definición del precio del sistema y forma de pago adoptada por el cliente}
+
+\subsection{Planes de suscripción}
+
+SIPF-AE se ofrece en cuatro planes. Cada plan incluye las prestaciones del anterior (regla RN01). Los precios son mensuales y no incluyen impuestos.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|L{0.15\textwidth}|C{0.10\textwidth}|L{0.67\textwidth}|}
+\hline
+\textbf{Plan} & \textbf{USD por mes} & \textbf{Prestaciones} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Plan} & \textbf{USD por mes} & \textbf{Prestaciones} \\
+\hline
+\endhead
+Plano & 0 & \textbullet{}\ Una predicción rápida por cuenta, que se muestra en pantalla y no se guarda (RN02).\par \textbullet{}\ Mercado de alquileres: publicar establecimientos, consultar avisos y enviar o responder consultas de contacto.\par \textbullet{}\ Evaluar un alquiler consume la predicción rápida (RN25).\par \textbullet{}\ Solo se guardan la cuenta, los establecimientos publicados, los avisos y las consultas (RN26).\par \textbullet{}\ Sin soporte técnico ni seguimiento de campañas. \\
+\hline
+Básico & 25 & \textbullet{}\ Hasta 2 campañas activas en simultáneo y hasta 4 altas de campañas por ciclo agrícola (RN03 y RN04).\par \textbullet{}\ Predicciones guardadas de cada planificación y comparación de predicciones (RN06).\par \textbullet{}\ 1 escenario simulado por campaña, con parámetros modificables (RN05).\par \textbullet{}\ Evaluación de alquileres guardada en la campaña.\par \textbullet{}\ Seguimiento diario de las campañas en curso con alertas por correo electrónico (RN12).\par \textbullet{}\ Resultados en pantalla.\par \textbullet{}\ Soporte con respuesta dentro de las 24 horas. \\
+\hline
+Profesional & 60 & \textbullet{}\ Campañas activas sin límite.\par \textbullet{}\ Hasta 5 escenarios simulados por campaña y comparación de escenarios simulados (RN05 y RN06).\par \textbullet{}\ Exportación de reportes en PDF (RN07). \\
+\hline
+Empresarial & 150 & \textbullet{}\ Escenarios simulados sin límite.\par \textbullet{}\ Hasta 5 usuarios por cuenta (el titular y 4 miembros), cada uno con su sesión (RN08).\par \textbullet{}\ Exportación de reportes en PDF, CSV y JSON (RN07).\par \textbullet{}\ Acceso por API (RN09). \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection{Determinación del precio de los planes}
+
+Para verificar que los precios son sustentables se utiliza el modelo Costo-Volumen-Utilidad (CVU), que relaciona el precio, los costos y la cantidad de suscripciones:
+
+\[
+R = p \cdot q - v \cdot q - F
+\]
+
+donde $R$ es la utilidad anual, $p$ el precio promedio de una suscripción mensual, $q$ la cantidad anual de suscripciones-mes, $v$ el costo variable por suscripción y $F$ los costos fijos anuales. El análisis se hace sobre el primer año de operación (marzo de 2027 a febrero de 2028), con los valores del flujo de caja de la sección~\ref{sec:economica}:
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Precio promedio: con la combinación de \ClientesBasico{} suscripciones Básico, \ClientesProfesional{} Profesional y \ClientesEmpresarial{} Empresarial, $p$ = USD \FacturacionMensual{} / \ClientesTotal{} = USD \PrecioPromedio{} por mes.
+\item Costo variable: la comisión de cobro de Mercado Pago, \ComisionPct\,\% del precio; $v$ = USD \CostoVariable{} por suscripción-mes. El margen de contribución es $p - v$ = USD \MargenUnitario.
+\item Costos fijos: costos operativos (USD \OpexAnio) más el servicio del crédito del año, intereses y amortizaciones (USD \ServicioDeudaAnioUno); $F$ = USD \CostosFijosCVU.
+\end{itemize}
+
+El punto de equilibrio es $q / 12 = F / \bigl(12\,(p - v)\bigr)$ = \EquilibrioSuscripciones{} suscripciones por mes, es decir, \EquilibrioClientes{} clientes. Con las \ClientesTotal{} suscripciones proyectadas, la utilidad del primer año es $R$ = USD \UtilidadCVU, calculada con los mismos importes mensuales del flujo de caja.
+
+La estrategia de precios escalonados ofrece una alternativa accesible para pequeños productores y captura más valor en los clientes que requieren funcionalidades avanzadas, como las cooperativas y empresas que usan el plan Empresarial.
+
+\subsection{Forma de pago}
+
+SIPF-AE se comercializa como Software como Servicio (SaaS) mediante suscripciones mensuales. El plan Plano es gratuito y no requiere un medio de pago. En los planes pagos, el cliente abona una cuota fija que le otorga las prestaciones del plan mientras la suscripción esté activa.
+
+Los pagos se realizan por adelantado al inicio de cada período mediante la pasarela de pagos (Mercado Pago), con tarjeta de crédito, tarjeta de débito u otros medios digitales habilitados. La renovación es automática al finalizar cada período.
+
+Un cambio a un plan superior se aplica de inmediato y se cobra la diferencia proporcional a los días que restan del período; un cambio a un plan inferior se hace efectivo al terminar el período pagado (regla RN10). La cancelación también se hace efectiva al terminar el período pagado: la cuenta pasa al plan Plano, sus campañas quedan congeladas y sus datos se conservan durante dos años (regla RN11).

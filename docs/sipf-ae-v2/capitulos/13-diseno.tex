@@ -1,0 +1,80 @@
+% !TeX root = ../main.tex
+\clearpage
+\section{Diseño}
+\label{sec:diseno}
+
+\subsection{Casos de uso}
+
+Las fichas de esta sección y sus diagramas se generan con el programa \texttt{herramientas/\allowbreak generar\_casos.py} a partir de una única especificación por caso. El diagrama de clases de diseño (DCD) de cada caso se deriva de los mensajes de sus diagramas de secuencia (DSD), y el diccionario de datos de cada ficha, de los datos que la interfaz recibe y muestra en esos diagramas; de este modo, la ficha, el DCD y los DSD son consistentes entre sí.
+
+\subsubsection*{Inventario de casos de uso}
+\addcontentsline{toc}{subsubsection}{Inventario de casos de uso}
+
+Los casos de nivel resumen (CURS) se presentan en dos versiones, sin estructurar y estructurada, que expresan la misma meta. CURS06, CURS07 y CUU27 a CUU40 son nuevos respecto de la entrega anterior; CUU18 queda vacante.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\input{casos/inventario.tex}
+\endgroup
+
+\subsubsection*{Criterios comunes}
+\addcontentsline{toc}{subsubsection}{Criterios comunes}
+
+\begin{itemize}[leftmargin=*,itemsep=5pt]
+\item \textbf{Campaña, planificación, predicción y escenario simulado.} La campaña es un cultivo de una especie en un ciclo agrícola, sobre uno o más lotes. La planificación registra el cultivar, la siembra y los supuestos económicos de cada lote de la campaña. La predicción estima el rendimiento (P10, P50 y P90) y el margen bruto de una planificación con una versión de modelo, y se guarda con sus entradas. El escenario simulado es una variante de una predicción con parámetros modificados.
+\item \textbf{Planes y límites.} Las prestaciones y los cupos de cada plan se validan en cada caso con la cadena usuario, cuenta y plan vigente que muestran los DSD. Al alcanzar un límite se aplica la extensión *t5.
+\item \textbf{Responsabilidades separadas.} CUU02 registra la cuenta en el plan Plano; CUU01 autentica e identifica las prestaciones; CUU07 contrata, CUU03 cambia y CUU04 cancela una suscripción. CUU16 genera predicciones, CUU17 las compara, CUU27 simula escenarios, CUU06 consulta resultados y CUU23 exporta un archivo. Cancelar una operación no equivale a CUU04 ni elimina registros ya confirmados.
+\item \textbf{Actores.} Los modelos, módulos y datos incorporados forman parte de SIPF-AE y no son actores. La pasarela de pagos, el servicio de correo electrónico y los proveedores de datos intervienen cuando hay un intercambio externo. El temporizador inicia el seguimiento diario (CUU33). El publicante y el interesado son roles de cualquier usuario en el mercado de alquileres.
+\item \textbf{Estructura.} Un caso es estructurado cuando invoca otros casos para completar su meta (por ejemplo, CUU20 usa CUU16 o CUU28). CUU38 es una subfunción que incluyen los casos que delimitan polígonos.
+\item \textbf{Redacción.} Los pasos alternan una acción del actor y la respuesta del sistema: los pasos impares son del actor y los pares, del sistema, que en un mismo paso valida, registra y responde. El escenario principal tiene como máximo ocho pasos. Se siguen además las directrices de la cátedra: cada paso tiene sujeto, expresa la intención del actor y no el diálogo con la interfaz, y describe una acción simple; el sistema «valida», no «controla si»; cuando el actor provoca un intercambio con un sistema externo, el paso dice que el actor «hace que el sistema» lo realice; las repeticiones se indican en una línea sin numerar; y cada camino alternativo indica lo que se detectó, su momento y su manejo indentado, numerado desde 1 después de la letra (por ejemplo, 2a.1), y termina indicando si el caso finaliza o en qué paso continúa.
+\item \textbf{Reglas de negocio.} Las fichas citan las reglas por su número; el texto completo está en el catálogo siguiente.
+\end{itemize}
+
+\subsubsection*{Catálogo de reglas de negocio}
+\addcontentsline{toc}{subsubsection}{Catálogo de reglas de negocio}
+\label{sec:reglas}
+
+\begingroup
+\small
+\input{casos/catalogo-reglas.tex}
+\endgroup
+
+\subsubsection*{Extensiones transversales}
+\addcontentsline{toc}{subsubsection}{Extensiones transversales}
+\label{sec:transversales}
+
+Estas extensiones se aplican a todos los casos de uso cuando corresponda. Los identificadores *t1 a *t5 se reservan para estas condiciones y no sustituyen la numeración local. Como en los caminos alternativos de cada ficha, la condición indica lo que el sistema detectó y su momento (\textless{}reemplaza\textgreater{}, \textless{}posterior\textgreater{} o \textless{}durante\textgreater{}), y su manejo va indentado. La autenticación previa solo se exige para operaciones protegidas, no para registrarse o iniciar sesión.
+
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+\item \textbf{*t1.} \textit{\textless{}durante\textgreater{}} \textbf{Sesión vencida antes de una operación protegida:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+  \item *t1.1 El sistema informa que se requiere autenticación y finaliza sin confirmar los cambios pendientes.
+  \item *t1.2 El usuario se autentica mediante CUU01 y vuelve a solicitar la operación.
+  \end{itemize}
+\item \textbf{*t2.} \textit{\textless{}durante\textgreater{}} \textbf{Recurso sin permiso para el usuario:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+  \item *t2.1 El sistema rechaza la operación y finaliza sin revelar ni modificar datos ajenos.
+  \end{itemize}
+\item \textbf{*t3.} \textit{\textless{}durante\textgreater{}} \textbf{Cancelación del actor antes de confirmar:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+  \item *t3.1 El sistema descarta los cambios no confirmados y conserva los datos registrados; en una consulta, solo termina la consulta.
+  \end{itemize}
+\item \textbf{*t4.} \textit{\textless{}posterior\textgreater{}} \textbf{Persistencia no confirmada:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+  \item *t4.1 El sistema informa el fallo y no anuncia la operación como exitosa.
+  \item *t4.2 El sistema valida el resultado anterior antes de un reintento para evitar duplicaciones y, si hubo un pago confirmado, conserva su referencia para conciliarlo sin otro cobro.
+  \end{itemize}
+\item \textbf{*t5.} \textit{\textless{}posterior\textgreater{}} \textbf{Límite del plan alcanzado o prestación no incluida en el plan vigente:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+  \item *t5.1 El sistema informa el límite o la prestación faltante y el plan que la habilita, y finaliza sin registrar la operación.
+  \item *t5.2 El usuario cambia de plan mediante CUU03, o contrata uno mediante CUU07 si la cuenta está en el plan Plano.
+  \end{itemize}
+\end{itemize}
+
+\clearpage
+\input{casos/curs.tex}
+\input{casos/cuu01-10.tex}
+\input{casos/cuu11-20.tex}
+\input{casos/cuu21-30.tex}
+\input{casos/cuu31-40.tex}

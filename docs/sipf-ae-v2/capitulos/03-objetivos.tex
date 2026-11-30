@@ -1,0 +1,33 @@
+% !TeX root = ../main.tex
+\section{Análisis de objetivos}
+
+Los objetivos de SIPF-AE se establecieron considerando las necesidades operativas y estratégicas de AgroCore, con el fin de desarrollar una solución que reduzca la incertidumbre en la toma de decisiones del sector agropecuario. Se organizan de manera progresiva, de modo que cada funcionalidad se apoye en los resultados de la anterior.
+
+En primer lugar, es fundamental garantizar la disponibilidad e integración de información confiable de clima, suelo, mercado y producción. La centralización de los datos es la base sobre la que se construyen las predicciones y las simulaciones.
+
+Una vez consolidada la información, el siguiente objetivo es desarrollar los modelos predictivos y las herramientas de predicción, comparación y simulación que transforman esos datos en información útil para el productor.
+
+Finalmente, el sistema acompaña la campaña en curso con un seguimiento diario y alertas, y conecta a productores y propietarios mediante el mercado de alquileres, cuya evaluación reutiliza las mismas predicciones.
+
+Desde el punto de vista de la prioridad, los objetivos se ordenan así:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Integración y centralización de datos.
+\item Modelos predictivos, predicción y simulación de escenarios.
+\item Seguimiento de campañas con alertas y mercado de alquileres.
+\end{enumerate}
+
+Esta estructura permite desarrollar el sistema de forma incremental: primero la calidad y disponibilidad de la información, luego su procesamiento y finalmente las prestaciones que acompañan al productor durante la campaña.
+
+En cuanto a la viabilidad, los objetivos son alcanzables para un equipo de tres integrantes con la dedicación calculada en la sección~\ref{sec:gantt}, aunque existen limitaciones en la integración de datos externos y en la complejidad de algunos módulos. Estas dificultades se mitigan con APIs estandarizadas, herramientas de código abierto y una metodología ágil.
+
+\textbf{Objetivos del sistema SIPF-AE (SMART)}
+
+\begin{itemize}[leftmargin=*,itemsep=4pt,topsep=2pt]
+\item Implementar una base de datos centralizada que integre el 100\,\% de la información que usa el sistema (establecimientos y lotes, avisos de alquiler publicados por los usuarios, variables agroclimáticas, suelos y precios de mercado) dentro de los primeros 6 meses de desarrollo.
+\item Desarrollar modelos predictivos de aprendizaje automático que estimen las etapas fenológicas y el rendimiento de los cultivos con una precisión mínima del 80\,\% por especie y ámbito (regla RN20), validada con datos de evaluación independientes, dentro de los 12 meses de desarrollo.
+\item Desarrollar un módulo que genere predicciones de rendimiento (P10, P50 y P90) y de margen bruto, las compare y simule escenarios con parámetros modificables (precio, densidad, fecha de siembra y costos), con los cupos de cada plan (regla RN05), dentro de los primeros 9 meses de desarrollo.
+\item Implementar el seguimiento diario de las campañas en curso de los planes pagos, con alertas por correo electrónico ante helada o golpe de calor pronosticados en el período crítico, déficit hídrico y precio de mercado por debajo del precio de indiferencia, enviadas el mismo día en que se detecta la condición, antes del lanzamiento comercial de marzo de 2027.
+\item Integrar los precios de granos de dos fuentes (pizarra de la Bolsa de Comercio de Rosario y futuros de A3 Mercados) con actualización automática semanal dentro de los primeros 5 meses de desarrollo.
+\item Habilitar el mercado de alquileres (publicación de avisos con su loteo, consultas de contacto y evaluación de la viabilidad lote por lote) antes del lanzamiento comercial de marzo de 2027.
+\end{itemize}

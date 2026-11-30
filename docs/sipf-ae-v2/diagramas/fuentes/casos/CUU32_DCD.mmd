@@ -1,0 +1,46 @@
+classDiagram
+    direction TB
+    class ControladorGestionarCredencialesApi {
+      +consultarCredenciales() CredencialApi[*]
+      +generarCredencial(nombre : String) String
+      +revocarCredencial(idCredencial : Integer) String
+    }
+    class ServicioGestionarCredencialesApi {
+      <<Service>>
+      +consultarCredenciales() CredencialApi[*]
+      +generarCredencial(nombre : String) String
+      +revocarCredencial(idCredencial : Integer) String
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +habilitaPrestacion(prestacion : String) Boolean
+    }
+    class Plan {
+      -idPlan : Integer = QQ@Id @GeneratedValueQQ
+      +incluyePrestacion(prestacion : String) Boolean
+    }
+    class CredencialApiDao {
+      <<Repository>>
+      +buscarPorCuenta(cuenta : Cuenta) CredencialApi[*]
+      +save(nueva : CredencialApi)
+      +getOne(idCredencial : Integer) CredencialApi
+      +save(cr : CredencialApi)
+    }
+    class CredencialApi {
+      -idCredencial : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, cuenta : Cuenta)
+      +generarClave() String
+      +perteneceA(cuenta : Cuenta) Boolean
+      +revocar()
+    }
+    ControladorGestionarCredencialesApi "1" --> "1" ServicioGestionarCredencialesApi : -servicio
+    ServicioGestionarCredencialesApi "*" --> "0..1" Usuario : -usuarioLogueado
+    Usuario "*" --> "1" Cuenta : -cuenta
+    Cuenta "*" --> "1" Plan : -planVigente
+    ServicioGestionarCredencialesApi "*" --> "0..1" CredencialApiDao : -caDao
+    ServicioGestionarCredencialesApi "*" --> "0..1" CredencialApi : -nueva
+    ServicioGestionarCredencialesApi "*" --> "0..1" CredencialApi : -cr

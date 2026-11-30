@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorCambiarPlan
+    participant sv as sv:«Service»<br/>ServicioCambiarPlan
+    participant pasarela as pasarela:«Adapter»<br/>PasarelaPago
+    participant res as res:ResultadoPago
+    participant cuenta as cuenta:Cuenta
+    participant suscripcionActual as suscripcionActual:Suscripcion
+    participant pg as pg:Pago
+    participant cp as cp:Campania
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    Note over UI: UI recibe del actor: datosMedioPago +<br/>campañas que siguen activas (solo si<br/>baja de plan)
+    UI->>+c: confirmarCambio(datosMedioPago : String,<br/>idsActivas : Integer[*])
+    c->>+sv: confirmarCambio(datosMedioPago : String,<br/>idsActivas : Integer[*])
+    alt ajuste > 0
+        sv->>+pasarela: solicitarPago(ajuste : Real,<br/>datosMedioPago : String)
+        pasarela-->>-sv: «res : ResultadoPago»
+        sv->>+res: getEstado()
+        res-->>-sv: «estadoPago : String»
+        opt estadoPago == "confirmado"
+            sv->>+cuenta: cambiarPlan(nuevoPlan : Plan, res :<br/>ResultadoPago)
+            cuenta->>suscripcionActual: cambiarPlan(nuevoPlan : Plan)
+            cuenta->>pg: create(ajuste : Real, res :<br/>ResultadoPago)
+            cuenta-->>-sv:  
+        end
+    else ajuste == 0: plan de menor precio
+        sv->>+cuenta: registrarCambioPendiente(nuevoPlan :<br/>Plan, idsActivas : Integer[*])
+        cuenta->>suscripcionActual: registrarPlanPendiente(nuevoPlan : Plan)
+        loop Para cada cp en activas no elegidas
+            cuenta->>cp: programarCongelamiento(fecha : Date)
+        end
+        cuenta-->>-sv:  
+    end
+    sv->>uDao: save(usuarioLogueado : Usuario)
+    Note over sv: respuesta = "Plan actualizado", "Cambio<br/>programado", "Pago rechazado" o "Pago<br/>pendiente de conciliación"
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta + plan<br/>vigente y fecha efectiva

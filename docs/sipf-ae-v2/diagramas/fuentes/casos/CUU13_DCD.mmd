@@ -1,0 +1,58 @@
+classDiagram
+    direction TB
+    class ControladorModificarPlanificacion {
+      +seleccionarPlanificacion(idCampania : Integer, idLote : Integer) Planificacion
+      +informarCambios(idCultivar : Integer, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String, siembraRealizada : Boolean) Prediccion[*]
+      +confirmarCambios() String
+    }
+    class ServicioModificarPlanificacion {
+      <<Service>>
+      -pl : Planificacion
+      +seleccionarPlanificacion(idCampania : Integer, idLote : Integer) Planificacion
+      +informarCambios(idCultivar : Integer, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String, siembraRealizada : Boolean) Prediccion[*]
+      +confirmarCambios() String
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorCampaniaYLote(idCampania : Integer, idLote : Integer) Planificacion
+      +save(pl : Planificacion)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +esEditable() Boolean
+      +getLote() Lote
+      +getPrediccionesConOtrasEntradas() Prediccion[*]
+      +crearVersion(cv : Cultivar, fechaSiembra : Date, densidad : Real, superficieHa : Real, antecesor : String, siembraRealizada : Boolean)
+      +iniciarSeguimiento()
+    }
+    class Campania {
+      -idCampania : Integer = QQ@Id @GeneratedValueQQ
+      +estaActiva() Boolean
+      +pasarAEnCurso()
+    }
+    class CultivarDao {
+      <<Repository>>
+      +getOne(idCultivar : Integer) Cultivar
+    }
+    class Cultivar {
+      -idCultivar : Integer = QQ@Id @GeneratedValueQQ
+      +esDeEspecie(idEspecie : Integer) Boolean
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +admitePlanificacion(fechaSiembra : Date) Boolean
+    }
+    class Seguimiento {
+      -idSeguimiento : Integer = QQ@Id @GeneratedValueQQ
+      +create()
+    }
+    ControladorModificarPlanificacion "1" --> "1" ServicioModificarPlanificacion : -servicio
+    ServicioModificarPlanificacion "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioModificarPlanificacion "*" --> "0..1" Planificacion : -pl
+    Planificacion "*" --> "1" Campania : -cp
+    ServicioModificarPlanificacion "*" --> "0..1" CultivarDao : -cvDao
+    ServicioModificarPlanificacion "*" --> "0..1" Cultivar : -cv
+    ServicioModificarPlanificacion "*" --> "0..1" Lote : -lt
+    Planificacion "*" --> "0..1" Seguimiento : -seg
+    ServicioModificarPlanificacion "*" --> "0..1" Campania : -cp

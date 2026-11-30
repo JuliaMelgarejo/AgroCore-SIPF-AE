@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Predicción rápida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <header style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 14px; color: #5B6357">Plan Plano · CUU28 · RN02</span>
+    <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #24502B">Predicción rápida</h1>
+    <p style="margin: 0; max-width: 720px; color: #5B6357">Una sola predicción de rendimiento y margen bruto por cuenta, con datos que cargás ahora. El resultado se muestra en pantalla: no se guarda ni se exporta.</p>
+  </header>
+
+  <sc-if value="{{ esPago }}" hint-placeholder-val="{{ false }}">
+    <section style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 20px; border-radius: 16px; background: #E1F0DC">
+      <span style="max-width: 640px">Tu plan {{ plan }} guarda las predicciones dentro de cada campaña, con su historial y comparación (CUU16 y CUU17). La predicción rápida es solo del plan Plano.</span>
+      <button type="button" onClick="{{ irCampanas }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Ir a campañas</button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ agotada }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="Ya usaste tu predicción rápida" texto="El plan Plano incluye una sola predicción rápida por cuenta, y también la consume evaluar un alquiler (RN02 y RN25). Con un plan pago guardás predicciones en cada campaña, las comparás y seguís el lote durante el ciclo." accionTexto="Ver planes" secundariaTexto="Ir a alquileres" alAccion="{{ irPlanes }}" alSecundaria="{{ irAlquileres }}" hint-size="100%,190px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ verForm }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+      <form onSubmit="{{ enviar }}" novalidate style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section aria-labelledby="t-ubi" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 id="t-ubi" style="margin: 0; font-size: 17px">1. Ubicación del lote</h2>
+          <p style="margin: 0; font-size: 14px; color: #5B6357">Tocá el mapa para marcar el lote. Con ese punto se toman el clima y el suelo de la zona.</p>
+          <button type="button" onClick="{{ marcar }}" aria-label="Mapa: tocá para marcar la ubicación del lote" style="position: relative; display: block; width: 100%; height: 230px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: crosshair; background-color: #D9E4D5">
+            <img src="/_blob/eb0a04a40a547fd120fe04be42eda790" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+            <span style="position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 8px; background: rgba(251, 249, 242, 0.92); font-size: 12px; color: #5B6357">Casilda · Santa Fe (mapa ilustrativo)</span>
+            <sc-if value="{{ hayPunto }}" hint-placeholder-val="{{ true }}">
+              <span aria-hidden="true" style="{{ estiloPin }}"></span>
+            </sc-if>
+          </button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px">
+            <span><span style="color: #5B6357">Latitud </span><span style="font-weight: 600">{{ lat }}</span></span>
+            <span><span style="color: #5B6357">Longitud </span><span style="font-weight: 600">{{ lon }}</span></span>
+            <sc-if value="{{ hayPunto }}" hint-placeholder-val="{{ true }}"><span style="padding: 2px 8px; border-radius: 999px; background: #E1F0DC; color: #24502B; font-size: 12px; font-weight: 700">Suelo: IP {{ ip }} · Cartas INTA</span></sc-if>
+          </div>
+        </section>
+
+        <section aria-labelledby="t-cul" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 id="t-cul" style="margin: 0; font-size: 17px">2. Cultivo y siembra</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Especie</span>
+              <select value="{{ especie }}" onChange="{{ onEspecie }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Elegí una especie</option><option value="Soja">Soja</option><option value="Maíz">Maíz</option><option value="Trigo">Trigo</option><option value="Girasol">Girasol</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Cultivar</span>
+              <select value="{{ cultivar }}" onChange="{{ onCultivar }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Elegí un cultivar</option><sc-for list="{{ cultivares }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Fecha de siembra</span><input type="text" inputmode="numeric" placeholder="dd/mm/aaaa" value="{{ fecha }}" onChange="{{ onFecha }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Densidad ({{ uDens }})</span><input type="text" inputmode="numeric" value="{{ densidad }}" onChange="{{ onDensidad }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Cultivo antecesor</span>
+              <select value="{{ antecesor }}" onChange="{{ onAntecesor }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"><option value="">Elegí el antecesor</option><option value="Maíz">Maíz</option><option value="Soja">Soja</option><option value="Trigo">Trigo</option><option value="Girasol">Girasol</option><option value="Pastura">Pastura</option></select>
+            </label>
+          </div>
+        </section>
+
+        <section aria-labelledby="t-eco" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <h2 id="t-eco" style="margin: 0; font-size: 17px">3. Supuestos económicos</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Precio de venta (USD/t)</span><input type="text" inputmode="decimal" value="{{ precio }}" onChange="{{ onPrecio }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos de comerc. (%)</span><input type="text" inputmode="decimal" value="{{ gp }}" onChange="{{ onGp }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Gastos por t (USD/t)</span><input type="text" inputmode="decimal" value="{{ gt }}" onChange="{{ onGt }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Costos directos (USD/ha)</span><input type="text" inputmode="decimal" value="{{ cd }}" onChange="{{ onCd }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Alquiler (USD/ha, 0 si es propio)</span><input type="text" inputmode="decimal" value="{{ ca }}" onChange="{{ onCa }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+        </section>
+
+        <sc-if value="{{ hayFaltas }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 14px 16px; border-radius: 14px; background: #F6DFD6; color: #7E2F1B; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-weight: 700">Revisá estos datos antes de calcular (CUU28 2b). No se consumió tu predicción.</span>
+            <ul style="margin: 0; padding-left: 20px"><sc-for list="{{ faltas }}" as="f" hint-placeholder-count="2"><li>{{ f }}</li></sc-for></ul>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hayFallo }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 14px 16px; border-radius: 14px; background: #F6DFD6; color: #7E2F1B">No se obtuvo un resultado válido: faltan datos climáticos de la zona para el período. La predicción rápida sigue disponible (CUU28 2c).</div>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 10px; border: 1px dashed #8A8F78; border-radius: 10px; cursor: pointer"><input type="checkbox" checked="{{ demoFallo }}" onChange="{{ onDemoFallo }}" style="width: 18px; height: 18px; accent-color: #2E6B37"><span>Demo: simular un cálculo sin resultado válido</span></label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <button type="button" onClick="{{ completarDemo }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Completar con datos de ejemplo</button>
+            <button type="submit" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Calcular predicción</button>
+          </div>
+        </div>
+      </form>
+
+      <aside style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #133019; color: #D9E4D5">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B53A">Antes de calcular</span>
+        <span>Tenés <span style="font-weight: 700; color: #FFFFFF">1 predicción rápida</span> disponible. Si el cálculo falla o faltan datos, no se consume.</span>
+        <span>Evaluar un alquiler también la usa (RN25).</span>
+        <span style="font-size: 14px">Con el plan Básico (USD 25 por mes) guardás tus campañas, comparás predicciones y recibís alertas diarias.</span>
+        <button type="button" onClick="{{ irPlanes }}" style="font: inherit; align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid #4D8155; border-radius: 10px; background: transparent; color: #FFFFFF; cursor: pointer">Ver planes</button>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ calculando }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Cargando" texto="Calculando con el clima de NASA POWER, el pronóstico y el suelo de la ubicación…" cantidad="2" hint-size="100%,220px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{ hayResultado }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div role="status" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #F5E7B8; color: #5E4508">
+        <span>Este resultado no se guarda. Si salís de esta pantalla no lo vas a poder volver a ver (RN02).</span>
+        <span style="font-size: 13px; font-weight: 700">Predicción rápida usada</span>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E2E6DC">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 24px; font-weight: 600">{{ rTitulo }}</h2>
+          <span style="font-size: 14px; color: #5B6357">{{ rDetalle }}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px">
+          <sc-for list="{{ percentiles }}" as="p" hint-placeholder-count="3">
+            <div style="{{ p.caja }}">
+              <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.05em">{{ p.nombre }}</span>
+              <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 28px; font-weight: 600">{{ p.rend }} <span style="font-family: 'Source Sans 3', Arial; font-size: 14px">kg/ha</span></span>
+              <span style="font-size: 15px">Margen bruto <span style="font-weight: 700">{{ p.mb }}</span> USD/ha</span>
+              <span style="font-size: 13px; opacity: 0.85">{{ p.nota }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; color: #5B6357">Rango probable de rendimiento y rinde de indiferencia</span>
+          <div aria-hidden="true" style="position: relative; height: 34px; border-radius: 8px; background: #ECEFE7">
+            <span style="{{ abanico }}"></span>
+            <span style="{{ marcaP50 }}"></span>
+            <span style="{{ marcaInd }}"></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6357"><span>{{ ejeMin }} kg/ha</span><span>Línea punteada: rinde de indiferencia {{ rindInd }} kg/ha (RN15)</span><span>{{ ejeMax }} kg/ha</span></div>
+        </div>
+        <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F6F7F3">{{ interpretacion }}</p>
+        <details style="font-size: 14px; color: #5B6357"><summary style="cursor: pointer; min-height: 32px">Entradas y limitaciones</summary>
+          <ul style="margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+            <li>Suelo: Índice de Productividad {{ ip }} de las cartas del INTA para el punto marcado.</li>
+            <li>Clima: serie observada de NASA POWER y pronóstico de OpenWeather a la fecha.</li>
+            <li>Modelo: versión habilitada para {{ especieMin }} (precisión de evaluación mayor o igual al 80 %, CUU25).</li>
+            <li>No incluye ambientes ni análisis de suelo del lote: para usarlos hace falta registrar el lote con un plan pago.</li>
+          </ul>
+        </details>
+      </section>
+      <section style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 20px; border-radius: 16px; background: #133019; color: #FFFFFF">
+        <div style="display: flex; flex-direction: column; gap: 4px; max-width: 640px">
+          <span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">¿Querés guardar esta campaña y seguirla?</span>
+          <span style="color: #D9E4D5; font-size: 15px">Con un plan pago registrás el lote, guardás la predicción, simulás escenarios y recibís alertas de clima y precio.</span>
+        </div>
+        <button type="button" onClick="{{ irPlanes }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F2B53A; color: #1C2419; cursor: pointer">Ver planes</button>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hayConfirmar }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="t-conf" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-conf" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">¿Usar tu predicción rápida?</h2>
+        <p style="margin: 0">Es la única de tu cuenta. El resultado se muestra en pantalla y no se guarda ni se exporta. Si el cálculo no da un resultado válido, no se consume.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cancelarConf }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Revisar datos</button>
+          <button type="button" onClick="{{ confirmar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Usar y calcular</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1100}}'>
+const CULTIVARES = { 'Soja': ['Pampa 46 (GM IV corto)', 'Pampa 52 (GM V)', 'Pampa 62 STS (GM VI)'], 'Maíz': ['Litoral 125', 'Litoral 118'], 'Trigo': ['Austral 7', 'Austral 9'], 'Girasol': ['Sol 220'] };
+const DENS = { 'Soja': ['pl/ha', '320000'], 'Maíz': ['pl/ha', '75000'], 'Trigo': ['pl/m²', '280'], 'Girasol': ['pl/ha', '50000'] };
+const ECO = { 'Soja': ['300', '8', '12', '420'], 'Maíz': ['175', '10', '15', '690'], 'Trigo': ['205', '9', '12', '360'], 'Girasol': ['', '', '', ''] };
+const r50 = v => Math.round(v / 50) * 50;
+function rinde(especie, ip) {
+  if (especie === 'Maíz') { const p = r50(4000 + 60 * ip); return [p - 1300, p, p + 1200]; }
+  if (especie === 'Trigo') { const p = r50(1200 + 32 * ip); return [p - 600, p, p + 600]; }
+  const p = r50(1550 + 27.5 * ip); return [p - 700, p, p + 600];
+}
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const fmt = n => Math.round(n).toLocaleString('es-AR');
+function appDemo() {
+  return { plan: 'Plano', rol: 'titular', rapidaUsada: false, caps: { rapida: true }, go: () => {}, aviso: () => {}, usarRapida: () => {} };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { f: { especie: '', cultivar: '', fecha: '', densidad: '', antecesor: '', precio: '', gp: '', gt: '', cd: '', ca: '0' }, punto: null, faltas: [], fallo: false, demoFallo: false, confirmar: false, calculando: false, resultado: null, usadaLocal: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state, f = s.f;
+    const set = (k, v) => this.setState({ f: Object.assign({}, f, { [k]: v }), faltas: [], fallo: false });
+    const usada = app.rapidaUsada || s.usadaLocal;
+    const esPago = app.plan !== 'Plano';
+    const res = s.resultado;
+    const pt = s.punto;
+    const ip = pt ? Math.round(62 + (1 - pt.y) * 10 + pt.x * 4) : 0;
+    const validar = () => {
+      const out = [];
+      if (!pt) out.push('Marcá la ubicación del lote en el mapa.');
+      if (!f.especie) out.push('Elegí la especie.');
+      else if (f.especie === 'Girasol') out.push('No hay una versión de modelo habilitada para girasol. Elegí otra especie.');
+      if (f.especie && f.especie !== 'Girasol' && !f.cultivar) out.push('Elegí el cultivar.');
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(f.fecha)) out.push('Ingresá la fecha de siembra con el formato dd/mm/aaaa.');
+      if (!(num(f.densidad) > 0)) out.push('Ingresá una densidad mayor a cero.');
+      if (!f.antecesor) out.push('Elegí el cultivo antecesor.');
+      if (!(num(f.precio) > 0)) out.push('Ingresá el precio de venta.');
+      const g = num(f.gp); if (g === null || g < 0 || g >= 100) out.push('Los gastos de comercialización deben estar entre 0 y 100 %.');
+      if (num(f.gt) === null || num(f.gt) < 0) out.push('Ingresá los gastos por tonelada (0 si no tenés).');
+      if (!(num(f.cd) > 0)) out.push('Ingresá los costos directos.');
+      if (num(f.ca) === null || num(f.ca) < 0) out.push('Ingresá el alquiler (0 si el lote es propio).');
+      return out;
+    };
+    const calcular = () => {
+      const R = rinde(f.especie, ip);
+      const P = num(f.precio), gp = num(f.gp) / 100, gt = num(f.gt), CD = num(f.cd), CA = num(f.ca);
+      const mb = r => (r / 1000) * P * (1 - gp) - (r / 1000) * gt - CD - CA;
+      const rind = (CD + CA) / (P * (1 - gp) - gt) * 1000;
+      return { especie: f.especie, cultivar: f.cultivar, fecha: f.fecha, R, mb: R.map(mb), rind, ip };
+    };
+    let percentiles = [], abanico = '', marcaP50 = '', marcaInd = '', ejeMin = 0, ejeMax = 0, interpretacion = '';
+    if (res) {
+      ejeMin = Math.max(0, r50(Math.min(res.R[0] - 900, res.rind - 500))); ejeMax = r50(Math.max(res.R[2] + 900, res.rind + 500));
+      const pos = v => Math.max(0, Math.min(100, (v - ejeMin) / (ejeMax - ejeMin) * 100));
+      const nombres = ['P10 · año desfavorable', 'P50 · valor central', 'P90 · año favorable'];
+      const notas = ['9 de cada 10 años se supera este valor', 'La mitad de los años queda por encima', '1 de cada 10 años se supera este valor'];
+      percentiles = res.R.map((r, i) => ({ nombre: nombres[i], rend: fmt(r), mb: (res.mb[i] < 0 ? '−' : '') + fmt(Math.abs(res.mb[i])), nota: notas[i],
+        caja: 'display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 14px; ' + (i === 1 ? 'background: #2E6B37; color: #FFFFFF' : 'background: #ECEFE7; color: #1C2419') + (res.mb[i] < 0 ? '; box-shadow: inset 0 0 0 2px #A4442A' : '') }));
+      abanico = 'position: absolute; top: 8px; bottom: 8px; left: ' + pos(res.R[0]) + '%; width: ' + (pos(res.R[2]) - pos(res.R[0])) + '%; border-radius: 6px; background: linear-gradient(90deg, #F2B53A, #4D8155 50%, #F2B53A)';
+      marcaP50 = 'position: absolute; top: 2px; bottom: 2px; width: 3px; left: calc(' + pos(res.R[1]) + '% - 1px); background: #1C2419';
+      marcaInd = 'position: absolute; top: 0; bottom: 0; left: ' + pos(res.rind) + '%; border-left: 2px dashed #A4442A';
+      const negativos = res.mb.filter(x => x < 0).length;
+      interpretacion = negativos === 0 ? 'Aun en un año desfavorable (P10) el margen es positivo: el rinde de indiferencia queda por debajo del rango probable.' : negativos === 3 ? 'Con estos supuestos el margen es negativo en todo el rango: revisá costos, alquiler o precio.' : 'El margen es positivo en el valor central, pero en un año desfavorable no alcanza a cubrir costos y alquiler.';
+    }
+    const irPlanes = () => app.go('cuenta', { tab: 'plan' });
+    return {
+      plan: app.plan, esPago,
+      agotada: !esPago && usada && !res && !s.calculando,
+      verForm: !esPago && !usada && !s.calculando && !res,
+      irCampanas: () => app.go('campanas'), irPlanes, irAlquileres: () => app.go('alquileres'),
+      marcar: e => { if (e.detail === 0) { this.setState({ punto: s.punto || { x: 0.5, y: 0.5 }, faltas: [] }); return; } const r = e.currentTarget.getBoundingClientRect(); this.setState({ punto: { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }, faltas: [] }); },
+      hayPunto: !!pt,
+      estiloPin: pt ? 'position: absolute; left: calc(' + (pt.x * 100) + '% - 11px); top: calc(' + (pt.y * 100) + '% - 11px); width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #A4442A; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35)' : '',
+      lat: pt ? (-32.98 - pt.y * 0.12).toFixed(4) : '—', lon: pt ? (-61.26 + pt.x * 0.2).toFixed(4) : '—', ip,
+      especie: f.especie, cultivar: f.cultivar, cultivares: CULTIVARES[f.especie] || [],
+      onEspecie: e => { const v = e.target.value; const d = DENS[v] || ['pl/ha', '']; const ec = ECO[v] || ['', '', '', '']; this.setState({ f: Object.assign({}, f, { especie: v, cultivar: '', densidad: d[1], precio: ec[0], gp: ec[1], gt: ec[2], cd: ec[3] }), faltas: [], fallo: false }); },
+      onCultivar: e => set('cultivar', e.target.value),
+      fecha: f.fecha, onFecha: e => set('fecha', e.target.value),
+      uDens: (DENS[f.especie] || ['pl/ha'])[0], densidad: f.densidad, onDensidad: e => set('densidad', e.target.value),
+      antecesor: f.antecesor, onAntecesor: e => set('antecesor', e.target.value),
+      precio: f.precio, onPrecio: e => set('precio', e.target.value), gp: f.gp, onGp: e => set('gp', e.target.value), gt: f.gt, onGt: e => set('gt', e.target.value), cd: f.cd, onCd: e => set('cd', e.target.value), ca: f.ca, onCa: e => set('ca', e.target.value),
+      hayFaltas: s.faltas.length > 0, faltas: s.faltas, hayFallo: s.fallo,
+      demoFallo: s.demoFallo, onDemoFallo: e => this.setState({ demoFallo: e.target.checked }),
+      completarDemo: () => this.setState({ punto: s.punto || { x: 0.42, y: 0.38 }, f: { especie: 'Soja', cultivar: 'Pampa 52 (GM V)', fecha: '20/11/2026', densidad: '320000', antecesor: 'Maíz', precio: '300', gp: '8', gt: '12', cd: '420', ca: '0' }, faltas: [], fallo: false }),
+      enviar: e => { e.preventDefault(); const out = validar(); if (out.length) { this.setState({ faltas: out }); return; } this.setState({ confirmar: true }); },
+      hayConfirmar: s.confirmar, cancelarConf: () => this.setState({ confirmar: false }),
+      confirmar: () => {
+        this.setState({ confirmar: false, calculando: true });
+        this.t = setTimeout(() => {
+          if (s.demoFallo) { this.setState({ calculando: false, fallo: true }); return; }
+          const r = calcular();
+          this.setState({ calculando: false, resultado: r, usadaLocal: true });
+          app.usarRapida();
+          app.aviso('Predicción rápida calculada. Recordá que no se guarda.');
+        }, 1400);
+      },
+      calculando: s.calculando,
+      hayResultado: !!res,
+      rTitulo: res ? res.especie + ' · ' + res.cultivar : '', rDetalle: res ? 'Siembra ' + res.fecha + ' · IP ' + res.ip + ' · calculada hoy 22/10/2026' : '',
+      especieMin: res ? res.especie.toLowerCase() : '',
+      percentiles, abanico, marcaP50, marcaInd, ejeMin: fmt(ejeMin), ejeMax: fmt(ejeMax), rindInd: res ? fmt(res.rind) : '', interpretacion
+    };
+  }
+}
+</script>
+</body>
+</html>

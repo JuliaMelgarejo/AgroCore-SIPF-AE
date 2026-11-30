@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGenerarPrediccion
+    participant sv as sv:«Service»<br/>ServicioGenerarPrediccion
+    participant modeloActual as modeloActual:Modelo
+    participant pl as pl:Planificacion
+    participant sup as sup:SupuestoEconomico
+    participant pred as pred:Prediccion
+    participant pdDao as pdDao:«Repository»<br/>PrediccionDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: ejecutarPrediccion()
+    c->>+sv: ejecutarPrediccion()
+    sv->>+modeloActual: estimar(pl : Planificacion)
+    modeloActual-->>-sv: «rendimientos : Real[3]»
+    Note over modeloActual: Calcula P10, P50 y P90 (kg/ha) con<br/>clima, suelo, cultivar, fecha y densidad<br/>de siembra y antecesor
+    sv->>+pl: getSupuestos()
+    pl-->>-sv: «sup : SupuestoEconomico»
+    sv->>+sup: calcularMargenBruto(rendimientoP50 :<br/>Real)
+    sup-->>-sv: «margenBrutoUsdHa : Real»
+    sv->>+sup: calcularRendimientoIndiferencia()
+    sup-->>-sv: «rendimientoIndiferenciaKgHa : Real»
+    Note over sup: RN14 y RN15
+    sv->>pred: create(nombre : String, pl :<br/>Planificacion, entradas : String,<br/>rendimientos : Real[3], margen : Real,<br/>indiferencia : Real, version : String)
+    sv->>pdDao: save(pred : Prediccion)
+    sv-->>-c: «pred : Prediccion»
+    c-->>-UI: «pred : Prediccion»
+    Note over UI: UI muestra al actor: P10/P50/P90 (kg/ha)<br/>+ margen bruto (USD/ha) + rendimiento de<br/>indiferencia (kg/ha) + interpretación de<br/>la incertidumbre

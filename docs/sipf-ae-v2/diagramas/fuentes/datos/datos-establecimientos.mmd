@@ -1,0 +1,84 @@
+classDiagram
+    direction LR
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -contorno : Poligono
+      -superficieHa : Real
+      -superficieAgricolaUtilHa : Real
+      -esCandidato : Boolean
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -contorno : Poligono
+      -superficieHa : Real
+      -aptitud : String
+      -indiceProductividad : Real
+      -origenIndiceProductividad : String
+      -latitud : Real
+      -longitud : Real
+    }
+    class Ambiente {
+      -idAmbiente : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -contorno : Poligono
+      -superficieHa : Real
+      -potencial : String
+    }
+    class AnalisisSuelo {
+      -idAnalisis : Integer = QQ@Id @GeneratedValueQQ
+      -fecha : Date
+      -procedencia : String
+    }
+    class HorizonteSuelo {
+      -idHorizonte : Integer = QQ@Id @GeneratedValueQQ
+      -profundidadDesdeCm : Real
+      -profundidadHastaCm : Real
+      -ph : Real
+      -materiaOrganicaPct : Real
+      -densidadAparente : Real
+      -arcillaPct : Real
+      -arenaPct : Real
+      -capacidadRetencionMm : Real
+    }
+    class CartaSuelo {
+      -idUnidad : Integer = QQ@Id @GeneratedValueQQ
+      -serie : String
+      -indiceProductividad : Real
+      -capacidadUso : String
+      -contorno : Poligono
+    }
+    class Localidad {
+      -idLocalidad : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+      -codigoPostal : String
+    }
+    class Departamento {
+      -idDepartamento : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+    }
+    class Provincia {
+      -idProvincia : Integer = QQ@Id @GeneratedValueQQ
+      -nombre : String
+    }
+    class Cuenta
+    style Cuenta fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Campania
+    style Campania fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class Planificacion
+    style Planificacion fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    class AvisoAlquiler
+    style AvisoAlquiler fill:#eef2ef,stroke:#8a9a90,stroke-dasharray: 4 3
+    Cuenta "1" -- "0..*" Establecimiento : establecimientos
+    Establecimiento "*" --> "1" Localidad : localidad
+    Localidad "*" --> "1" Departamento : departamento
+    Departamento "*" --> "1" Provincia : provincia
+    Establecimiento "1" *-- "1..*" Lote : lotes
+    Lote "1" *-- "0..*" Ambiente : ambientes
+    Lote "1" -- "0..*" AnalisisSuelo : analisis
+    AnalisisSuelo "1" *-- "1..*" HorizonteSuelo : horizontes
+    Lote "*" --> "0..*" CartaSuelo : unidadesCartograficas
+    Campania "*" --> "0..*" Establecimiento : candidatos
+    Planificacion "*" --> "1" Lote : lote
+    AvisoAlquiler "*" --> "1" Establecimiento : establecimiento

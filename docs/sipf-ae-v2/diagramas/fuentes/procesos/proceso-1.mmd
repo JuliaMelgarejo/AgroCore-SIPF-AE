@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph E["Entradas: fuentes de datos"]
+        direction TB
+        e1[("NASA POWER<br/>clima observado")]
+        e2[("OpenWeather<br/>pronóstico")]
+        e3[("SoilGrids<br/>propiedades de suelo")]
+        e4[("Cartas de suelo del INTA<br/>Índice de Productividad")]
+        e5[("BCR y A3 Mercados<br/>pizarra y futuros")]
+        e6[("Cultivares y ensayos<br/>INASE e INTA")]
+        e7[("Cosechas registradas<br/>y datasets históricos")]
+    end
+    subgraph A["Pipeline de datos y entrenamiento"]
+        direction TB
+        a1["1. Ingesta automática<br/>descarga de datos crudos"]
+        a2["2. Limpieza y normalización<br/>nulos, unidades y duplicados"]
+        a3["3. Cálculo de variables<br/>grados día e índices agroclimáticos"]
+        a4["4. División de datos<br/>entrenamiento, prueba y validación"]
+        a5["5. Entrenamiento<br/>algoritmos y ajuste de hiperparámetros"]
+        a6{"6. Validación<br/>¿precisión ≥ 80 %?"}
+        a1 --> a2 --> a3 --> a4 --> a5 --> a6
+        a6 -. "No: reentrenar" .-> a5
+    end
+    subgraph S["Salidas en producción"]
+        direction TB
+        s1["Modelos predictivos habilitados<br/>por especie y ámbito"]
+        s2[("Base de datos centralizada")]
+        s1 --> s2
+    end
+    e1 & e2 & e3 & e4 & e5 & e6 & e7 --> a1
+    a6 -- "Sí" --> s1
+    s2 -. "Actualización continua" .-> a1
+    class e1,e2,e3,e4,e5,e6,e7 ent
+    class a1,a2,a3,a4,a5 act
+    class a6 dec
+    class s1,s2 sal
+
+    classDef ent fill:#e8f2fd,stroke:#5b9bd5,color:#1d2a24
+    classDef act fill:#ffffff,stroke:#e0a040,color:#1d2a24
+    classDef sal fill:#ffffff,stroke:#5aa95a,color:#1d2a24
+    classDef dec fill:#fff8e6,stroke:#e0a040,color:#1d2a24
+    style E fill:#eef5fc,stroke:#5b9bd5
+    style A fill:#fff7ec,stroke:#e0a040
+    style S fill:#eff8ef,stroke:#5aa95a

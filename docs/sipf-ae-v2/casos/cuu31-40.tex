@@ -1,0 +1,1119 @@
+% !TeX root = ../main.tex
+% Archivo generado por herramientas/generar_casos.py. No editar a mano.
+
+\begin{casodeuso}{CUU31}{Gestionar los miembros de la cuenta}
+\label{cu:CUU31}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Permitir al titular de una cuenta Empresarial incorporar o dar de baja miembros con credenciales propias, hasta cinco usuarios en total.
+
+\actores{Titular de la cuenta}{Servicio de correo electrónico}{Titular de la cuenta}
+
+\titulocampo{Planes que habilitan el caso:}
+Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La cuenta Empresarial admite hasta cinco usuarios con sesión simultánea: el titular y hasta cuatro miembros.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El titular está autenticado y la cuenta tiene el plan Empresarial vigente.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El titular solicita gestionar los miembros de la cuenta.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El titular solicita los miembros de la cuenta.
+  \item El sistema valida que el plan vigente sea Empresarial y presenta los usuarios de la cuenta y los lugares disponibles.
+  \item El titular informa nombre, apellido y correo electrónico de un nuevo miembro.
+  \item El sistema valida los datos, que el correo electrónico no pertenezca a otro usuario y que la cuenta no supere cinco usuarios; registra al miembro, le envía una invitación para establecer su contraseña mediante el servicio de correo electrónico e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente distinto de Empresarial:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El titular solicita dar de baja a un miembro:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El titular identifica al miembro y confirma la baja.
+    \item 3a.2 El sistema inhabilita al miembro, cierra su sesión activa, conserva los registros que creó en la cuenta, informa el resultado y finaliza.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Cuenta con cinco usuarios:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa que se alcanzó el máximo y finaliza sin registrar al miembro.
+  \end{itemize}
+  \item \textbf{4b.} \textit{\textless{}posterior\textgreater{}} \textbf{Correo electrónico de otro usuario o datos inválidos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4b.1 El sistema informa la situación.
+    \item 4b.2 El titular corrige los datos; continúa en el paso 4, o finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El nuevo miembro queda asociado a la cuenta con credenciales propias.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El miembro dado de baja queda inhabilitado y sus registros se conservan.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La cuenta no supera cinco usuarios ni se crean miembros con datos inválidos.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN08 & \textbf{Usuarios y sesiones.} Cada usuario puede tener una sola sesión activa. La cuenta Empresarial admite hasta cinco usuarios (el titular y hasta cuatro miembros), cada uno con su propia sesión; los demás planes admiten solo al titular. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & solicitud de miembros & Pedido del actor que inicia la operación. \\ \hline
+  1 & S & nombre & Nombre identificatorio. \\ \hline
+  1 & S & email & Correo electrónico del usuario. \\ \hline
+  1 & S & rol & Rol del miembro dentro de la cuenta. \\ \hline
+  1 & S & estado de cada usuario & Información que el sistema presenta al actor. \\ \hline
+  1 & S & lugares disponibles & Información que el sistema presenta al actor. \\ \hline
+  2 & E & nombre & Nombre identificatorio. \\ \hline
+  2 & E & apellido & Apellido del usuario. \\ \hline
+  2 & E & email & Correo electrónico del usuario. \\ \hline
+  2 & S & respuesta: «Miembro invitado», «Máximo de usuarios alcanzado» o «Correo ya registrado» & Resultado de la operación informado al actor. \\ \hline
+  3 & E & idUsuario & Identificador del usuario seleccionado. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & respuesta & Resultado de la operación. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU31}{Gestionar los miembros de la cuenta}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU31_DCD.svg}
+
+\diagramacasodeuso*{CUU31}{Gestionar los miembros de la cuenta}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar los miembros}
+  {diagramas/casos/CUU31_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU31}{Gestionar los miembros de la cuenta}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Agregar un miembro}
+  {diagramas/casos/CUU31_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU31}{Gestionar los miembros de la cuenta}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Dar de baja un miembro}
+  {diagramas/casos/CUU31_DSD_evento3.svg}
+
+\begin{casodeuso}{CUU32}{Gestionar las credenciales de API}
+\label{cu:CUU32}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Permitir al titular de una cuenta Empresarial generar y revocar credenciales para acceder a la API de SIPF-AE.
+
+\actores{Titular de la cuenta}{Ninguno}{Titular de la cuenta}
+
+\titulocampo{Planes que habilitan el caso:}
+Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El acceso por API está reservado al plan Empresarial y se rige por los términos y condiciones.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El titular está autenticado y la cuenta tiene el plan Empresarial vigente.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El titular solicita gestionar las credenciales de API.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El titular solicita las credenciales de API de la cuenta.
+  \item El sistema valida que el plan vigente sea Empresarial y presenta las credenciales con su nombre, prefijo, fecha de alta, estado y último uso.
+  \item El titular informa el nombre de una nueva credencial.
+  \item El sistema genera la credencial, guarda solo su resumen criptográfico y muestra la clave completa una única vez.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente distinto de Empresarial:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El titular solicita revocar una credencial:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El titular identifica la credencial y confirma la revocación.
+    \item 3a.2 El sistema revoca la credencial, rechaza desde ese momento los accesos que la usen, informa el resultado y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La nueva credencial queda activa y su clave completa no se vuelve a mostrar.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La credencial revocada deja de permitir accesos.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se generan credenciales para cuentas sin plan Empresarial.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN09 & \textbf{Acceso por API.} Las credenciales de API se habilitan solo en el plan Empresarial. La clave completa se muestra una única vez, al generarla. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & solicitud de credenciales & Pedido del actor que inicia la operación. \\ \hline
+  1 & S & nombre & Nombre identificatorio. \\ \hline
+  1 & S & prefijo & Prefijo visible de la clave de API. \\ \hline
+  1 & S & fechaAlta & Fecha de alta. \\ \hline
+  1 & S & estado & Estado del elemento. \\ \hline
+  1 & S & ultimoUso de cada credencial & Información que el sistema presenta al actor. \\ \hline
+  2 & E & nombre & Nombre identificatorio. \\ \hline
+  2 & S & clave completa (única vez) & Información que el sistema presenta al actor. \\ \hline
+  2 & S & advertencia de resguardo & Información que el sistema presenta al actor. \\ \hline
+  3 & E & idCredencial & Identificador de la credencial de API seleccionada. \\ \hline
+  3 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  3 & S & respuesta & Resultado de la operación. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU32}{Gestionar las credenciales de API}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU32_DCD.svg}
+
+\diagramacasodeuso*{CUU32}{Gestionar las credenciales de API}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar las credenciales}
+  {diagramas/casos/CUU32_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU32}{Gestionar las credenciales de API}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Generar una credencial}
+  {diagramas/casos/CUU32_DSD_evento2.svg}
+
+\diagramacasodeuso*{CUU32}{Gestionar las credenciales de API}
+  {DSD - Diagrama de secuencia de diseño. Evento 3: Revocar una credencial}
+  {diagramas/casos/CUU32_DSD_evento3.svg}
+
+\begin{casodeuso}{CUU33}{Actualizar el seguimiento de las campañas activas}
+\label{cu:CUU33}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Mantener actualizado el seguimiento de cada lote sembrado de las campañas en curso y avisar a los usuarios ante riesgos o cambios relevantes.
+
+\actores{Temporizador}{Proveedores de datos externos (NASA POWER, OpenWeather, BCR, A3 Mercados), Servicio de correo electrónico}{Temporizador}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El seguimiento se ofrece mientras la cuenta mantenga un plan pago.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Hay planificaciones con siembra realizada en campañas En curso de cuentas con plan pago.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El temporizador inicia la actualización diaria.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El temporizador inicia la actualización diaria del seguimiento.
+  \item El sistema obtiene y valida el clima observado de NASA POWER, el pronóstico de OpenWeather y, una vez por semana, los precios de la BCR y de A3 Mercados; actualiza el seguimiento de cada planificación según RN12 y envía las alertas que correspondan mediante el servicio de correo electrónico.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}durante\textgreater{}} \textbf{Proveedor sin respuesta:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema conserva los datos anteriores y registra la fuente como pendiente con la fecha del último dato disponible; continúa en el paso 2 con las demás fuentes.
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}durante\textgreater{}} \textbf{Planificación con observación de campo:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema usa el dato observado en lugar del estimado; continúa en el paso 2.
+  \end{itemize}
+  \item \textbf{2c.} \textit{\textless{}durante\textgreater{}} \textbf{Envío no confirmado por el servicio de correo electrónico:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2c.1 El sistema deja la alerta pendiente de envío para la próxima ejecución y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Cada seguimiento queda actualizado y las alertas quedan registradas y enviadas.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El seguimiento queda actualizado con fuentes pendientes identificadas.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se reemplazan datos válidos por datos fallidos ni se envían alertas sin sustento.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN12 & \textbf{Seguimiento de campañas.} Las campañas En curso de los planes pagos tienen seguimiento. Todos los días se actualizan, para cada planificación, la lluvia acumulada frente a la normal, la etapa fenológica por grados día, el rendimiento reestimado (al cambiar la etapa), el margen actualizado y el precio de indiferencia, y se registra la fecha de actualización; los precios de la BCR y de A3 Mercados se actualizan una vez por semana. Se registra una alerta ante una helada o un golpe de calor pronosticados en el período crítico del cultivo, un déficit hídrico o un precio de mercado inferior al precio de indiferencia, y se envía por correo electrónico a los usuarios de la cuenta. \\ \hline
+  RN16 & \textbf{Precio de indiferencia.} $P_{ind} = \dfrac{\frac{CD + CA}{R/1000} + g_{t}}{1 - g_{\%}}$ (USD/t): precio con el que el margen bruto es cero para el rendimiento reestimado. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  - & - & No especificado & No se identificaron datos para este caso. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU33}{Actualizar el seguimiento de las campañas activas}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU33_DCD.svg}
+
+\diagramacasodeuso*{CUU33}{Actualizar el seguimiento de las campañas activas}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Actualizar el seguimiento diario}
+  {diagramas/casos/CUU33_DSD_evento1.svg}
+
+\begin{casodeuso}{CUU34}{Consultar el seguimiento de una campaña}
+\label{cu:CUU34}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Consultar el estado actualizado de cada lote sembrado de una campaña en curso y sus alertas.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario quiere conocer cómo evoluciona su campaña.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y la campaña está En curso con seguimiento.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita el seguimiento de una campaña.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña.
+  \item El sistema valida el acceso y que el plan vigente habilite el seguimiento, y presenta para cada lote la etapa fenológica y la fecha estimada de las próximas etapas, la lluvia acumulada frente a la normal, el margen actualizado, el precio de indiferencia, el rendimiento reestimado, las alertas activas y la fecha del último dato de cada fuente.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Plan vigente sin seguimiento:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema aplica la extensión *t5.
+  \end{itemize}
+  \item \textbf{2b.} \textit{\textless{}posterior\textgreater{}} \textbf{Campaña sin lotes sembrados:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2b.1 El sistema informa que el seguimiento comienza al registrar la siembra mediante CUU13 y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario consulta el seguimiento con la fecha de cada dato.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta no modifica el seguimiento.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN12 & \textbf{Seguimiento de campañas.} Las campañas En curso de los planes pagos tienen seguimiento. Todos los días se actualizan, para cada planificación, la lluvia acumulada frente a la normal, la etapa fenológica por grados día, el rendimiento reestimado (al cambiar la etapa), el margen actualizado y el precio de indiferencia, y se registra la fecha de actualización; los precios de la BCR y de A3 Mercados se actualizan una vez por semana. Se registra una alerta ante una helada o un golpe de calor pronosticados en el período crítico del cultivo, un déficit hídrico o un precio de mercado inferior al precio de indiferencia, y se envía por correo electrónico a los usuarios de la cuenta. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & S & por lote: etapa actual y próxima & Información que el sistema presenta al actor. \\ \hline
+  1 & S & lluvia acumulada vs. normal & Información que el sistema presenta al actor. \\ \hline
+  1 & S & margen actualizado & Información que el sistema presenta al actor. \\ \hline
+  1 & S & precio de indiferencia & Información que el sistema presenta al actor. \\ \hline
+  1 & S & rendimiento reestimado & Información que el sistema presenta al actor. \\ \hline
+  1 & S & alertas & Alertas emitidas para la campaña, con su fecha y estado. \\ \hline
+  1 & S & fecha del último dato & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU34}{Consultar el seguimiento de una campaña}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU34_DCD.svg}
+
+\diagramacasodeuso*{CUU34}{Consultar el seguimiento de una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar el seguimiento}
+  {diagramas/casos/CUU34_DSD_evento1.svg}
+
+\begin{casodeuso}{CUU35}{Registrar una observación de campo}
+\label{cu:CUU35}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Incorporar la lluvia medida en el pluviómetro o la fecha real de una etapa fenológica para que el seguimiento use el dato observado en lugar del estimado.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario midió la lluvia en el lote u observó una etapa fenológica.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y hay una planificación sembrada de una campaña En curso.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita registrar una observación de campo.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña y el lote e informa la fecha y la lluvia en mm, o la etapa fenológica observada.
+  \item El sistema valida que la fecha no sea futura ni anterior a la siembra y que la etapa sea coherente con la escala fenológica de la especie; registra la observación, recalcula el seguimiento de la planificación con el dato observado e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Fecha, valor o etapa no admisibles:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa el problema.
+    \item 2a.2 El usuario corrige el dato; continúa en el paso 2.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La observación queda registrada y el seguimiento usa el dato observado.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se registran observaciones inválidas.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN12 & \textbf{Seguimiento de campañas.} Las campañas En curso de los planes pagos tienen seguimiento. Todos los días se actualizan, para cada planificación, la lluvia acumulada frente a la normal, la etapa fenológica por grados día, el rendimiento reestimado (al cambiar la etapa), el margen actualizado y el precio de indiferencia, y se registra la fecha de actualización; los precios de la BCR y de A3 Mercados se actualizan una vez por semana. Se registra una alerta ante una helada o un golpe de calor pronosticados en el período crítico del cultivo, un déficit hídrico o un precio de mercado inferior al precio de indiferencia, y se envía por correo electrónico a los usuarios de la cuenta. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & E & idLote & Identificador del lote seleccionado. \\ \hline
+  1 & E & tipo & Tipo del elemento. \\ \hline
+  1 & E & fecha & Fecha del registro. \\ \hline
+  1 & E & valor (mm) o etapa & Dato o elección que informa el actor. \\ \hline
+  1 & S & respuesta & Resultado de la operación. \\ \hline
+  1 & S & seguimiento actualizado & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU35}{Registrar una observación de campo}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU35_DCD.svg}
+
+\diagramacasodeuso*{CUU35}{Registrar una observación de campo}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Registrar la observación}
+  {diagramas/casos/CUU35_DSD_evento1.svg}
+
+\begin{casodeuso}{CUU36}{Finalizar una campaña}
+\label{cu:CUU36}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Cerrar una campaña terminada para detener su seguimiento y liberar su cupo de campaña activa.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario terminó la cosecha o decidió cerrar la campaña.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y la campaña está En planificación o En curso.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita finalizar una campaña, o CUU21 lo ofrece al registrar la última cosecha final.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña.
+  \item El sistema presenta los lotes de la campaña e indica cuáles tienen cosecha final registrada.
+  \item El usuario confirma la finalización.
+  \item El sistema pasa la campaña a estado Finalizada, detiene el seguimiento, libera el cupo de campaña activa e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Lotes sin cosecha final:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El usuario informa el motivo (cultivo perdido o no sembrado) y confirma la finalización; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El usuario no confirma:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El sistema finaliza sin cambios.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La campaña queda Finalizada, sin seguimiento, y deja de contar como activa.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La campaña conserva su estado.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN03 & \textbf{Campañas activas.} Una campaña está activa mientras su estado es En planificación o En curso. El plan Básico admite hasta dos campañas activas en simultáneo; Profesional y Empresarial no tienen límite. \\ \hline
+  RN23 & \textbf{Liberación de cupo.} Finalizar o eliminar una campaña libera su lugar en el cupo de campañas activas, pero no devuelve el alta consumida en el ciclo agrícola (RN04). \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & S & lotes de la campaña & Información que el sistema presenta al actor. \\ \hline
+  1 & S & cosecha final registrada (sí o no) & Información que el sistema presenta al actor. \\ \hline
+  2 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  2 & E & motivo (si hay lotes sin cosecha final) & Dato o elección que informa el actor. \\ \hline
+  2 & S & respuesta & Resultado de la operación. \\ \hline
+  2 & S & cupo de campañas activas disponible & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso{CUU36}{Finalizar una campaña}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU36_DCD.svg}
+
+\diagramacasodeuso*{CUU36}{Finalizar una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Seleccionar la campaña}
+  {diagramas/casos/CUU36_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU36}{Finalizar una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Confirmar la finalización}
+  {diagramas/casos/CUU36_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU37}{Eliminar una campaña}
+\label{cu:CUU37}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Eliminar una campaña que el usuario no continuará, liberando su cupo de campaña activa sin reponer el tope de altas del ciclo agrícola.
+
+\actores{Usuario}{Ninguno}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Básico, Profesional y Empresarial
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario decidió no continuar la campaña.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario está autenticado y la campaña no está eliminada.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El usuario solicita eliminar una campaña.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario identifica la campaña que desea eliminar.
+  \item El sistema informa las consecuencias: la campaña, sus predicciones y sus escenarios simulados dejan de estar disponibles, se detiene el seguimiento y el alta no se repone en el tope del ciclo agrícola.
+  \item El usuario confirma la eliminación.
+  \item El sistema marca la campaña como Eliminada, detiene su seguimiento, libera el cupo de campaña activa e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El usuario no confirma:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El sistema finaliza sin cambios.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La campaña queda Eliminada y deja de contar como activa; el cómputo de altas del ciclo no cambia.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La campaña conserva su estado.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN04 & \textbf{Tope de altas por ciclo.} En el plan Básico, una cuenta puede dar de alta hasta cuatro campañas por ciclo agrícola (del 1 de julio al 30 de junio). \\ \hline
+  RN23 & \textbf{Liberación de cupo.} Finalizar o eliminar una campaña libera su lugar en el cupo de campañas activas, pero no devuelve el alta consumida en el ciclo agrícola (RN04). \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & idCampania & Identificador de la campaña seleccionada. \\ \hline
+  1 & S & consecuencias de la eliminación & Información que el sistema presenta al actor. \\ \hline
+  2 & E & confirmación & Aceptación explícita del actor para confirmar la operación. \\ \hline
+  2 & S & respuesta & Resultado de la operación. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso{CUU37}{Eliminar una campaña}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU37_DCD.svg}
+
+\diagramacasodeuso*{CUU37}{Eliminar una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Solicitar la eliminación}
+  {diagramas/casos/CUU37_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU37}{Eliminar una campaña}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Confirmar la eliminación}
+  {diagramas/casos/CUU37_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU38}{Delimitar un polígono sobre el mapa}
+\label{cu:CUU38}
+
+\clasificacion{subfunción}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Obtener un polígono válido para el contorno de un establecimiento, de un lote o de un ambiente, dibujándolo sobre el mapa satelital o importándolo de un archivo KML, KMZ o SHP.
+
+\actores{Usuario}{Proveedor de mapas}{Usuario}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos (invocado por CUU08, CUU09, CUU10, CUU20 y CUU29)
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El polígono representa una superficie real que el usuario conoce.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Otro caso de uso solicita el polígono e indica, si corresponde, el polígono contenedor y los polígonos vecinos ya registrados.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+Un caso de uso solicita delimitar un polígono.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El usuario solicita delimitar un polígono.
+  \item El sistema presenta el mapa satelital del proveedor de mapas, centrado en la ubicación de referencia, con el polígono contenedor y los polígonos vecinos.
+  \item El usuario dibuja el polígono o importa un archivo KML, KMZ o SHP.
+  \item El sistema valida que el polígono esté cerrado, que no se corte a sí mismo, que quede dentro del polígono contenedor y que no se superponga con los vecinos; calcula su superficie en hectáreas y lo presenta.
+  \item El usuario confirma el polígono.
+  \item El sistema entrega el polígono al caso de uso que lo incluye.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Proveedor de mapas sin respuesta:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa que el mapa no está disponible.
+    \item 2a.2 El usuario importa un archivo; continúa en el paso 4, o finaliza.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Archivo con formato no admitido o con varios polígonos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa el problema y presenta los polígonos que contiene el archivo.
+    \item 4a.2 El usuario elige un polígono o importa otro archivo; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4b.} \textit{\textless{}posterior\textgreater{}} \textbf{Polígono que no cumple una validación:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4b.1 El sistema informa la validación incumplida y resalta la zona afectada.
+    \item 4b.2 El usuario corrige el polígono; continúa en el paso 4.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El caso de uso que lo solicitó recibe un polígono válido y su superficie.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item No se entrega un polígono inválido.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN21 & \textbf{Validación de polígonos.} Un contorno debe ser un polígono cerrado, sin autointersecciones, contenido en su polígono contenedor (el establecimiento para un lote, el lote para un ambiente) y sin superposición con los polígonos vecinos del mismo nivel. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & ubicación de referencia & Dato o elección que informa el actor. \\ \hline
+  1 & E & contorno contenedor & Dato o elección que informa el actor. \\ \hline
+  1 & E & polígonos vecinos & Dato o elección que informa el actor. \\ \hline
+  1 & S & mapa satelital & Información que el sistema presenta al actor. \\ \hline
+  1 & S & contorno contenedor & Información que el sistema presenta al actor. \\ \hline
+  1 & S & polígonos vecinos & Información que el sistema presenta al actor. \\ \hline
+  2 & E & vértices dibujados o archivo KML/KMZ/SHP & Dato o elección que informa el actor. \\ \hline
+  2 & S & polígono & Polígono delimitado sobre el mapa. \\ \hline
+  2 & S & superficie en ha, o la validación incumplida con la zona resaltada & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El loteo es manual; el sistema no propone divisiones automáticas.
+\end{itemize}
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU38}{Delimitar un polígono sobre el mapa}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU38_DCD.svg}
+
+\diagramacasodeuso*{CUU38}{Delimitar un polígono sobre el mapa}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Presentar el mapa}
+  {diagramas/casos/CUU38_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU38}{Delimitar un polígono sobre el mapa}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Validar el polígono dibujado o importado}
+  {diagramas/casos/CUU38_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU39}{Gestionar un aviso de alquiler publicado}
+\label{cu:CUU39}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Permitir al publicante modificar las condiciones de un aviso, pausarlo, reanudarlo o darlo de baja.
+
+\actores{Publicante}{Ninguno}{Publicante}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Las condiciones del aviso pueden cambiar mientras está vigente.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El publicante está autenticado y tiene avisos de la cuenta.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El publicante solicita gestionar sus avisos.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El publicante solicita los avisos de la cuenta.
+  \item El sistema presenta los avisos con su estado y la cantidad de consultas recibidas.
+  \item El publicante identifica un aviso y la acción: pausar, reanudar o dar de baja.
+  \item El sistema valida que la acción corresponda al estado del aviso, la aplica, registra su fecha y presenta el aviso actualizado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El publicante elige modificar las condiciones:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El publicante identifica el aviso e informa los nuevos valores.
+    \item 3a.2 El sistema valida los valores, actualiza el aviso, lo presenta actualizado y finaliza.
+  \end{itemize}
+  \item \textbf{3a.2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Valores no válidos:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.2a.1 El sistema identifica los datos a corregir.
+    \item 3a.2a.2 El publicante los corrige; continúa en el paso 3a.2.
+  \end{itemize}
+  \item \textbf{4a.} \textit{\textless{}posterior\textgreater{}} \textbf{Acción no admitida para el estado del aviso:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4a.1 El sistema informa las acciones disponibles.
+    \item 4a.2 El publicante elige otra acción; continúa en el paso 4.
+  \end{itemize}
+  \item \textbf{4b.} \textit{\textless{}posterior\textgreater{}} \textbf{Baja de un aviso con consultas pendientes:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 4b.1 El sistema rechaza las consultas pendientes, las notifica a los interesados mediante el servicio de correo electrónico y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El aviso queda con sus condiciones o su estado actualizados.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\sincontenido
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El aviso conserva su estado anterior.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN18 & \textbf{Avisos de alquiler.} Publicar un aviso exige declarar bajo juramento la titularidad del establecimiento o la autorización del titular. El aviso muestra una ubicación aproximada; la ubicación exacta y los datos de contacto se comparten solo cuando el publicante acepta la consulta. AgroCore no es parte del contrato de alquiler. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & solicitud de avisos & Pedido del actor que inicia la operación. \\ \hline
+  1 & S & avisos con estado & Información que el sistema presenta al actor. \\ \hline
+  1 & S & consultas recibidas & Información que el sistema presenta al actor. \\ \hline
+  2 & E & idAviso & Identificador del aviso de alquiler seleccionado. \\ \hline
+  2 & E & acción & Acción elegida sobre el elemento (por ejemplo, pausar, reactivar o dar de baja). \\ \hline
+  2 & E & nuevas condiciones (si modifica) & Dato o elección que informa el actor. \\ \hline
+  2 & S & aviso actualizado, o las acciones disponibles & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU39}{Gestionar un aviso de alquiler publicado}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU39_DCD.svg}
+
+\diagramacasodeuso*{CUU39}{Gestionar un aviso de alquiler publicado}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar los avisos de la cuenta}
+  {diagramas/casos/CUU39_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU39}{Gestionar un aviso de alquiler publicado}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Aplicar una acción sobre un aviso}
+  {diagramas/casos/CUU39_DSD_evento2.svg}
+
+\begin{casodeuso}{CUU40}{Responder una consulta de contacto}
+\label{cu:CUU40}
+
+\clasificacion{usuario}{sin estructurar}{sistema}{negra}{real}{semántica}
+
+\titulocampo{Meta del CASO DE USO:}
+Permitir al publicante aceptar o rechazar una consulta; si la acepta, ambas partes acceden a los datos de contacto y el interesado a la ubicación exacta.
+
+\actores{Publicante}{Servicio de correo electrónico}{Publicante}
+
+\titulocampo{Planes que habilitan el caso:}
+Todos
+
+\titulocampo{PRECONDICIONES (de negocio):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El publicante decide con quién compartir sus datos de contacto y la ubicación exacta del establecimiento.
+\end{itemize}
+
+\titulocampo{PRECONDICIONES (de sistema):}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El publicante está autenticado y tiene consultas en estado Enviada.
+\end{itemize}
+
+\titulocampo{DISPARADOR:}
+El publicante solicita responder una consulta.
+
+\titulocampo{CAMINO BÁSICO:}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item El publicante solicita las consultas pendientes de sus avisos.
+  \item El sistema presenta las consultas pendientes con su fecha, sin los datos del interesado.
+  \item El publicante identifica una consulta y la acepta.
+  \item El sistema registra la aceptación; habilita al interesado la ubicación exacta del establecimiento y los datos de contacto del publicante, y al publicante los del interesado; notifica al interesado mediante el servicio de correo electrónico e informa el resultado.
+\end{enumerate}
+\titulocampo{CAMINOS ALTERNATIVOS:}
+\begin{itemize}[label={},leftmargin=0pt,itemsep=4pt,topsep=2pt]
+  \item \textbf{2a.} \textit{\textless{}posterior\textgreater{}} \textbf{Sin consultas pendientes:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 2a.1 El sistema informa la ausencia de consultas y finaliza.
+  \end{itemize}
+  \item \textbf{3a.} \textit{\textless{}reemplaza\textgreater{}} \textbf{El publicante rechaza la consulta:}
+  \begin{itemize}[label={},leftmargin=2em,itemsep=1pt,topsep=1pt]
+    \item 3a.1 El sistema registra el rechazo, notifica al interesado sin compartir datos y finaliza.
+  \end{itemize}
+\end{itemize}
+\textit{Aplican además las extensiones transversales *t1 a *t5 (sección \ref{sec:transversales}).}
+
+\titulocampo{POSTCONDICIONES (de sistema)}
+\textbf{Éxito:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta queda Aceptada y los datos de contacto y la ubicación exacta quedan visibles para las partes.
+\end{itemize}
+
+\textbf{Éxito alternativo:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta queda Rechazada sin compartir datos.
+\end{itemize}
+
+\textbf{Fracaso:}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La consulta conserva su estado y no se comparten datos.
+\end{itemize}
+
+\titulocampo{POSTCONDICIONES (de negocio)}
+\textbf{Éxito:} \sincontenido\par
+\textbf{Éxito alternativo:} \sincontenido\par
+\textbf{Fracaso:} \sincontenido\par
+
+\titulocampo{Reglas de Negocio relacionadas con el Caso de Uso:}
+\begin{longtable}{|C{0.10\textwidth}|L{0.84\textwidth}|}
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Nro} & \textbf{Descripción} \\ \hline \endhead
+  RN18 & \textbf{Avisos de alquiler.} Publicar un aviso exige declarar bajo juramento la titularidad del establecimiento o la autorización del titular. El aviso muestra una ubicación aproximada; la ubicación exacta y los datos de contacto se comparten solo cuando el publicante acepta la consulta. AgroCore no es parte del contrato de alquiler. \\ \hline
+\end{longtable}
+
+\textbf{Diccionario de datos}
+
+\begin{longtable}{|C{0.08\textwidth}|C{0.07\textwidth}|L{0.33\textwidth}|L{0.43\textwidth}|}
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endfirsthead
+  \hline \textbf{Evento} & \textbf{E/S} & \textbf{Nombre} & \textbf{Descripción} \\ \hline \endhead
+  1 & E & solicitud de consultas & Pedido del actor que inicia la operación. \\ \hline
+  1 & S & aviso & Datos del aviso de alquiler. \\ \hline
+  1 & S & mensaje & Texto libre del mensaje. \\ \hline
+  1 & S & fecha de cada consulta pendiente (sin datos del interesado) & Información que el sistema presenta al actor. \\ \hline
+  2 & E & idConsulta & Identificador de la consulta de contacto seleccionada. \\ \hline
+  2 & E & respuesta (aceptar o rechazar) & Resultado de la operación informado al actor. \\ \hline
+  2 & S & respuesta & Resultado de la operación. \\ \hline
+  2 & S & datos de contacto del interesado (si se aceptó) & Información que el sistema presenta al actor. \\ \hline
+\end{longtable}
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES ABIERTAS:}
+\sincontenido
+
+\Needspace{4\baselineskip}
+\titulocampo{CUESTIONES CERRADAS:}
+\sincontenido
+
+\end{casodeuso}
+
+\diagramacasodeuso*{CUU40}{Responder una consulta de contacto}
+  {DCD - Diagrama de clases de diseño}
+  {diagramas/casos/CUU40_DCD.svg}
+
+\diagramacasodeuso*{CUU40}{Responder una consulta de contacto}
+  {DSD - Diagrama de secuencia de diseño. Evento 1: Consultar las consultas pendientes}
+  {diagramas/casos/CUU40_DSD_evento1.svg}
+
+\diagramacasodeuso*{CUU40}{Responder una consulta de contacto}
+  {DSD - Diagrama de secuencia de diseño. Evento 2: Responder una consulta}
+  {diagramas/casos/CUU40_DSD_evento2.svg}

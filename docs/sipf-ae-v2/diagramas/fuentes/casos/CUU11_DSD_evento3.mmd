@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarAnalisisSuelo
+    participant sv as sv:«Service»<br/>ServicioRegistrarAnalisisSuelo
+    participant aDao as aDao:«Repository»<br/>AnalisisSueloDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarAnalisis()
+    c->>+sv: confirmarAnalisis()
+    sv->>aDao: save(an : AnalisisSuelo)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

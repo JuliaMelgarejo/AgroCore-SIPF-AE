@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarLote
+    participant sv as sv:«Service»<br/>ServicioRegistrarLote
+    participant nuevoLote as nuevoLote:Lote
+    participant lDao as lDao:«Repository»<br/>LoteDao
+    participant est as est:Establecimiento
+    participant eDao as eDao:«Repository»<br/>EstablecimientoDao
+    Note over UI: UI recibe del actor: confirmación +<br/>indiceProductividad declarado (solo si<br/>no hubo cobertura)
+    UI->>+c: confirmarLote(ipDeclarado : Real)
+    c->>+sv: confirmarLote(ipDeclarado : Real)
+    opt ipDeclarado IS NOT NULL
+        sv->>nuevoLote: setIndiceProductividad(ip : Real, origen<br/>: String)
+    end
+    sv->>lDao: save(nuevoLote : Lote)
+    sv->>est: recalcularSuperficieAgricolaUtil()
+    sv->>eDao: save(est : Establecimiento)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta +<br/>superficie agrícola útil del<br/>establecimiento

@@ -1,0 +1,260 @@
+% !TeX root = ../main.tex
+% Generado por herramientas/glosario.py. No editar a mano.
+
+\section*{Anexo B. Glosario de términos de SIPF-AE}
+\addcontentsline{toc}{section}{Anexo B. Glosario de términos de SIPF-AE}
+\label{anexo:glosario}
+
+Este anexo define los términos agronómicos, económicos, de alquiler y del sistema que usa el documento. Cada concepto tiene un único nombre: los sinónimos de la tabla «Términos normalizados» no se usan. La columna «Dónde aparece» indica los casos de uso, las reglas de negocio (RN) o los elementos del modelo de datos donde se usa el término.
+
+Unidades de referencia: superficie en hectáreas (ha), rendimiento en kg/ha, precios en USD/t y costos en USD/ha, salvo que se indique otra unidad.
+
+\subsection*{B.1. Términos normalizados}
+\addcontentsline{toc}{subsection}{B.1. Términos normalizados}
+\begin{longtable}{|L{0.24\textwidth}|L{0.30\textwidth}|L{0.38\textwidth}|}
+\hline \textbf{Usar} & \textbf{No usar} & \textbf{Nota} \\ \hline \endfirsthead
+\hline \textbf{Usar} & \textbf{No usar} & \textbf{Nota} \\ \hline \endhead
+Establecimiento & campo, predio, explotación & La interfaz puede mostrar «campo»; el documento usa siempre «establecimiento». \\ \hline
+Establecimiento candidato & campo candidato, campo hipotético &  \\ \hline
+Lote & parcela, potrero, cuadro & En la carga masiva de datos se dice «lote de carga» para no confundirlo. \\ \hline
+Contorno & perímetro, límite del campo & «Polígono» solo en el modelo de datos y en CUU38. \\ \hline
+Loteo & división, parcelamiento, subdivisión &  \\ \hline
+Superficie agrícola útil & superficie productiva, hectáreas útiles &  \\ \hline
+Alquiler & arrendamiento & «Arrendamiento rural» solo al citar la Ley N.º 13.246. \\ \hline
+Aviso de alquiler & oferta, publicación, anuncio &  \\ \hline
+Publicante & oferente, dueño & El titular es el «arrendador»; el publicante puede ser el arrendador o un corredor autorizado. \\ \hline
+Interesado & consultante, arrendatario potencial &  \\ \hline
+Consulta de contacto & mensaje, contacto con el dueño &  \\ \hline
+Ciclo agrícola & año agrícola &  \\ \hline
+Campaña & temporada, ciclo productivo &  \\ \hline
+Planificación & lote-campaña, planeamiento & «Planificacion» es la clase del modelo de datos. \\ \hline
+Predicción & recomendación, simulación (en el sentido de la entrega anterior) & «Recomendación externa» designa solo el rendimiento informado por un tercero (CUU26). \\ \hline
+Escenario simulado & alternativa, opción, what-if &  \\ \hline
+Cultivar & variedad &  \\ \hline
+Rendimiento & producción, productividad & «Productividad» solo dentro de «Índice de Productividad». \\ \hline
+Margen bruto & ganancia, beneficio & «Rentabilidad» es otra medida. \\ \hline
+Seguimiento & monitoreo, tracking &  \\ \hline
+Alerta & recomendación, notificación &  \\ \hline
+Observación de campo & registro manual &  \\ \hline
+Plan & paquete, nivel & «Suscripción» es la contratación vigente de un plan pago. \\ \hline
+Predicción rápida & predicción gratuita, demo &  \\ \hline
+Siembra & implantación &  \\ \hline
+Cosecha & recolección &  \\ \hline
+A3 Mercados & Matba Rofex, Matba-Rofex & A3 Mercados surgió de la fusión de Matba Rofex y MAE. \\ \hline
+\end{longtable}
+
+\subsection*{B.2. Estructura territorial}
+\addcontentsline{toc}{subsection}{B.2. Estructura territorial}
+La jerarquía es establecimiento, lote y ambiente; la hectárea es solo la unidad de medida.
+
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Establecimiento & Unidad productiva de un productor, propia o alquilada, formada por uno o más lotes y delimitada por su contorno. & CUU08, CUU29 \\ \hline
+Establecimiento candidato & Establecimiento que el usuario evalúa alquilar; proviene de un aviso de alquiler o lo carga el usuario. Se guarda dentro de la campaña en la que se evalúa. & CUU20, CURS05 \\ \hline
+Contorno & Polígono que delimita un establecimiento, un lote o un ambiente sobre el mapa; se dibuja o se importa desde un archivo KML, KMZ o SHP. & CUU38 \\ \hline
+Loteo & División manual de un establecimiento en lotes dentro de su contorno. & CUU09, CUU38 \\ \hline
+Lote & Porción continua de un establecimiento, delimitada físicamente (alambrado, camino, aguada) y manejada como unidad en una campaña: mismo cultivo, misma fecha de siembra y mismos insumos. Se representa como un polígono dentro del contorno del establecimiento. & CUU09, CUU38 \\ \hline
+Aptitud & Uso al que se presta un lote: agrícola, ganadera, mixta o no productiva. & CUU09, CUU29 \\ \hline
+Ambiente & Zona dentro de un lote con potencial productivo homogéneo (por ejemplo, loma, media loma o bajo). & CUU10 \\ \hline
+Superficie & Área de un establecimiento, lote o ambiente, en hectáreas, calculada a partir de su polígono. & CUU38 \\ \hline
+Superficie agrícola útil & Suma de la superficie de los lotes de aptitud agrícola de un establecimiento; base del margen por hectárea útil de un alquiler. & CUU09, CUU20, CUU29 \\ \hline
+Superficie sembrada & Parte de la superficie del lote efectivamente sembrada en una campaña. & Planificacion.\allowbreak{}superficieSembradaHa \\ \hline
+Hectárea (ha) & Unidad de superficie equivalente a 10.000 m\textsuperscript{2}. & Todo el documento \\ \hline
+Ubicación aproximada & Localidad y departamento de un aviso de alquiler; la ubicación exacta se comparte al aceptar la consulta de contacto. & CUU19, CUU40 \\ \hline
+Localidad, departamento y provincia & Divisiones administrativas que ubican el establecimiento y filtran los avisos de alquiler. & Localidad, CUU08, CUU19 \\ \hline
+\end{longtable}
+
+\subsection*{B.3. Cultivos y genética}
+\addcontentsline{toc}{subsection}{B.3. Cultivos y genética}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Cultivo & Especie vegetal sembrada en un lote durante una campaña con fines productivos (soja, maíz, trigo, girasol). & CUU05 \\ \hline
+Especie & Categoría botánica del cultivo (por ejemplo, \textit{Glycine max} para soja). Cada campaña corresponde a una especie y el modelo predictivo se habilita por especie. & CUU05, CUU16, CUU25 \\ \hline
+Cultivar & Material genético comercial de una especie, de polinización abierta (soja, trigo) o híbrido (maíz, girasol). Determina el ciclo y el potencial de rendimiento. & CUU12, CUU13 \\ \hline
+Familia & Familia botánica de la especie (por ejemplo, poáceas para maíz y trigo, fabáceas para soja). & Especie.\allowbreak{}familia \\ \hline
+Composición de grano & Contenido del grano (proteína, aceite, almidón) que define su calidad y uso comercial. & Cultivar.\allowbreak{}composicionGrano \\ \hline
+Ensayo & Prueba comparativa de cultivares en sitios y ciclos agrícolas determinados, que aporta rendimientos de referencia. & CUU12 \\ \hline
+\end{longtable}
+
+\subsection*{B.4. Ciclo productivo y campaña}
+\addcontentsline{toc}{subsection}{B.4. Ciclo productivo y campaña}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Ciclo agrícola & Período del 1 de julio al 30 de junio que abarca una campaña fina y una gruesa; se nombra con dos años (por ejemplo, 2026/27). & CUU05, RN04 \\ \hline
+Campaña & Un cultivo de una especie en un ciclo agrícola, sobre uno o más lotes, desde la planificación hasta la cosecha (por ejemplo, «Soja de primera 2026/27»). & CUU05, CURS01 \\ \hline
+Campaña fina & Cultivos de invierno (trigo, cebada), sembrados en otoño o invierno y cosechados a fines de la primavera o en el verano. & CUU05 \\ \hline
+Campaña gruesa & Cultivos de verano (soja, maíz, girasol, sorgo), sembrados en primavera o verano y cosechados en otoño. & CUU05 \\ \hline
+Soja de primera & Soja sembrada en primavera como único cultivo del lote en el ciclo agrícola. & CUU05 \\ \hline
+Soja de segunda & Soja sembrada inmediatamente después de cosechar un cultivo de fina (generalmente trigo) en el mismo lote. & CUU05, CUU13 \\ \hline
+Doble cultivo & Dos cultivos cosechados en el mismo lote dentro de un ciclo agrícola, uno después del otro (por ejemplo, trigo y soja de segunda). Se registra como dos planificaciones del mismo lote que no se superponen en el tiempo. & CUU05, CUU13, RN19 \\ \hline
+Antecesor & Cultivo que ocupó el lote en la campaña anterior; condiciona agua, nutrientes, malezas y enfermedades. Es una entrada de la predicción. & CUU09, CUU13, CUU16 \\ \hline
+Rotación & Secuencia de cultivos de un lote a lo largo de varias campañas. & CUU22 \\ \hline
+Siembra & Acción de sembrar el cultivo en el lote; registra fecha, densidad y superficie sembrada. Al registrarla, la campaña pasa a En curso. & CUU13 \\ \hline
+Fecha de siembra & Día en que se siembra el cultivo; es una entrada clave de la predicción. & CUU16, CUU27 \\ \hline
+Densidad de siembra & Cantidad de semillas o plantas por unidad de superficie (plantas/ha en maíz, semillas/m\textsuperscript{2} en soja). & CUU13, CUU27 \\ \hline
+Cosecha & Obtención del grano al finalizar el ciclo del cultivo; registra superficie cosechada, rendimiento y humedad. & CUU21, CUU36 \\ \hline
+Cosecha parcial & Cosecha de una parte de la superficie sembrada en una fecha dada; la campaña puede finalizarse cuando cada lote tiene su cosecha final. & CUU21 \\ \hline
+Humedad base & Humedad comercial de referencia a la que se corrige el rendimiento cosechado: 13,5\,\% en soja, 14,5\,\% en maíz, 14\,\% en trigo y 11\,\% en girasol. & CUU21, RN17 \\ \hline
+Rendimiento & Producción de grano por unidad de superficie, en kg/ha. & CUU16 \\ \hline
+Rendimiento observado & Rendimiento real de la cosecha, expresado a humedad base. & CUU21, CUU22 \\ \hline
+Desvío & Diferencia entre el rendimiento observado y el estimado para un lote y una campaña. & CUU22 \\ \hline
+Historial productivo & Registro de las campañas, cultivos y rendimientos anteriores de un lote. & CUU22 \\ \hline
+Quintal (qq) & Unidad de 100 kg; se usa para expresar rendimientos (qq/ha) y para pactar el precio del alquiler. & CUU20, CUU29, RN13 \\ \hline
+Tonelada (t) & Unidad de 1.000 kg; base de cotización de los granos (USD/t). & CUU15 \\ \hline
+\end{longtable}
+
+\subsection*{B.5. Suelo}
+\addcontentsline{toc}{subsection}{B.5. Suelo}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Edáfico & Relativo al suelo (por ejemplo, «características edáficas»). & FODA, T\&C 5.2 \\ \hline
+Análisis de suelo & Estudio de laboratorio sobre una muestra del lote que informa propiedades físicas y químicas por horizonte. & CUU11 \\ \hline
+Horizonte & Capa del perfil del suelo con características propias, ubicada entre dos profundidades. & CUU11 \\ \hline
+pH del suelo & Medida de acidez o alcalinidad del suelo; afecta la disponibilidad de nutrientes. & HorizonteSuelo.\allowbreak{}ph \\ \hline
+Materia orgánica & Fracción del suelo formada por restos vegetales y animales descompuestos; indica fertilidad y estructura. & HorizonteSuelo.\allowbreak{}materiaOrganicaPct \\ \hline
+Densidad aparente & Masa de suelo seco por unidad de volumen (g/cm\textsuperscript{3}); valores altos indican compactación. & HorizonteSuelo.\allowbreak{}densidadAparente \\ \hline
+Textura & Proporción de arena, limo y arcilla del suelo; influye en el drenaje y la retención de agua. & HorizonteSuelo \\ \hline
+Capacidad de retención de agua & Cantidad de agua que el suelo puede almacenar disponible para el cultivo, en mm. & HorizonteSuelo.\allowbreak{}capacidadRetencionMm \\ \hline
+Índice de Productividad (IP) & Valor de 0 a 100 que estima el rendimiento potencial de un suelo en secano; referencia habitual en tasaciones y alquileres de la región pampeana. SIPF-AE lo calcula con las cartas de suelo del INTA y, sin cobertura, el usuario puede declararlo. & CUU09, CUU29, RN24 \\ \hline
+Cartas de suelo & Mapas del INTA que describen las unidades de suelo de una zona, su capacidad de uso y su Índice de Productividad; los de mayor detalle están a escala 1:50.000 y su cobertura es parcial. & CUU09, CUU24 \\ \hline
+\end{longtable}
+
+\subsection*{B.6. Clima y agroclima}
+\addcontentsline{toc}{subsection}{B.6. Clima y agroclima}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Variables agroclimáticas & Datos de clima relevantes para el cultivo: temperatura, precipitación, radiación, humedad y viento. & CUU24, CUU33 \\ \hline
+Grados día de desarrollo & Acumulación diaria de temperatura por encima de la temperatura base del cultivo: $GD = \max\left(0;\ \frac{T_{\text{máx}} + T_{\text{mín}}}{2} - T_{\text{base}}\right)$. Se usa para estimar el avance de las etapas fenológicas. & CUU16, CUU33 \\ \hline
+Temperatura base & Temperatura por debajo de la cual el cultivo no avanza en su desarrollo; varía según la especie. & Especie.\allowbreak{}temperaturaBase \\ \hline
+Índices agroclimáticos & Indicadores derivados del clima (grados día, días con helada, balance hídrico) que resumen las condiciones para el cultivo. & Proceso 1, CUU33 \\ \hline
+Helada & Descenso de la temperatura a 0 \textdegree{}C o menos; daña los tejidos, sobre todo en floración. & CUU33 \\ \hline
+Golpe de calor & Período de temperaturas máximas muy altas que afecta la floración y el llenado del grano. & CUU33 \\ \hline
+Déficit hídrico & Situación en la que el cultivo dispone de menos agua de la que necesita. & CUU33 \\ \hline
+Lluvia acumulada vs. normal & Comparación entre la lluvia caída desde la siembra y el promedio histórico del mismo período. & CUU33, CUU34 \\ \hline
+Secano & Producción que depende solo de la lluvia. & Índice de Productividad \\ \hline
+Pronóstico & Estimación de las condiciones climáticas futuras; distinto del dato observado. & CUU33 \\ \hline
+Pluviómetro & Instrumento que mide la lluvia caída en el lote; su registro reemplaza al dato satelital en el seguimiento. & CUU35 \\ \hline
+\end{longtable}
+
+\subsection*{B.7. Fenología}
+\addcontentsline{toc}{subsection}{B.7. Fenología}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Fenología & Estudio de las etapas de desarrollo del cultivo y su relación con el clima, principalmente con la temperatura. & Abstract, objetivos \\ \hline
+Etapa fenológica & Momento del desarrollo en que se encuentra el cultivo (emergencia, floración, llenado de grano, madurez). & CUU33, CUU34 \\ \hline
+Floración & Etapa de apertura de las flores (en trigo, espigazón y antesis); es la más sensible a la helada, el calor y la falta de agua. & CUU33 \\ \hline
+Período crítico & Ventana alrededor de la floración en la que el estrés tiene mayor impacto sobre el rendimiento. & CUU33 \\ \hline
+Fenología observada & Fecha real de una etapa registrada por el usuario, que reemplaza a la estimada en el seguimiento. & CUU35 \\ \hline
+\end{longtable}
+
+\subsection*{B.8. Manejo e insumos}
+\addcontentsline{toc}{subsection}{B.8. Manejo e insumos}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Insumo & Bien que se consume en la producción: semilla, fertilizante, fitosanitario, combustible. & CUU14, CUU15 \\ \hline
+Fitosanitario & Producto para controlar malezas (herbicida), plagas (insecticida) o enfermedades (fungicida). & CUU14 \\ \hline
+Aplicación de insumos & Uso efectivamente realizado de un insumo en un lote, con fecha, dosis y costo; se distingue del costo presupuestado. & CUU14, CURS07 \\ \hline
+Dosis & Cantidad de insumo aplicada por unidad de superficie (kg/ha o l/ha). & CUU14 \\ \hline
+Labor & Operación realizada en el lote (siembra, pulverización, cosecha), propia o contratada. & Costos directos \\ \hline
+Productor agropecuario & Persona o empresa que produce en uno o más establecimientos, propios o alquilados. Usuario principal del sistema. & Factibilidad operacional \\ \hline
+Cooperativa agrícola & Asociación de productores que comercializa, provee insumos y asesora a sus socios. & Factibilidad operacional \\ \hline
+Corredor inmobiliario rural & Intermediario que publica establecimientos en alquiler por cuenta del arrendador. & CUU29 \\ \hline
+Recomendación externa & Rendimiento esperado informado por un asesor, un semillero u otra plataforma, que el usuario compara con una predicción propia. & CUU26 \\ \hline
+\end{longtable}
+
+\subsection*{B.9. Economía y mercado}
+\addcontentsline{toc}{subsection}{B.9. Economía y mercado}
+Las fórmulas de esta sección son las reglas RN14 a RN16 del catálogo de reglas de negocio.
+
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Ingreso bruto & Rendimiento por precio de venta: $\frac{R}{1000} \cdot P$, en USD/ha. & CUU16, RN14 \\ \hline
+Margen bruto & Ingreso bruto menos gastos de comercialización, costos directos y, en un establecimiento alquilado, costo del alquiler; en USD/ha. & CUU16, CUU17, CUU20, RN14 \\ \hline
+Costos directos & Gastos atribuibles al cultivo: semillas, fertilizantes, fitosanitarios y labores, en USD/ha. & CUU15 \\ \hline
+Costo de alquiler por hectárea & Precio del alquiler expresado en USD/ha para restarlo en el margen bruto. & CUU20, RN13 \\ \hline
+Gastos de comercialización & Costos de vender el grano: un porcentaje del ingreso (comisiones, sellados) más un monto por tonelada (fletes, secada). & CUU15 \\ \hline
+Supuestos económicos & Precios y costos que el usuario define para una campaña y que usan la predicción y la simulación. & CUU15, CURS03 \\ \hline
+Datos declarados & Valores informados por el usuario cuando no hay referencias actualizadas; se identifican como tales. & CUU15 \\ \hline
+Rendimiento de indiferencia & Rendimiento con el que el margen bruto es cero. & CUU16, CUU20, RN15 \\ \hline
+Precio de indiferencia & Precio de venta con el que el margen bruto es cero para el rendimiento reestimado. & CUU33, CUU34, RN16 \\ \hline
+Margen actualizado & Margen bruto recalculado durante la campaña con precios de mercado actualizados. & CUU33, CUU34 \\ \hline
+Rentabilidad & Relación entre el resultado económico y lo invertido. & Factibilidad económico-financiera \\ \hline
+Precio pizarra & Precio de referencia diario de los granos disponibles fijado por la Cámara Arbitral de Cereales de la Bolsa de Comercio de Rosario. & CUU15, RN13 \\ \hline
+Contrato de futuros & Acuerdo para comprar o vender grano a un precio pactado hoy, con entrega en una fecha futura. & CUU15, RN13 \\ \hline
+Posición & Mes de vencimiento de un contrato de futuros (por ejemplo, soja mayo). & CUU20, RN13 \\ \hline
+Riesgo productivo-económico & Probabilidad de obtener un rendimiento o un margen bruto menores a los esperados; se expresa con el P10. & CUU17, CUU20 \\ \hline
+\end{longtable}
+
+\subsection*{B.10. Alquiler de establecimientos}
+\addcontentsline{toc}{subsection}{B.10. Alquiler de establecimientos}
+Los avisos de alquiler los publican los usuarios de SIPF-AE; no hay otra fuente de ofertas.
+
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Alquiler & Contrato por el que el arrendador cede el uso de un establecimiento para producir a cambio de un precio. Lo regula la Ley N.º 13.246; AgroCore no es parte del contrato. & CURS05, CURS06 \\ \hline
+Arrendador & Titular que cede el uso del establecimiento. & CUU29 \\ \hline
+Arrendatario & Productor que toma el establecimiento en alquiler. & CURS05 \\ \hline
+Publicante & Usuario que publica un aviso de alquiler: el arrendador o un corredor autorizado por él. & CUU29, CUU39, CUU40 \\ \hline
+Interesado & Usuario que consulta un aviso de alquiler. & CUU19, CUU30 \\ \hline
+Aviso de alquiler & Publicación de un establecimiento disponible, con su contorno, su loteo, sus condiciones y su precio. & CUU19, CUU29 \\ \hline
+Estados del aviso & Borrador, Publicado, Pausado y Dado de baja. & CUU29, CUU39 \\ \hline
+Declaración jurada de titularidad & Declaración del publicante de que es titular del establecimiento o está autorizado por el titular; es obligatoria para publicar. & CUU29, RN18 \\ \hline
+Consulta de contacto & Mensaje de un interesado a un publicante. Al aceptarla, se comparten los datos de contacto y la ubicación exacta. & CUU30, CUU40 \\ \hline
+Precio del alquiler & Monto pactado por hectárea, en qq de soja/ha o en USD/ha; para el margen bruto se convierte a USD/ha. & CUU20, CUU29, RN13 \\ \hline
+Forma de pago & Momento y modo de pago del alquiler: adelantado, a cosecha o en cuotas. & CUU29 \\ \hline
+Aparcería & Contrato en el que el arrendador cobra un porcentaje de la producción en lugar de un precio fijo. & CUU29 \\ \hline
+Viabilidad del alquiler & Evaluación de si el margen bruto esperado del establecimiento candidato cubre el precio del alquiler, con sus supuestos explícitos. & CUU20 \\ \hline
+\end{longtable}
+
+\subsection*{B.11. Conceptos propios de SIPF-AE}
+\addcontentsline{toc}{subsection}{B.11. Conceptos propios de SIPF-AE}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+Plan & Nivel de servicio de una cuenta: Plano, Básico, Profesional o Empresarial. Define cupos y prestaciones. & CUU03, CUU07, RN01 \\ \hline
+Plano & Plan gratuito: una predicción rápida, publicación de avisos de alquiler y consultas de contacto; no guarda datos productivos. & CUU02, CUU28, RN26 \\ \hline
+Suscripción & Contratación vigente de un plan pago, con renovación mensual. & CUU04, CUU07 \\ \hline
+Cupo & Cantidad máxima de campañas activas o de escenarios simulados por campaña que permite el plan. & CUU05, CUU27, RN03, RN05 \\ \hline
+Tope de altas & Cantidad máxima de campañas que una cuenta Básico puede dar de alta por ciclo agrícola: cuatro. & CUU05, RN04 \\ \hline
+Miembro & Usuario con credenciales propias dentro de una cuenta Empresarial; la cuenta admite hasta cinco usuarios con sesión simultánea. & CUU01, CUU31, RN08 \\ \hline
+Credencial de API & Clave que permite a una cuenta Empresarial acceder a la API de SIPF-AE. & CUU32, RN09 \\ \hline
+Planificación & Registro que asocia un lote con una campaña y guarda cultivar, siembra y supuestos económicos. Es la base de las predicciones. & CUU05, CUU13 \\ \hline
+Predicción & Estimación de rendimiento (P10, P50 y P90) y margen bruto de una planificación con ciertas entradas y una versión de modelo. Se guarda y se puede comparar. & CUU16 \\ \hline
+Predicción rápida & Única predicción del plan Plano: se calcula con datos cargados en el momento y no se guarda. & CUU20, CUU28, RN02 \\ \hline
+Escenario simulado & Variante de una predicción en la que el usuario modifica parámetros (precio, densidad, fecha de siembra, costos) y el sistema recalcula rendimiento y margen bruto. Ocupa cupo del plan. & CUU27, RN05 \\ \hline
+Simulación & Análisis de uno o más escenarios simulados de una campaña; una simulación simple es una múltiple con un solo escenario. & CUU27 \\ \hline
+Comparación & Contraste de rendimiento, margen bruto e incertidumbre entre predicciones o entre escenarios simulados con supuestos compatibles. & CUU17, RN06 \\ \hline
+Rendimiento P10, P50 y P90 & Percentiles del rendimiento estimado: P50 es el valor central; P10 y P90 delimitan el rango probable bajo y alto. & CUU16 \\ \hline
+Incertidumbre & Amplitud del rango entre P10 y P90; expresa cuán confiable es la estimación. & CUU16, CUU17 \\ \hline
+Modelo predictivo & Algoritmo de aprendizaje automático que estima las etapas fenológicas y el rendimiento. & CUU16, CUU25 \\ \hline
+Versión de modelo habilitada & Versión evaluada y autorizada para una especie y un ámbito, con precisión de al menos 80\,\%; se registra en cada predicción. & CUU25, RN20 \\ \hline
+Campaña activa & Campaña En planificación o En curso; ocupa cupo del plan. & CUU05, RN03 \\ \hline
+Estados de la campaña & En planificación, En curso (desde la siembra), Finalizada y Eliminada; una campaña puede quedar además congelada. & CUU05, CUU36, CUU37 \\ \hline
+Campaña congelada & Campaña de una cuenta que canceló o bajó de plan: sin seguimiento ni edición, visible en solo lectura y reactivable. & CUU03, CUU04, RN22 \\ \hline
+Seguimiento & Actualización diaria de una campaña En curso: etapa fenológica, lluvia acumulada, rendimiento reestimado, margen actualizado y precio de indiferencia. & CUU33, CUU34, RN12 \\ \hline
+Alerta & Aviso por correo electrónico que emite el seguimiento ante un riesgo o un cambio relevante (helada en floración, precio por debajo del precio de indiferencia). & CUU33 \\ \hline
+Observación de campo & Dato cargado por el usuario (lluvia del pluviómetro, fecha real de una etapa) que prevalece sobre el dato estimado. & CUU35 \\ \hline
+Reporte & Archivo exportable con entradas, resultados, unidades, fuentes y supuestos; su formato depende del plan. & CUU23, RN07 \\ \hline
+\end{longtable}
+
+\subsection*{B.12. Fuentes de datos externas}
+\addcontentsline{toc}{subsection}{B.12. Fuentes de datos externas}
+\begin{longtable}{|L{0.22\textwidth}|L{0.50\textwidth}|>{\raggedright\arraybackslash\footnotesize}p{0.20\textwidth}|}
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endfirsthead
+\hline \textbf{Término} & \textbf{Definición} & \textbf{Dónde aparece} \\ \hline \endhead
+NASA POWER & Datos agroclimáticos diarios históricos y casi en tiempo real (temperatura, precipitación, radiación). & CUU24, CUU33 \\ \hline
+OpenWeather & Pronóstico meteorológico para un punto geográfico. & CUU24, CUU33 \\ \hline
+SoilGrids & Propiedades del suelo a escala global por coordenadas (pH, textura, densidad aparente, retención de agua). & CUU09, CUU28 \\ \hline
+Bolsa de Comercio de Rosario (BCR) & Precios pizarra de granos. & CUU15, CUU33 \\ \hline
+A3 Mercados & Precios de los contratos de futuros agrícolas por posición. & CUU15, CUU20, CUU33 \\ \hline
+Cartas de suelo del INTA & Unidades de suelo e Índice de Productividad a escala 1:50.000, con cobertura parcial por provincia. & CUU09, CUU24 \\ \hline
+\end{longtable}

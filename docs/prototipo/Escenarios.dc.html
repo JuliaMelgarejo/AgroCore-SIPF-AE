@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escenarios simulados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 18px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F7F3">
+  <dc-import name="CampanaCabecera" app="{{ app }}" tab="escenarios" hint-size="100%,190px"></dc-import>
+
+  <sc-if value="{{ sinPlan }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="La simulación de escenarios requiere un plan pago" texto="Básico incluye 1 escenario por campaña; Profesional, 5; Empresarial, sin límite (RN05)." accionTexto="{{ verPlanesTexto }}" secundariaTexto="" alAccion="{{ irPlan }}" hint-size="100%,190px"></dc-import>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 240px">
+      <span style="font-size: 14px; color: #5B6357">CUU27 · modificá los parámetros y el margen se recalcula al instante.</span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div aria-hidden="true" style="width: 160px; height: 8px; border-radius: 4px; background: #E7EBE3; overflow: hidden"><div style="{{ barraCupo }}"></div></div>
+        <span style="font-size: 14px; font-weight: 600">{{ cupoTexto }}</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" onClick="{{ abrirComparar }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Comparar escenarios</button>
+      <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirNuevo }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Nuevo escenario</button></sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ topeVisible }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="{{ topeTitulo }}" texto="Podés seguir modificando los escenarios existentes: cambiar sus parámetros no consume cupo (RN05, CUU27 2a)." accionTexto="{{ verPlanesTexto }}" secundariaTexto="Seguir con los existentes" alAccion="{{ irPlan }}" alSecundaria="{{ cerrarTope }}" hint-size="100%,190px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ compararBloqueado }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="limite" titulo="Comparar escenarios simulados requiere Profesional o Empresarial" texto="Desde Básico podés comparar predicciones entre sí; la comparación de escenarios simulados entre sí está en Profesional y Empresarial (RN06, CUU17 2b)." accionTexto="{{ verPlanesTexto }}" secundariaTexto="Cerrar" alAccion="{{ irPlan }}" alSecundaria="{{ cerrarTope }}" hint-size="100%,190px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ soloLectura }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E7EBF0; color: #3E5C76">Los escenarios de esta campaña se presentan en solo lectura (CUU27 2b).</p></sc-if>
+
+  <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><dc-import name="Cargando" texto="Cargando escenarios…" cantidad="{{ dos }}" hint-size="100%,200px"></dc-import></sc-if>
+  <sc-if value="{{ conError }}" hint-placeholder-val="{{ false }}"><dc-import name="ErrorEstado" titulo="No pudimos cargar los escenarios" texto="Reintentá en unos segundos." alReintentar="{{ reintentar }}" hint-size="100%,180px"></dc-import></sc-if>
+  <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><dc-import name="Vacio" titulo="Todavía no simulaste escenarios" texto="Partí de una predicción guardada y variá el precio, los costos, la fecha o la densidad de siembra para ver cómo cambia el margen." accionTexto="{{ textoVacio }}" alAccion="{{ abrirNuevo }}" conImagen="{{ falso }}" hint-size="100%,240px"></dc-import></sc-if>
+
+  <sc-if value="{{ hayEscenarios }}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start">
+      <sc-for list="{{ escenarios }}" as="e" hint-placeholder-count="2">
+        <article style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E6DC">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #2E6B37">{{ e.lote }}</span>
+            <h2 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">{{ e.nombre }}</h2>
+            <span style="font-size: 13px; color: #5B6357">Desde la predicción «{{ e.base }}» · P50 {{ e.p50 }}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span style="display: flex; justify-content: space-between"><span>Precio de venta</span><span style="font-variant-numeric: tabular-nums">USD {{ e.P }}/t</span></span>
+              <input type="range" min="{{ e.minP }}" max="{{ e.maxP }}" step="5" value="{{ e.P }}" onChange="{{ e.onP }}" disabled="{{ e.bloq }}" aria-label="{{ e.ariaP }}" style="width: 100%; accent-color: #2E6B37; min-height: 32px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span style="display: flex; justify-content: space-between"><span>Costos directos</span><span style="font-variant-numeric: tabular-nums">USD {{ e.CD }}/ha</span></span>
+              <input type="range" min="{{ e.minCD }}" max="{{ e.maxCD }}" step="10" value="{{ e.CD }}" onChange="{{ e.onCD }}" disabled="{{ e.bloq }}" aria-label="{{ e.ariaCD }}" style="width: 100%; accent-color: #2E6B37; min-height: 32px">
+            </label>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Gastos de comerc. (%)</span><input type="number" value="{{ e.gp }}" onChange="{{ e.onGp }}" disabled="{{ e.bloq }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Alquiler (USD/ha)</span><input type="number" value="{{ e.CA }}" onChange="{{ e.onCA }}" disabled="{{ e.bloq }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Densidad ({{ e.uDens }})</span><input type="number" value="{{ e.dens }}" onChange="{{ e.onDens }}" disabled="{{ e.bloq }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600"><span>Fecha de siembra</span><input type="date" value="{{ e.fecha }}" onChange="{{ e.onFecha }}" disabled="{{ e.bloq }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF"></label>
+            </div>
+            <sc-if value="{{ e.cambiaRinde }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px 10px; border-radius: 8px; background: #DCE6EE; color: #3E5C76; font-size: 13px">Cambiaste fecha o densidad: el sistema recalcula el rendimiento con el modelo. En el prototipo se mantiene el rendimiento de la predicción base.</p></sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #133019; color: #FFFFFF">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #F2B53A">Margen bruto P50</span>
+            <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ e.mb }}</span><span style="{{ e.estiloDelta }}">{{ e.delta }}</span></div>
+            <span style="font-size: 13px; color: #D9E4D5">P10 {{ e.mb10 }} · P90 {{ e.mb90 }} · total {{ e.total }}</span>
+            <span style="font-size: 13px; color: #D9E4D5">Rendimiento de indiferencia {{ e.rind }}</span>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verNuevo }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-ne" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; max-height: 90vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-ne" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Nuevo escenario</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">Elegí la predicción de partida. El escenario copia sus parámetros y los podés variar después. Quedan {{ restantes }}.</p>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="font-weight: 700; margin-bottom: 6px">Predicción de partida</legend>
+          <sc-for list="{{ opcPreds }}" as="o" hint-placeholder-count="2">
+            <label style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid #D5DACD; cursor: pointer"><input type="radio" name="base" value="{{ o.v }}" checked="{{ o.sel }}" onChange="{{ o.elegir }}" style="width: 18px; height: 18px; accent-color: #2E6B37"><span>{{ o.t }}</span></label>
+          </sc-for>
+        </fieldset>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600"><span>Nombre</span><input type="text" value="{{ nNombre }}" onChange="{{ onNNombre }}" placeholder="Por ejemplo: Costos con suba" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF"></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ cerrar }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{ crear }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Crear escenario</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ verComparar }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-ce" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 860px; box-sizing: border-box; max-height: 90vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 10px"><h2 id="t-ce" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Comparar escenarios simulados</h2><button type="button" onClick="{{ cerrar }}" aria-label="Cerrar" style="flex: 0 0 44px; height: 44px; border: 0; border-radius: 22px; background: #F6F7F3; font-size: 22px; cursor: pointer">×</button></div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px">
+            <thead><tr><th scope="col" style="text-align: left; padding: 8px; color: #5B6357">Indicador</th><sc-for list="{{ cmpCols }}" as="c" hint-placeholder-count="2"><th scope="col" style="text-align: right; padding: 8px">{{ c }}</th></sc-for></tr></thead>
+            <tbody><sc-for list="{{ cmpFilas }}" as="f" hint-placeholder-count="6"><tr style="border-top: 1px solid #E2E6DC"><th scope="row" style="text-align: left; padding: 8px; font-weight: 600">{{ f.k }}</th><sc-for list="{{ f.vals }}" as="v" hint-placeholder-count="2"><td style="{{ v.estilo }}">{{ v.t }}</td></sc-for></tr></sc-for></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1180,"height":1000}}'>
+function mb(R, s) { const t = R / 1000; return t * s.P * (1 - s.gp) - t * s.gt - s.CD - s.CA; }
+function rind(s) { return (s.CD + s.CA) / (s.P * (1 - s.gp) - s.gt) * 1000; }
+function usd(n) { return (n < 0 ? '−' : '') + 'USD ' + Math.round(Math.abs(n)).toLocaleString('es-AR'); }
+function kg(n) { return Math.round(n).toLocaleString('es-AR') + ' kg/ha'; }
+function iso(t) { if (!t) return ''; const p = t.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; }
+
+function appDemo() {
+  return {
+    plan: 'Profesional', modo: 'normal', compacto: false, params: { id: 'c1', tab: 'escenarios' },
+    caps: { pago: true, gestion: true, titular: true, maxEscenarios: 5, compararEscenarios: true, formatos: ['PDF'] },
+    datos: {
+      lotes: [{ id: 'l1', nombre: 'El Bajo', sup: 96 }, { id: 'l2', nombre: 'Molino', sup: 118 }],
+      planificaciones: [
+        { id: 'p1', campana: 'c1', lote: 'l1', fecha: '05/11/2026', densidad: 320000, uDens: 'pl/ha', sup: 96, version: 2, sup_: { P: 300, gp: 0.08, gt: 12, CD: 420, CA: 0 } },
+        { id: 'p2', campana: 'c1', lote: 'l2', fecha: '10/11/2026', densidad: 300000, uDens: 'pl/ha', sup: 118, version: 1, sup_: { P: 300, gp: 0.08, gt: 12, CD: 430, CA: 0 } }
+      ],
+      predicciones: [
+        { id: 'pr1', plan: 'p1', nombre: 'Base noviembre', p10: 2900, p50: 3600, p90: 4200, version: 2 },
+        { id: 'pr3', plan: 'p2', nombre: 'Base', p10: 2800, p50: 3450, p90: 4050, version: 1 }
+      ],
+      escenarios: [
+        { id: 'es1', campana: 'c1', pred: 'pr1', nombre: 'Precio bajo', cambios: { P: 270 } },
+        { id: 'es2', campana: 'c1', pred: 'pr3', nombre: 'Densidad alta', cambios: { densidad: 360000 } }
+      ]
+    },
+    vista: { campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { modal: '', tope: false, cmpBloq: false, base: '', nombre: '', local: null };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const d = s.local && !this.props.app ? s.local : app.datos;
+    const mutar = fn => { if (this.props.app) app.mutar(fn); else this.setState({ local: fn(JSON.parse(JSON.stringify(d))) }); };
+    const id = (app.params && app.params.id) || 'c1';
+    const cv = app.vista.campanas.find(x => x.id === id) || app.vista.campanas[0];
+    const caps = app.caps;
+    const editable = cv.activa && !cv.congelada && caps.gestion;
+    const lote = lid => d.lotes.find(l => l.id === lid) || { nombre: lid, sup: 0 };
+    const planes = d.planificaciones.filter(p => p.campana === cv.id);
+    const planDe = pid => planes.find(p => p.id === pid);
+    const preds = d.predicciones.filter(x => planDe(x.plan));
+    const lista = (d.escenarios || []).filter(e => e.campana === cv.id && preds.find(p => p.id === e.pred));
+    const max = caps.maxEscenarios;
+    const lleno = max !== Infinity && lista.length >= max;
+    const escenarios = lista.map(e => {
+      const pr = preds.find(p => p.id === e.pred);
+      const pl = planDe(pr.plan);
+      const b = pl.sup_ || { P: 0, gp: 0, gt: 0, CD: 0, CA: 0 };
+      const c = e.cambios || {};
+      const sup = { P: c.P ?? b.P, gp: c.gp ?? b.gp, gt: c.gt ?? b.gt, CD: c.CD ?? b.CD, CA: c.CA ?? b.CA };
+      const set = (k, v) => mutar(dd => { const x = dd.escenarios.find(z => z.id === e.id); x.cambios = Object.assign({}, x.cambios, { [k]: v }); return dd; });
+      const baseMb = mb(pr.p50, b), mbv = mb(pr.p50, sup), delta = mbv - baseMb;
+      const dens = c.densidad ?? pl.densidad;
+      const fecha = c.fecha ?? iso(pl.fecha);
+      return {
+        lote: lote(pl.lote).nombre, nombre: e.nombre, base: pr.nombre, p50: kg(pr.p50), uDens: pl.uDens, bloq: !editable,
+        P: sup.P, CD: sup.CD, gp: Math.round(sup.gp * 1000) / 10, CA: Math.round(sup.CA), dens, fecha,
+        minP: Math.round(b.P * 0.6), maxP: Math.round(b.P * 1.4), minCD: Math.round(b.CD * 0.6), maxCD: Math.round(b.CD * 1.5),
+        ariaP: 'Precio de venta del escenario ' + e.nombre, ariaCD: 'Costos directos del escenario ' + e.nombre,
+        onP: ev => set('P', +ev.target.value), onCD: ev => set('CD', +ev.target.value), onGp: ev => set('gp', (+ev.target.value) / 100), onCA: ev => set('CA', +ev.target.value),
+        onDens: ev => set('densidad', +ev.target.value), onFecha: ev => set('fecha', ev.target.value),
+        cambiaRinde: dens !== pl.densidad || fecha !== iso(pl.fecha),
+        mb: usd(mbv) + '/ha', mb10: usd(mb(pr.p10, sup)), mb90: usd(mb(pr.p90, sup)), total: usd(mbv * pl.sup), rind: kg(rind(sup)),
+        delta: Math.round(delta) === 0 ? 'igual a la predicción' : (delta > 0 ? '+' : '−') + usd(Math.abs(delta)).replace('USD ', 'USD ') + ' vs. predicción',
+        estiloDelta: 'font-size: 14px; font-weight: 600; color: ' + (delta < -0.5 ? '#F2B8A6' : delta > 0.5 ? '#F2B53A' : '#D9E4D5'),
+        sup, pr, pl
+      };
+    });
+    const vigentes = preds.filter(p => p.version === planDe(p.plan).version);
+    const baseSel = s.base || (vigentes[0] && vigentes[0].id);
+    const cmpCols = escenarios.map(e => e.nombre);
+    const celda = t => ({ t, estilo: 'text-align: right; padding: 8px; font-variant-numeric: tabular-nums' });
+    const cmpFilas = [
+      ['Lote', e => celda(e.lote)], ['Precio de venta', e => celda('USD ' + e.P + '/t')], ['Costos directos', e => celda('USD ' + e.CD + '/ha')], ['Alquiler', e => celda('USD ' + e.CA + '/ha')],
+      ['Margen bruto P10', e => celda(e.mb10)], ['Margen bruto P50', e => celda(e.mb)], ['Margen bruto P50 total', e => celda(e.total)], ['Rendimiento de indiferencia', e => celda(e.rind)]
+    ].map(f => ({ k: f[0], vals: escenarios.map(f[1]) }));
+    const pct = max === Infinity ? Math.min(100, lista.length * 10) : Math.min(100, Math.round(lista.length / max * 100));
+    return {
+      app,
+      sinPlan: !caps.gestion, verPlanesTexto: caps.titular ? 'Ver planes' : '', irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      editable, soloLectura: !editable && caps.gestion,
+      cupoTexto: lista.length + (max === Infinity ? ' escenarios · sin límite (Empresarial)' : ' de ' + max + ' escenarios en esta campaña · plan ' + app.plan),
+      barraCupo: 'height: 100%; width: ' + pct + '%; background: ' + (lleno ? '#D9A441' : '#2E6B37'),
+      cargando: app.modo === 'cargando', conError: app.modo === 'error', dos: 2, falso: false,
+      reintentar: () => app.aviso('Reintentando… (simulado)', 'aviso'),
+      vacio: app.modo === 'vacio' || (app.modo === 'normal' && escenarios.length === 0 && caps.gestion),
+      textoVacio: editable && !lleno ? 'Crear escenario' : '',
+      hayEscenarios: app.modo === 'normal' && escenarios.length > 0,
+      escenarios,
+      topeVisible: s.tope, topeTitulo: 'Alcanzaste los ' + max + ' escenarios del plan ' + app.plan + ' en esta campaña',
+      cerrarTope: () => this.setState({ tope: false, cmpBloq: false }),
+      compararBloqueado: s.cmpBloq,
+      abrirNuevo: () => { if (!editable) return; if (lleno) { this.setState({ tope: true }); return; } this.setState({ modal: 'nuevo', base: '', nombre: '' }); },
+      abrirComparar: () => { if (!caps.compararEscenarios) { this.setState({ cmpBloq: true }); return; } if (escenarios.length < 2) { app.aviso('Necesitás al menos dos escenarios para comparar.', 'aviso'); return; } this.setState({ modal: 'comparar' }); },
+      cerrar: () => this.setState({ modal: '' }),
+      verNuevo: s.modal === 'nuevo', verComparar: s.modal === 'comparar',
+      restantes: max === Infinity ? 'escenarios sin límite' : (max - lista.length) + ' de ' + max,
+      opcPreds: vigentes.map(p => ({ v: p.id, t: lote(planDe(p.plan).lote).nombre + ' · ' + p.nombre + ' (P50 ' + kg(p.p50) + ')', sel: p.id === baseSel, elegir: () => this.setState({ base: p.id }) })),
+      nNombre: s.nombre, onNNombre: e => this.setState({ nombre: e.target.value }),
+      crear: () => {
+        const nuevo = { id: 'es' + Date.now(), campana: cv.id, pred: baseSel, nombre: s.nombre || 'Escenario ' + (lista.length + 1), cambios: {} };
+        mutar(dd => { dd.escenarios.push(nuevo); return dd; });
+        this.setState({ modal: '' });
+        app.aviso('Escenario «' + nuevo.nombre + '» creado.');
+      },
+      cmpCols, cmpFilas
+    };
+  }
+}
+</script>
+</body>
+</html>

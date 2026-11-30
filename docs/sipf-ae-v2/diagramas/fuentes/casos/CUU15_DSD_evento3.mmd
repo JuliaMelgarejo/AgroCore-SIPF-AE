@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorDefinirSupuestos
+    participant sv as sv:«Service»<br/>ServicioDefinirSupuestos
+    participant pl as pl:Planificacion
+    participant plDao as plDao:«Repository»<br/>PlanificacionDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: confirmarSupuestos()
+    c->>+sv: confirmarSupuestos()
+    sv->>pl: asignarSupuestos(sup :<br/>SupuestoEconomico)
+    sv->>plDao: save(pl : Planificacion)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: "Los supuestos se<br/>usarán en las próximas predicciones"

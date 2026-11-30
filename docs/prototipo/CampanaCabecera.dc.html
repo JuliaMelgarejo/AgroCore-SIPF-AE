@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cabecera de campaña</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 14px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419">
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+    <button type="button" onClick="{{ volver }}" style="font: inherit; min-height: 40px; padding: 0 10px 0 0; border: 0; background: transparent; color: #2E6B37; font-weight: 600; cursor: pointer">← Inicio</button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">{{ nombre }}</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: #5B6357">
+        <span style="{{ chip }}">{{ estadoTexto }}</span>
+        <span>{{ especie }} · ciclo {{ ciclo }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ lotesTexto }}</span>
+        <sc-if value="{{ doble }}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 999px; background: #E7EBE3; color: #1C2419">Doble cultivo</span></sc-if>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" onClick="{{ abrirExportar }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></svg>Exportar reporte</button>
+      <sc-if value="{{ puedeFinalizar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirFinalizar }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF; color: #1C2419; cursor: pointer">Finalizar</button></sc-if>
+      <sc-if value="{{ puedeEliminar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ abrirEliminar }}" style="font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #E2B5A6; border-radius: 10px; background: #FFFFFF; color: #A4442A; cursor: pointer">Eliminar</button></sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ congelada }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Limite" tipo="congelada" titulo="Esta campaña está congelada" texto="{{ textoCongelada }}" accionTexto="{{ accionCongelada }}" secundariaTexto="" alAccion="{{ irPlan }}" hint-size="100%,180px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ finalizada }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E7EBE3; color: #2F3A2D; font-size: 14px">Campaña finalizada: se consulta en solo lectura. Sus cosechas alimentan el historial productivo y el reentrenamiento de los modelos.</p>
+  </sc-if>
+
+  <nav aria-label="Secciones de la campaña" style="overflow-x: auto; border-bottom: 1px solid #D5DACD">
+    <div role="tablist" style="display: flex; gap: 4px; min-width: max-content">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+        <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.ir }}" style="{{ t.estilo }}">{{ t.texto }}</button>
+      </sc-for>
+    </div>
+  </nav>
+
+  <sc-if value="{{ modalExportar }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-exp" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 560px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow: auto">
+        <h2 id="t-exp" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Exportar reporte de resultados</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">CUU23 · El reporte incluye resultados, unidades, fuentes, fechas, entradas y versión de modelo, y distingue datos observados de estimados.</p>
+        <sc-if value="{{ sinExportacion }}" hint-placeholder-val="{{ false }}">
+          <dc-import name="Limite" tipo="limite" titulo="{{ tituloSinExp }}" texto="En Plano y Básico los resultados se consultan en pantalla. Profesional exporta PDF; Empresarial, PDF, CSV y JSON (RN07)." accionTexto="{{ accionPlan }}" secundariaTexto="" alAccion="{{ irPlan }}" hint-size="100%,190px"></dc-import>
+        </sc-if>
+        <sc-if value="{{ conExportacion }}" hint-placeholder-val="{{ true }}">
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="font-weight: 700; margin-bottom: 6px">Formato</legend>
+            <sc-for list="{{ formatos }}" as="f" hint-placeholder-count="3">
+              <label style="{{ f.estilo }}">
+                <input type="radio" name="formato" value="{{ f.v }}" checked="{{ f.sel }}" disabled="{{ f.deshabilitado }}" onChange="{{ f.elegir }}" style="width: 18px; height: 18px; accent-color: #2E6B37">
+                <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ f.v }}</span><span style="font-size: 13px; color: #5B6357">{{ f.nota }}</span></span>
+              </label>
+            </sc-for>
+          </fieldset>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Contenido
+            <select style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 10px; border: 1px solid #BAC1B2; border-radius: 10px; background: #FFFFFF">
+              <option>Predicciones y escenarios de todos los lotes</option><option>Solo predicciones</option><option>Historial y contraste con cosecha</option>
+            </select>
+          </label>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Cancelar</button>
+          <sc-if value="{{ conExportacion }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ exportar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Generar {{ formatoSel }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalFinalizar }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-fin" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 600px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow: auto">
+        <h2 id="t-fin" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Finalizar «{{ nombre }}»</h2>
+        <p style="margin: 0; font-size: 14px; color: #5B6357">CUU36 · La campaña pasa a Finalizada, se detiene el seguimiento y se libera el cupo de campaña activa.</p>
+        <sc-for list="{{ lotesFin }}" as="l" hint-placeholder-count="2">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: #F6F7F3">
+            <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ l.nombre }}</span><span style="{{ l.estiloEstado }}">{{ l.estado }}</span></span>
+            <sc-if value="{{ l.pideMotivo }}" hint-placeholder-val="{{ true }}">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Motivo sin cosecha final
+                <select value="{{ l.motivo }}" onChange="{{ l.onMotivo }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #BAC1B2; border-radius: 8px; background: #FFFFFF">
+                  <option value="">Elegí un motivo</option><option value="perdido">Cultivo perdido</option><option value="nosembrado">No sembrado</option>
+                </select>
+              </label>
+            </sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{ faltanMotivos }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F6DFD6; color: #A4442A; font-size: 14px">Indicá el motivo de los lotes sin cosecha final (CUU36 2a).</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">No finalizar</button>
+          <button type="button" onClick="{{ finalizar }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2E6B37; color: #FFFFFF; cursor: pointer">Finalizar campaña</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalEliminar }}" hint-placeholder-val="{{ false }}">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="t-eli" aria-describedby="d-eli" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 39, 28, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 520px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="t-eli" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">¿Eliminar «{{ nombre }}»?</h2>
+        <ul id="d-eli" style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+          <li>La campaña, sus predicciones y sus escenarios simulados dejan de estar disponibles.</li>
+          <li>Se detiene el seguimiento y se libera el cupo de campaña activa.</li>
+          <li>El alta no se repone en el tope del ciclo agrícola (RN23).</li>
+        </ul>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer">
+          <input type="checkbox" checked="{{ entiendo }}" onChange="{{ onEntiendo }}" style="width: 20px; height: 20px; margin-top: 2px; accent-color: #A4442A">
+          <span>Entiendo que esta acción no se puede deshacer.</span>
+        </label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModal }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #BAC1B2; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">Conservar campaña</button>
+          <button type="button" onClick="{{ eliminar }}" disabled="{{ noEntiendo }}" style="{{ estiloEliminar }}">Eliminar campaña</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"tab":{"editor":"enum","options":["resumen","planificacion","economia","predicciones","escenarios","seguimiento","cosecha"],"default":"resumen"},"$preview":{"width":1180,"height":220}}'>
+function appDemo() {
+  return {
+    plan: 'Profesional', compacto: false, params: { id: 'c1' },
+    caps: { pago: true, titular: true, formatos: ['PDF'] },
+    datos: {
+      lotes: [{ id: 'l1', nombre: 'El Bajo', sup: 96 }, { id: 'l2', nombre: 'Molino', sup: 118 }],
+      planificaciones: [{ id: 'p1', campana: 'c1', lote: 'l1', siembra: null }, { id: 'p2', campana: 'c1', lote: 'l2', siembra: null }]
+    },
+    vista: { campanas: [{ id: 'c1', nombre: 'Soja de primera 2026/27', especie: 'Soja', ciclo: '2026/27', estado: 'En planificación', lotes: ['l1', 'l2'], activa: true, congelada: false }] },
+    go: () => {}, aviso: () => {}, mutar: () => {}
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { modal: '', formato: '', motivos: {}, faltan: false, entiendo: false };
+  }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const tab = this.props.tab || (app.params && app.params.tab) || 'resumen';
+    const id = (app.params && app.params.id) || 'c1';
+    const c = app.vista.campanas.find(x => x.id === id) || app.vista.campanas[0];
+    const d = app.datos;
+    const lote = lid => d.lotes.find(l => l.id === lid) || { nombre: lid, sup: 0 };
+    const ha = c.lotes.reduce((t, lid) => t + lote(lid).sup, 0);
+    const estado = c.congelada ? 'Congelada' : c.estado;
+    const col = { 'Congelada': ['#E7EBF0', '#3E5C76'], 'En curso': ['#E1F0DC', '#24502B'], 'En planificación': ['#F5E7B8', '#7A5A0C'], 'Finalizada': ['#E7EBE3', '#5B6357'] }[estado] || ['#E7EBE3', '#5B6357'];
+    const editable = c.activa && !c.congelada;
+    const rutas = [['resumen', 'Resumen', 'campana'], ['planificacion', 'Planificación', 'campana'], ['economia', 'Supuestos económicos', 'campana'], ['predicciones', 'Predicciones', 'predicciones'], ['escenarios', 'Escenarios', 'escenarios'], ['seguimiento', 'Seguimiento', 'seguimiento'], ['cosecha', 'Cosecha e historial', 'campana']];
+    const tabs = rutas.map(r => ({
+      texto: r[1], sel: r[0] === tab ? 'true' : 'false',
+      estilo: 'font: inherit; min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid ' + (r[0] === tab ? '#2E6B37' : 'transparent') + '; background: transparent; cursor: pointer; white-space: nowrap; ' + (r[0] === tab ? 'color: #1C2419; font-weight: 700' : 'color: #5B6357'),
+      ir: () => app.go(r[2], { id: c.id, tab: r[0] })
+    }));
+    const formatosTodos = ['PDF', 'CSV', 'JSON'];
+    const habil = app.caps.formatos || [];
+    const formatoSel = s.formato || habil[0] || 'PDF';
+    const formatos = formatosTodos.map(f => {
+      const ok = habil.indexOf(f) >= 0;
+      return { v: f, sel: formatoSel === f, deshabilitado: !ok, nota: ok ? (f === 'PDF' ? 'Para compartir e imprimir' : f === 'CSV' ? 'Tabla para planillas de cálculo' : 'Datos estructurados para integraciones') : 'Disponible en Empresarial',
+        estilo: 'display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid ' + (formatoSel === f && ok ? '#2E6B37' : '#D5DACD') + '; cursor: ' + (ok ? 'pointer' : 'not-allowed') + '; opacity: ' + (ok ? '1' : '0.6'),
+        elegir: () => this.setState({ formato: f }) };
+    });
+    const planes = d.planificaciones.filter(p => p.campana === c.id);
+    const lotesFin = planes.map(p => {
+      const final = p.cosecha && p.cosecha.final;
+      return {
+        nombre: lote(p.lote).nombre, estado: final ? 'Cosecha final registrada' : (p.siembra ? 'Sin cosecha final' : 'Sin siembra registrada'),
+        estiloEstado: 'font-size: 13px; color: ' + (final ? '#24502B' : '#7A5A0C'),
+        pideMotivo: !final, motivo: s.motivos[p.id] || '',
+        onMotivo: e => this.setState({ motivos: Object.assign({}, s.motivos, { [p.id]: e.target.value }), faltan: false })
+      };
+    });
+    const textoCongelada = app.plan === 'Plano' ? 'Se puede consultar, pero no editar, predecir, simular ni seguir. Se conserva durante dos años y se reactiva al contratar un plan pago con cupo (RN11 y RN22).' : 'El plan ' + app.plan + ' no tiene cupo para esta campaña. Se puede consultar, pero no editar, predecir, simular ni seguir (RN22).';
+    return {
+      nombre: c.nombre, especie: c.especie, ciclo: c.ciclo, doble: !!c.doble,
+      lotesTexto: c.lotes.map(lid => lote(lid).nombre).join(', ') + ' · ' + ha + ' ha',
+      estadoTexto: estado,
+      chip: 'font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: ' + col[0] + '; color: ' + col[1],
+      congelada: !!c.congelada, finalizada: c.estado === 'Finalizada',
+      textoCongelada, accionCongelada: app.caps.titular ? 'Ver planes' : '',
+      puedeFinalizar: editable, puedeEliminar: !c.congelada,
+      volver: () => app.go('inicio', { campana: c.id }),
+      irPlan: () => app.go('cuenta', { tab: 'plan' }),
+      tabs,
+      modalExportar: s.modal === 'exportar', modalFinalizar: s.modal === 'finalizar', modalEliminar: s.modal === 'eliminar',
+      abrirExportar: () => this.setState({ modal: 'exportar' }),
+      abrirFinalizar: () => this.setState({ modal: 'finalizar', motivos: {}, faltan: false }),
+      abrirEliminar: () => this.setState({ modal: 'eliminar', entiendo: false }),
+      cerrarModal: () => this.setState({ modal: '' }),
+      sinExportacion: habil.length === 0, conExportacion: habil.length > 0,
+      tituloSinExp: 'El plan ' + app.plan + ' no incluye exportación de reportes',
+      accionPlan: app.caps.titular ? 'Ver planes' : '',
+      formatos, formatoSel,
+      exportar: () => { this.setState({ modal: '' }); app.aviso('Reporte ' + formatoSel + ' de «' + c.nombre + '» generado (simulado).'); },
+      lotesFin, faltanMotivos: s.faltan,
+      finalizar: () => {
+        const falta = planes.some(p => !(p.cosecha && p.cosecha.final) && !s.motivos[p.id]);
+        if (falta) { this.setState({ faltan: true }); return; }
+        app.mutar(dd => { const x = dd.campanas.find(k => k.id === c.id); if (x) x.estado = 'Finalizada'; return dd; });
+        this.setState({ modal: '' });
+        app.aviso('Campaña finalizada. Se detuvo el seguimiento y se liberó el cupo.');
+      },
+      entiendo: s.entiendo, noEntiendo: !s.entiendo, onEntiendo: e => this.setState({ entiendo: e.target.checked }),
+      estiloEliminar: 'font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; color: #FFFFFF; cursor: ' + (s.entiendo ? 'pointer' : 'not-allowed') + '; background: ' + (s.entiendo ? '#A4442A' : '#C9A79B'),
+      eliminar: () => {
+        if (!s.entiendo) return;
+        app.mutar(dd => { const x = dd.campanas.find(k => k.id === c.id); if (x) x.estado = 'Eliminada'; return dd; });
+        this.setState({ modal: '' });
+        app.aviso('Campaña eliminada. El alta del ciclo no se repone.');
+        app.go('inicio');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

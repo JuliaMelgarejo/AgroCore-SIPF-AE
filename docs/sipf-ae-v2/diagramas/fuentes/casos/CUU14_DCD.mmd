@@ -1,0 +1,39 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarAplicacion {
+      +ingresarAplicacion(idCampania : Integer, idLote : Integer, idInsumo : Integer, fecha : Date, dosis : Real, unidad : String, costoUsdHa : Real) Boolean
+      +confirmarAplicacion() String
+    }
+    class ServicioRegistrarAplicacion {
+      <<Service>>
+      +ingresarAplicacion(idCampania : Integer, idLote : Integer, idInsumo : Integer, fecha : Date, dosis : Real, unidad : String, costoUsdHa : Real) Boolean
+      +confirmarAplicacion() String
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorCampaniaYLote(idCampania : Integer, idLote : Integer) Planificacion
+      +save(pl : Planificacion)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +agregarAplicacion(ins : Insumo, fecha : Date, dosis : Real, unidad : String, costoUsdHa : Real)
+    }
+    class InsumoDao {
+      <<Repository>>
+      +getOne(idInsumo : Integer) Insumo
+    }
+    class Insumo {
+      -idInsumo : Integer = QQ@Id @GeneratedValueQQ
+      +admiteUnidad(unidad : String) Boolean
+    }
+    class AplicacionInsumo {
+      -idAplicacion : Integer = QQ@Id @GeneratedValueQQ
+      +create(ins : Insumo, fecha : Date, dosis : Real, unidad : String, costoUsdHa : Real)
+    }
+    ControladorRegistrarAplicacion "1" --> "1" ServicioRegistrarAplicacion : -servicio
+    ServicioRegistrarAplicacion "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioRegistrarAplicacion "*" --> "0..1" Planificacion : -pl
+    ServicioRegistrarAplicacion "*" --> "0..1" InsumoDao : -inDao
+    ServicioRegistrarAplicacion "*" --> "0..1" Insumo : -ins
+    Planificacion "*" --> "0..1" AplicacionInsumo : -ap

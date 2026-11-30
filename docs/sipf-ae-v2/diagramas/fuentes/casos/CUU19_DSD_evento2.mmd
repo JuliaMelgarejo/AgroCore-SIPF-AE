@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarAvisos
+    participant sv as sv:«Service»<br/>ServicioConsultarAvisos
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    participant av as av:AvisoAlquiler
+    participant est as est:Establecimiento
+    Note over UI: UI recibe del actor: idAviso
+    UI->>+c: seleccionarAviso(idAviso : Integer)
+    c->>+sv: seleccionarAviso(idAviso : Integer)
+    sv->>+avDao: getOne(idAviso : Integer)
+    avDao-->>-sv: «av : AvisoAlquiler»
+    sv->>+av: getEstablecimiento()
+    av-->>-sv: «est : Establecimiento»
+    sv->>+est: getLotes()
+    est-->>-sv: «lotes : Lote[*]»
+    Note over sv: No se entregan el contorno exacto ni los<br/>datos de contacto del publicante (RN18)
+    sv-->>-c: «av : AvisoAlquiler»
+    c-->>-UI: «av : AvisoAlquiler»
+    Note over UI: UI muestra al actor: lotes (superficie,<br/>aptitud, antecesor, IP) + condiciones +<br/>acceso + infraestructura + ubicación<br/>aproximada

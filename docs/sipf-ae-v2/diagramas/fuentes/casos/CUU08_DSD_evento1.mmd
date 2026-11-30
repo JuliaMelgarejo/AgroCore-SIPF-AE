@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarEstablecimiento
+    participant sv as sv:«Service»<br/>ServicioRegistrarEstablecimiento
+    participant locDao as locDao:«Repository»<br/>LocalidadDao
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant eDao as eDao:«Repository»<br/>EstablecimientoDao
+    participant e as e:Establecimiento
+    participant nuevoEstablecimiento as nuevoEstablecimiento:Establecimiento
+    Note over UI: UI recibe del actor: nombre +<br/>idLocalidad + contorno (obtenido<br/>mediante CUU38)
+    UI->>+c: registrarEstablecimiento(nombre :<br/>String, idLocalidad : Integer, contorno<br/>: Poligono)
+    c->>+sv: registrarEstablecimiento(nombre :<br/>String, idLocalidad : Integer, contorno<br/>: Poligono)
+    sv->>+locDao: getOne(idLocalidad : Integer)
+    locDao-->>-sv: «loc : Localidad»
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+eDao: buscarPorCuenta(cuenta : Cuenta)
+    eDao-->>-sv: «existentes : Establecimiento[*]»
+    loop Para cada e en existentes
+        sv->>+e: seSuperponeCon(contorno : Poligono)
+        e-->>-sv: «superpone : Boolean»
+    end
+    opt loc IS NOT NULL AND superpone == false
+        sv->>nuevoEstablecimiento: create(nombre : String, loc : Localidad,<br/>contorno : Poligono, cuenta : Cuenta)
+        sv->>eDao: save(nuevoEstablecimiento :<br/>Establecimiento)
+    end
+    Note over sv: respuesta = idEstablecimiento +<br/>superficieHa, o el problema detectado
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarse
+    participant sv as sv:«Service»<br/>ServicioRegistrarse
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    participant pDao as pDao:«Repository»<br/>PlanDao
+    participant nuevaCuenta as nuevaCuenta:Cuenta
+    participant titular as titular:Usuario
+    Note over UI: UI recibe del actor: nombre + apellido +<br/>cuit + email + telefono + password +<br/>aceptaTyC
+    UI->>+c: registrarse(nombre : String, apellido :<br/>String, cuit : String, email : String,<br/>telefono : String, password : String,<br/>aceptaTyC : Boolean)
+    c->>+sv: registrarse(nombre : String, apellido :<br/>String, cuit : String, email : String,<br/>telefono : String, password : String,<br/>aceptaTyC : Boolean)
+    sv->>+uDao: existePorEmailOCuit(email : String, cuit<br/>: String)
+    uDao-->>-sv: «existe : Boolean»
+    opt existe == false AND aceptaTyC == true
+        sv->>+pDao: buscarPorNombre("Plano")
+        pDao-->>-sv: «plano : Plan»
+        sv->>nuevaCuenta: create(plano : Plan)
+        sv->>titular: create(nombre : String, apellido :<br/>String, cuit : String, email : String,<br/>telefono : String, password : String,<br/>nuevaCuenta : Cuenta)
+        sv->>uDao: save(titular : Usuario)
+    end
+    Note over sv: respuesta = "Cuenta creada", "Cuenta<br/>existente" o "Debe aceptar los términos<br/>y condiciones"
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorFinalizarCampania
+    participant sv as sv:«Service»<br/>ServicioFinalizarCampania
+    participant cp as cp:Campania
+    participant pl as pl:Planificacion
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    Note over UI: UI recibe del actor: confirmación +<br/>motivo (si hay lotes sin cosecha final)
+    UI->>+c: confirmarFinalizacion(motivo : String)
+    c->>+sv: confirmarFinalizacion(motivo : String)
+    sv->>+cp: finalizar(motivo : String)
+    loop Para cada pl en planificaciones
+        cp->>pl: detenerSeguimiento()
+    end
+    cp-->>-sv:  
+    sv->>caDao: save(cp : Campania)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta + cupo de<br/>campañas activas disponible

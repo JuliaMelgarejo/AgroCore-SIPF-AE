@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class ControladorPrediccionRapida {
+      +calcular(latitud : Real, longitud : Real, idEspecie : Integer, idCultivar : Integer, fechaSiembra : Date, densidad : Real, antecesor : String, supuestos : String) Prediccion
+    }
+    class ServicioPrediccionRapida {
+      <<Service>>
+      +calcular(latitud : Real, longitud : Real, idEspecie : Integer, idCultivar : Integer, fechaSiembra : Date, densidad : Real, antecesor : String, supuestos : String) Prediccion
+    }
+    class Usuario {
+      -idUsuario : Integer = QQ@Id @GeneratedValueQQ
+      +getCuenta() Cuenta
+    }
+    class Cuenta {
+      -idCuenta : Integer = QQ@Id @GeneratedValueQQ
+      +puedeUsarPrediccionRapida() Boolean
+      +marcarPrediccionRapidaUsada()
+    }
+    class ModeloDao {
+      <<Repository>>
+      +buscarHabilitadoPorEspecie(idEspecie : Integer) Modelo
+    }
+    class RegistroClimaticoDao {
+      <<Repository>>
+      +buscarSeriePorUbicacion(latitud : Real, longitud : Real) RegistroClimatico[*]
+    }
+    class ProveedorSuelo {
+      <<Adapter>>
+      +obtenerPropiedades(latitud : Real, longitud : Real) String
+    }
+    class Modelo {
+      -idModelo : Integer = QQ@Id @GeneratedValueQQ
+      +estimar(entradas : String) Prediccion
+    }
+    class UsuarioDao {
+      <<Repository>>
+      +save(usuarioLogueado : Usuario)
+    }
+    ControladorPrediccionRapida "1" --> "1" ServicioPrediccionRapida : -servicio
+    ServicioPrediccionRapida "*" --> "0..1" Usuario : -usuarioLogueado
+    ServicioPrediccionRapida "*" --> "0..1" Cuenta : -cuenta
+    ServicioPrediccionRapida "*" --> "0..1" ModeloDao : -mDao
+    ServicioPrediccionRapida "*" --> "0..1" RegistroClimaticoDao : -rcDao
+    ServicioPrediccionRapida "*" --> "0..1" ProveedorSuelo : -suelo
+    ServicioPrediccionRapida "*" --> "0..1" Modelo : -modeloActual
+    ServicioPrediccionRapida "*" --> "0..1" UsuarioDao : -uDao

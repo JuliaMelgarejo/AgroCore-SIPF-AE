@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorPublicarAviso
+    participant sv as sv:«Service»<br/>ServicioPublicarAviso
+    participant nuevoAviso as nuevoAviso:AvisoAlquiler
+    participant avDao as avDao:«Repository»<br/>AvisoAlquilerDao
+    Note over UI: UI recibe del actor: confirmación
+    UI->>+c: publicar()
+    c->>+sv: publicar()
+    alt declaracionTitularidad == true
+        sv->>nuevoAviso: publicar()
+    else declaracionTitularidad == false
+        sv->>nuevoAviso: guardarComoBorrador()
+    end
+    sv->>avDao: save(nuevoAviso : AvisoAlquiler)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta: "Aviso<br/>publicado" + idAviso, o "Aviso guardado<br/>como borrador"

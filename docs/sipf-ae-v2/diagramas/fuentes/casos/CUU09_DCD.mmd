@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class ControladorRegistrarLote {
+      +ingresarLote(idEstablecimiento : Integer, nombre : String, aptitud : String, antecesor : String, contorno : Poligono) Lote
+      +confirmarLote(ipDeclarado : Real) String
+    }
+    class ServicioRegistrarLote {
+      <<Service>>
+      -nuevoLote : Lote
+      +ingresarLote(idEstablecimiento : Integer, nombre : String, aptitud : String, antecesor : String, contorno : Poligono) Lote
+      +confirmarLote(ipDeclarado : Real) String
+    }
+    class EstablecimientoDao {
+      <<Repository>>
+      +getOne(idEstablecimiento : Integer) Establecimiento
+      +save(est : Establecimiento)
+    }
+    class Establecimiento {
+      -idEstablecimiento : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +recalcularSuperficieAgricolaUtil()
+    }
+    class Lote {
+      -idLote : Integer = QQ@Id @GeneratedValueQQ
+      +create(nombre : String, aptitud : String, antecesor : String, contorno : Poligono, est : Establecimiento)
+      +setIndiceProductividad(ip : Real, origen : String)
+    }
+    class ProveedorCartasSuelo {
+      <<Adapter>>
+      +calcularIndiceProductividad(contorno : Poligono) Real
+    }
+    class ProveedorSuelo {
+      <<Adapter>>
+      +obtenerPropiedades(latitud : Real, longitud : Real) String
+    }
+    class LoteDao {
+      <<Repository>>
+      +save(nuevoLote : Lote)
+    }
+    ControladorRegistrarLote "1" --> "1" ServicioRegistrarLote : -servicio
+    ServicioRegistrarLote "*" --> "0..1" EstablecimientoDao : -eDao
+    ServicioRegistrarLote "*" --> "0..1" Establecimiento : -est
+    ServicioRegistrarLote "*" --> "0..1" Lote : -nuevoLote
+    ServicioRegistrarLote "*" --> "0..1" ProveedorCartasSuelo : -cartas
+    ServicioRegistrarLote "*" --> "0..1" ProveedorSuelo : -suelo
+    ServicioRegistrarLote "*" --> "0..1" LoteDao : -lDao

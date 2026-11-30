@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorRegistrarAnalisisSuelo
+    participant sv as sv:«Service»<br/>ServicioRegistrarAnalisisSuelo
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant lDao as lDao:«Repository»<br/>LoteDao
+    participant lt as lt:Lote
+    participant an as an:AnalisisSuelo
+    Note over UI: UI recibe del actor: idLote + fecha +<br/>procedencia
+    UI->>+c: iniciarAnalisis(idLote : Integer, fecha<br/>: Date, procedencia : String)
+    c->>+sv: iniciarAnalisis(idLote : Integer, fecha<br/>: Date, procedencia : String)
+    sv->>+usuarioLogueado: habilitaPrestacion("gestionProductiva")
+    usuarioLogueado->>+cuenta: habilitaPrestacion(prestacion : String)
+    cuenta->>+planVigente: incluyePrestacion(prestacion : String)
+    planVigente-->>-cuenta: «habilitada : Boolean»
+    cuenta-->>-usuarioLogueado: «habilitada : Boolean»
+    usuarioLogueado-->>-sv: «habilitada : Boolean»
+    sv->>+lDao: getOne(idLote : Integer)
+    lDao-->>-sv: «lt : Lote»
+    sv->>+lt: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    lt-->>-sv: «accesible : Boolean»
+    opt habilitada AND accesible
+        sv->>an: create(fecha : Date, procedencia :<br/>String, lt : Lote)
+    end
+    sv-->>-c: «an : AnalisisSuelo»
+    c-->>-UI: «an : AnalisisSuelo»
+    Note over UI: UI muestra al actor: análisis iniciado

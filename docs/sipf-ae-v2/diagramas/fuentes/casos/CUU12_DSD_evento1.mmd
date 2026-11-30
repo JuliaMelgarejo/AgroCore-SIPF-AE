@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarCultivares
+    participant sv as sv:«Service»<br/>ServicioConsultarCultivares
+    participant cvDao as cvDao:«Repository»<br/>CultivarDao
+    Note over UI: UI recibe del actor: idEspecie +<br/>criterios
+    UI->>+c: buscarCultivares(idEspecie : Integer,<br/>criterios : String)
+    c->>+sv: buscarCultivares(idEspecie : Integer,<br/>criterios : String)
+    sv->>+cvDao: buscarPorEspecie(idEspecie : Integer,<br/>criterios : String)
+    cvDao-->>-sv: «cultivares : Cultivar[*]»
+    sv-->>-c: «cultivares : Cultivar[*]»
+    c-->>-UI: «cultivares : Cultivar[*]»
+    Note over UI: UI muestra al actor: nombre + número de<br/>registro de cada cultivar + fecha de<br/>actualización del catálogo, o "Sin<br/>resultados"

@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorGestionarCredencialesApi
+    participant sv as sv:«Service»<br/>ServicioGestionarCredencialesApi
+    participant caDao as caDao:«Repository»<br/>CredencialApiDao
+    participant cr as cr:CredencialApi
+    Note over UI: UI recibe del actor: idCredencial +<br/>confirmación
+    UI->>+c: revocarCredencial(idCredencial :<br/>Integer)
+    c->>+sv: revocarCredencial(idCredencial :<br/>Integer)
+    sv->>+caDao: getOne(idCredencial : Integer)
+    caDao-->>-sv: «cr : CredencialApi»
+    sv->>+cr: perteneceA(cuenta : Cuenta)
+    cr-->>-sv: «pertenece : Boolean»
+    opt pertenece == true
+        sv->>cr: revocar()
+        sv->>caDao: save(cr : CredencialApi)
+    end
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta

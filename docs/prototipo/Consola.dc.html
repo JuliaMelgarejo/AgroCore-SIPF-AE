@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Consola interna</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{ estiloRaiz }}">
+  <nav aria-label="Consola interna" style="{{ estiloNav }}">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px 10px">
+      <span aria-hidden="true" style="display: grid; grid-template-columns: 12px 12px; gap: 3px"><span style="height: 12px; border-radius: 3px; background: #D9B98A"></span><span style="height: 12px; border-radius: 3px; background: #F6F7F3"></span><span style="height: 12px; border-radius: 3px; background: #A7835A"></span><span style="height: 12px; border-radius: 3px; background: #F2B53A"></span></span>
+      <span style="display: flex; flex-direction: column; line-height: 1.1"><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 20px; color: #FFFFFF; font-weight: 600">AgroCore</span><span style="font-size: 11px; letter-spacing: 0.14em; color: #D9B98A">CONSOLA INTERNA</span></span>
+    </div>
+    <div style="{{ estiloLista }}">
+      <sc-for list="{{ secciones }}" as="n" hint-placeholder-count="3"><button type="button" aria-current="{{ n.actual }}" onClick="{{ n.ir }}" style="{{ n.estilo }}"><span>{{ n.texto }}</span><span style="font-size: 11px; opacity: 0.8">{{ n.cu }}</span></button></sc-for>
+    </div>
+    <sc-if value="{{ noCompacto }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 0; border-top: 1px solid #5A4430">
+        <span style="font-weight: 600; color: #FFFFFF">{{ usuario }}</span>
+        <span style="font-size: 13px; color: #D9C7AE">{{ rolTexto }}</span>
+        <button type="button" onClick="{{ salir }}" style="font: inherit; font-size: 13px; min-height: 40px; border: 1px solid #6E5640; border-radius: 8px; background: transparent; color: #F6F7F3; cursor: pointer">Cerrar sesión</button>
+        <button type="button" onClick="{{ volverCliente }}" style="font: inherit; font-size: 12px; min-height: 36px; border: 1px dashed #6E5640; border-radius: 8px; background: transparent; color: #D9C7AE; cursor: pointer">Demo: volver a la vista del cliente</button>
+      </div>
+    </sc-if>
+  </nav>
+
+  <main style="{{ estiloMain }}">
+    <header style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; color: #6E5640">{{ cabeceraCu }}</span>
+        <h1 style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 30px; font-weight: 600; color: #24502B">{{ cabeceraTitulo }}</h1>
+      </div>
+      <sc-if value="{{ compacto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ salir }}" style="font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border: 1px solid #B9A88F; border-radius: 8px; background: transparent; color: #3A2A1C; cursor: pointer">Cerrar sesión</button></sc-if>
+    </header>
+
+    <sc-if value="{{ sinPermiso }}" hint-placeholder-val="{{ false }}">
+      <dc-import name="Limite" tipo="permiso" titulo="{{ permisoTitulo }}" texto="{{ permisoTexto }}" accionTexto="" secundariaTexto="" hint-size="100%,170px"></dc-import>
+    </sc-if>
+
+    <!-- FUENTES -->
+    <sc-if value="{{ vFuentes }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <p style="margin: 0; color: #5B6357; max-width: 760px">Cada actualización valida estructura, fechas, unidades, rangos y duplicados. Las predicciones ya generadas conservan los datos con los que se calcularon.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px">
+          <sc-for list="{{ fuentes }}" as="f" hint-placeholder-count="6">
+            <article style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4DCCB">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px">{{ f.nombre }}</h2><span style="{{ f.chip }}">{{ f.estado }}</span></div>
+              <span style="font-size: 14px; color: #5B6357">{{ f.datos }} · {{ f.frecuencia }}</span>
+              <span style="font-size: 14px">Último dato: <span style="font-weight: 600">{{ f.ultimo }}</span> · actualizado {{ f.actualizado }}</span>
+              <sc-if value="{{ f.hayNota }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #7A5A0C">{{ f.nota }}</span></sc-if>
+              <button type="button" onClick="{{ f.actualizar }}" style="font: inherit; align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #6E5640; border-radius: 10px; background: transparent; color: #3A2A1C; cursor: pointer">Actualizar</button>
+            </article>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- MODELOS -->
+    <sc-if value="{{ vModelos }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <section aria-labelledby="t-hab" style="display: flex; flex-direction: column; gap: 10px">
+          <h2 id="t-hab" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Versiones habilitadas</h2>
+          <div style="overflow-x: auto; border-radius: 14px; border: 1px solid #E4DCCB; background: #FFFFFF">
+            <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px">
+              <thead><tr style="text-align: left; font-size: 13px; color: #5B6357; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 12px 16px">Especie</th><th scope="col" style="padding: 12px">Versión</th><th scope="col" style="padding: 12px">Precisión</th><th scope="col" style="padding: 12px">Ámbito</th><th scope="col" style="padding: 12px 16px">Desde</th></tr></thead>
+              <tbody><sc-for list="{{ habilitadas }}" as="h" hint-placeholder-count="4"><tr style="border-top: 1px solid #E4DCCB"><td style="padding: 12px 16px; font-weight: 600">{{ h.especie }}</td><td style="padding: 12px">{{ h.version }}</td><td style="padding: 12px">{{ h.precision }}</td><td style="padding: 12px">{{ h.ambito }}</td><td style="padding: 12px 16px">{{ h.desde }}</td></tr></sc-for></tbody>
+            </table>
+          </div>
+        </section>
+        <section aria-labelledby="t-can" style="display: flex; flex-direction: column; gap: 10px">
+          <h2 id="t-can" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 21px; font-weight: 600">Versiones candidatas</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">
+            <sc-for list="{{ candidatas }}" as="c" hint-placeholder-count="3">
+              <article style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4DCCB">
+                <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 17px">{{ c.nombre }}</h3><span style="{{ c.chip }}">{{ c.estado }}</span></div>
+                <span style="font-size: 14px; color: #5B6357">{{ c.detalle }}</span>
+                <sc-if value="{{ c.hayMetricas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px">{{ c.metricas }}</span></sc-if>
+                <sc-if value="{{ c.puedeEvaluar }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.evaluar }}" style="font: inherit; align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #6E5640; border-radius: 10px; background: transparent; color: #3A2A1C; cursor: pointer">{{ c.boton }}</button></sc-if>
+              </article>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- EJECUCIONES -->
+    <sc-if value="{{ vEjecuciones }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #DCE6EE; color: #3E5C76">Mejora propuesta</span><span style="color: #5B6357">La entrega define CUU33 como proceso automático sin pantalla. Este registro lo hace observable para el equipo.</span></div>
+        <div style="overflow-x: auto; border-radius: 14px; border: 1px solid #E4DCCB; background: #FFFFFF">
+          <table style="width: 100%; border-collapse: collapse; font-size: 15px; min-width: 760px">
+            <thead><tr style="text-align: left; font-size: 13px; color: #5B6357; text-transform: uppercase; letter-spacing: 0.05em"><th scope="col" style="padding: 12px 16px">Ejecución</th><th scope="col" style="padding: 12px">Planificaciones</th><th scope="col" style="padding: 12px">Alertas</th><th scope="col" style="padding: 12px">Fuentes pendientes</th><th scope="col" style="padding: 12px 16px">Resultado</th></tr></thead>
+            <tbody><sc-for list="{{ ejecuciones }}" as="x" hint-placeholder-count="5"><tr style="border-top: 1px solid #E4DCCB"><td style="padding: 12px 16px; font-weight: 600">{{ x.fecha }}</td><td style="padding: 12px">{{ x.planif }}</td><td style="padding: 12px">{{ x.alertas }}</td><td style="padding: 12px">{{ x.pendientes }}</td><td style="padding: 12px 16px"><span style="{{ x.chip }}">{{ x.resultado }}</span></td></tr></sc-for></tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <!-- MODAL FUENTE -->
+  <sc-if value="{{ hayFuente }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-fu" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 28, 20, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 600px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419">
+        <h2 id="t-fu" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Actualizar {{ fNombre }}</h2>
+        <sc-if value="{{ fPaso1 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Datos</span><input type="text" value="{{ fDatos }}" readonly style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #D6CDBB; border-radius: 10px; background: #F1F3EE"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Período</span><input type="text" value="{{ fPeriodo }}" onChange="{{ onPeriodo }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #B9A88F; border-radius: 10px; background: #FFFFFF"></label>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; padding: 10px; border: 1px dashed #8A8F78; border-radius: 10px"><span>Demo: respuesta del proveedor</span><select value="{{ fDemo }}" onChange="{{ onFDemo }}" style="font: inherit; font-weight: 400; min-height: 40px; padding: 0 8px; border: 1px solid #B9A88F; border-radius: 8px; background: #FFFFFF"><option value="ok">Datos nuevos con algunos rechazos</option><option value="caida">Proveedor sin respuesta (2a)</option><option value="nada">Registros ya incorporados (2c)</option></select></label>
+        </sc-if>
+        <sc-if value="{{ fCargando }}" hint-placeholder-val="{{ false }}"><div aria-busy="true" style="padding: 24px; text-align: center; color: #5B6357">Obteniendo y validando los registros del proveedor…</div></sc-if>
+        <sc-if value="{{ fResumen }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <div style="padding: 12px; border-radius: 12px; background: #E1F0DC; display: flex; flex-direction: column"><span style="font-size: 13px">Válidos</span><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ rValidos }}</span></div>
+            <div style="padding: 12px; border-radius: 12px; background: #F5E7B8; display: flex; flex-direction: column"><span style="font-size: 13px">Observados</span><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ rObservados }}</span></div>
+            <div style="padding: 12px; border-radius: 12px; background: #F6DFD6; display: flex; flex-direction: column"><span style="font-size: 13px">Rechazados</span><span style="font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 26px; font-weight: 600">{{ rRechazados }}</span></div>
+          </div>
+          <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px"><sc-for list="{{ rDetalle }}" as="d" hint-placeholder-count="3"><li>{{ d }}</li></sc-for></ul>
+          <p style="margin: 0; font-size: 14px; color: #5B6357">Se incorporan los válidos y los observados con su procedencia. Los rechazados quedan registrados y no se usan (2b).</p>
+        </sc-if>
+        <sc-if value="{{ fError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F6DFD6; color: #7E2F1B">{{ fErrorTexto }}</p></sc-if>
+        <sc-if value="{{ fNada }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #DCE6EE">No hay novedades: los registros del período ya estaban incorporados. No se duplicó nada (2c).</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarFuente }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #B9A88F; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">{{ fCerrarTexto }}</button>
+          <sc-if value="{{ fHayAccion }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ fAccion }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #6E5640; color: #FFFFFF; cursor: pointer">{{ fAccionTexto }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- MODAL MODELO -->
+  <sc-if value="{{ hayModelo }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="t-mo" style="position: fixed; inset: 0; z-index: 50; background: rgba(35, 28, 20, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div style="width: 100%; max-width: 620px; box-sizing: border-box; max-height: 92vh; overflow: auto; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'Source Sans 3', Calibri, Arial, sans-serif; color: #1C2419">
+        <h2 id="t-mo" style="margin: 0; font-family: Poppins, 'Source Sans 3', Arial, sans-serif; font-size: 22px; font-weight: 600">Evaluar {{ mNombre }}</h2>
+        <sc-if value="{{ mPaso1 }}" hint-placeholder-val="{{ true }}">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Conjunto de evaluación</span><select value="{{ mConjunto }}" onChange="{{ onConjunto }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #B9A88F; border-radius: 10px; background: #FFFFFF"><sc-for list="{{ conjuntos }}" as="j" hint-placeholder-count="2"><option value="{{ j.id }}">{{ j.texto }}</option></sc-for></select></label>
+          <span style="font-size: 14px; color: #5B6357">Se valida que los datos sean compatibles con la versión y que estén separados de los de entrenamiento.</span>
+        </sc-if>
+        <sc-if value="{{ mCargando }}" hint-placeholder-val="{{ false }}"><div aria-busy="true" style="padding: 24px; text-align: center; color: #5B6357">Evaluando la versión sobre el conjunto independiente…</div></sc-if>
+        <sc-if value="{{ mResultado }}" hint-placeholder-val="{{ false }}">
+          <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 12px; padding: 14px; border-radius: 12px; background: #F1F3EE; font-size: 15px">
+            <dt style="color: #5B6357">Precisión (100 % menos el error porcentual absoluto medio del P50, RN20)</dt><dd style="margin: 0; font-weight: 700">{{ mPrecision }}</dd>
+            <dt style="color: #5B6357">Error medio absoluto</dt><dd style="margin: 0">{{ mMae }}</dd>
+            <dt style="color: #5B6357">Cobertura P10–P90</dt><dd style="margin: 0">{{ mCobertura }}</dd>
+            <dt style="color: #5B6357">Población y período</dt><dd style="margin: 0">{{ mPoblacion }}</dd>
+          </dl>
+          <sc-if value="{{ mAlcanza }}" hint-placeholder-val="{{ true }}">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600"><span>Ámbito a habilitar</span><select value="{{ mAmbito }}" onChange="{{ onAmbito }}" style="font: inherit; font-weight: 400; min-height: 44px; padding: 0 8px; border: 1px solid #B9A88F; border-radius: 10px; background: #FFFFFF"><option value="Región pampeana núcleo">Región pampeana núcleo</option><option value="Sur de Santa Fe">Sur de Santa Fe</option></select></label>
+            <p style="margin: 0; font-size: 14px; color: #5B6357">Al habilitarla se usa en las predicciones nuevas. La versión anterior y sus predicciones se conservan.</p>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ mHayError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F6DFD6; color: #7E2F1B">{{ mErrorTexto }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{ cerrarModelo }}" style="font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #B9A88F; border-radius: 10px; background: transparent; color: #1C2419; cursor: pointer">{{ mCerrarTexto }}</button>
+          <sc-if value="{{ mHayAccion }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ mAccion }}" style="font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #6E5640; color: #FFFFFF; cursor: pointer">{{ mAccionTexto }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"$preview":{"width":1280,"height":900}}'>
+function appDemo() { return { rol: 'datos', compacto: false, go: () => {}, aviso: () => {}, cerrarSesion: () => {}, demo: () => {} }; }
+const FUENTES = [
+  { id: 'nasa', nombre: 'NASA POWER', datos: 'Clima observado', frecuencia: 'diaria', ultimo: '21/10/2026', actualizado: '22/10/2026 05:10', estado: 'Al día', periodo: '15/10/2026 al 21/10/2026', demo: 'ok' },
+  { id: 'ow', nombre: 'OpenWeather', datos: 'Pronóstico a 7 días', frecuencia: 'diaria', ultimo: '22/10/2026', actualizado: '22/10/2026 05:12', estado: 'Al día', periodo: '22/10/2026 al 28/10/2026', demo: 'ok' },
+  { id: 'sg', nombre: 'SoilGrids', datos: 'Propiedades del suelo', frecuencia: 'a demanda', ultimo: 'versión 2.0', actualizado: '02/09/2026', estado: 'Al día', periodo: 'Región pampeana', demo: 'nada' },
+  { id: 'inta', nombre: 'Cartas de suelo del INTA', datos: 'Índice de Productividad', frecuencia: 'a demanda', ultimo: 'hojas 1:50.000', actualizado: '02/09/2026', estado: 'Al día', periodo: 'Sur de Santa Fe', demo: 'nada' },
+  { id: 'bcr', nombre: 'Bolsa de Comercio de Rosario', datos: 'Precios de referencia', frecuencia: 'semanal', ultimo: '19/10/2026', actualizado: '19/10/2026 18:00', estado: 'Al día', periodo: '13/10/2026 al 19/10/2026', demo: 'ok' },
+  { id: 'a3', nombre: 'A3 Mercados', datos: 'Precios de futuros', frecuencia: 'semanal', ultimo: '12/10/2026', actualizado: '12/10/2026 18:00', estado: 'Pendiente', nota: 'Sin respuesta en la ejecución del 19/10. Se usan los datos del 12/10.', periodo: '13/10/2026 al 19/10/2026', demo: 'caida' }
+];
+const HAB = [
+  { especie: 'Soja', version: 'v3.2', precision: '82,4 %', ambito: 'Región pampeana núcleo', desde: '15/04/2026' },
+  { especie: 'Maíz', version: 'v2.6', precision: '81,1 %', ambito: 'Región pampeana núcleo', desde: '15/04/2026' },
+  { especie: 'Trigo', version: 'v1.8', precision: '80,6 %', ambito: 'Región pampeana núcleo', desde: '20/05/2026' },
+  { especie: 'Girasol', version: 'sin versión habilitada', precision: '—', ambito: '—', desde: '—' }
+];
+const CAND = [
+  { id: 'soja', nombre: 'Soja v3.3', especie: 'Soja', detalle: 'Entrenada con campañas 2015/16 a 2023/24.', precision: 85.2, mae: '312 kg/ha', cob: '81 %', resultado: 'ok' },
+  { id: 'trigo', nombre: 'Trigo v1.9', especie: 'Trigo', detalle: 'Agrega la fecha de siembra como variable.', precision: 78.3, mae: '405 kg/ha', cob: '74 %', resultado: 'baja' },
+  { id: 'girasol', nombre: 'Girasol v1.1', especie: 'Girasol', detalle: 'Primera versión para girasol.', precision: 0, mae: '', cob: '', resultado: 'incompatible' }
+];
+const EJEC = [
+  { fecha: '22/10/2026 05:00', planif: '1.284', alertas: '37 enviadas', pendientes: 'A3 Mercados', resultado: 'Completa con pendientes', t: 'aviso' },
+  { fecha: '21/10/2026 05:00', planif: '1.279', alertas: '29 enviadas · 2 reintentadas', pendientes: 'A3 Mercados', resultado: 'Completa con pendientes', t: 'aviso' },
+  { fecha: '20/10/2026 05:00', planif: '1.276', alertas: '18 enviadas', pendientes: 'A3 Mercados', resultado: 'Completa con pendientes', t: 'aviso' },
+  { fecha: '19/10/2026 05:00', planif: '1.270', alertas: '44 enviadas · 2 sin confirmar', pendientes: 'A3 Mercados', resultado: 'Correos pendientes (2c)', t: 'aviso' },
+  { fecha: '18/10/2026 05:00', planif: '1.265', alertas: '21 enviadas', pendientes: 'ninguna', resultado: 'Completa', t: 'ok' }
+];
+const chip = t => 'font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; ' + (t === 'ok' ? 'background: #E1F0DC; color: #24502B' : t === 'aviso' ? 'background: #F5E7B8; color: #7A5A0C' : t === 'error' ? 'background: #F6DFD6; color: #A4442A' : 'background: #E8E1D3; color: #5A4430');
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const rol = props.app ? props.app.rol : 'datos';
+    this.state = { sec: rol === 'modelos' ? 'modelos' : 'fuentes', fuentes: FUENTES, hab: HAB, cand: CAND.map(c => Object.assign({ estado: 'Candidata' }, c)), fuente: null, modelo: null };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  renderVals() {
+    const app = this.props.app || appDemo();
+    const s = this.state;
+    const comp = !!app.compacto;
+    const puedeDatos = app.rol === 'datos', puedeModelos = app.rol === 'modelos';
+    const SEC = [['fuentes', 'Fuentes de datos', 'CUU24'], ['modelos', 'Modelos predictivos', 'CUU25'], ['ejecuciones', 'Seguimiento diario', 'CUU33 · mejora']];
+    const secciones = SEC.map(x => ({ texto: x[1], cu: x[2], actual: s.sec === x[0] ? 'page' : 'false', ir: () => this.setState({ sec: x[0] }),
+      estilo: 'font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 10px; text-align: left; cursor: pointer; ' + (comp ? 'flex: 0 0 auto; ' : 'width: 100%; ') + (s.sec === x[0] ? 'background: #D9B98A; color: #2A1E14; font-weight: 600' : 'background: transparent; color: #F6F7F3') }));
+    const sinPermiso = (s.sec === 'fuentes' && !puedeDatos) || (s.sec === 'modelos' && !puedeModelos);
+    const f = s.fuente;
+    const fuentes = s.fuentes.map((x, i) => ({ nombre: x.nombre, datos: x.datos, frecuencia: x.frecuencia, ultimo: x.ultimo, actualizado: x.actualizado, estado: x.estado, chip: chip(x.estado === 'Al día' ? 'ok' : 'aviso'), hayNota: !!x.nota, nota: x.nota || '',
+      actualizar: () => this.setState({ fuente: { i, paso: 1, periodo: x.periodo, demo: x.demo } }) }));
+    const fx = f ? s.fuentes[f.i] : null;
+    const obtener = () => {
+      this.setState({ fuente: Object.assign({}, f, { paso: 'cargando' }) });
+      this.t = setTimeout(() => this.setState({ fuente: Object.assign({}, f, { paso: f.demo === 'caida' ? 'error' : f.demo === 'nada' ? 'nada' : 'resumen' }) }), 1200);
+    };
+    const incorporar = () => {
+      const lista = s.fuentes.map((x, j) => j === f.i ? Object.assign({}, x, { estado: 'Al día', nota: '', ultimo: f.periodo.split(' al ').pop() || x.ultimo, actualizado: '22/10/2026 ' + (10 + j) + ':05' }) : x);
+      this.setState({ fuentes: lista, fuente: null });
+      app.aviso(fx.nombre + ': se incorporaron 1.183 registros con su procedencia.');
+    };
+    const m = s.modelo;
+    const cx = m ? s.cand.find(c => c.id === m.id) : null;
+    const candidatas = s.cand.map(c => ({ nombre: c.nombre, detalle: c.detalle, estado: c.estado,
+      chip: chip(c.estado === 'Habilitada' ? 'ok' : c.estado === 'Candidata' ? 'neutro' : c.estado === 'Evaluada sin habilitar' ? 'aviso' : 'error'),
+      hayMetricas: !!c.metricas, metricas: c.metricas || '', puedeEvaluar: c.estado !== 'Habilitada', boton: c.estado === 'Candidata' ? 'Evaluar' : 'Volver a evaluar',
+      evaluar: () => this.setState({ modelo: { id: c.id, paso: 1, conjunto: 'ind', ambito: 'Región pampeana núcleo' } }) }));
+    const setCand = (id, cambios) => this.setState({ cand: s.cand.map(c => c.id === id ? Object.assign({}, c, cambios) : c), modelo: null });
+    const evaluar = () => {
+      this.setState({ modelo: Object.assign({}, m, { paso: 'cargando' }) });
+      this.t = setTimeout(() => {
+        const err = cx.resultado === 'incompatible' ? 'Los datos del conjunto no son compatibles con la versión: faltan las variables de fenología de girasol. No se habilitó (2a).' : m.conjunto === 'ent' ? 'El conjunto comparte lotes con el de entrenamiento: la evaluación no es independiente. No se habilitó (2a).' : '';
+        this.setState({ modelo: Object.assign({}, m, { paso: err ? 'error' : 'resultado', error: err }) });
+      }, 1300);
+    };
+    const alcanza = cx && cx.precision >= 80;
+    const metr = cx ? 'Precisión ' + cx.precision.toLocaleString('es-AR') + ' % · error medio ' + cx.mae : '';
+    let mAccionTexto = '', mAccion = () => {}, mHayAccion = false, mCerrarTexto = 'Cancelar', mErrorTexto = '';
+    if (m) {
+      if (m.paso === 1) { mHayAccion = true; mAccionTexto = 'Evaluar'; mAccion = evaluar; }
+      if (m.paso === 'resultado' && alcanza) { mHayAccion = true; mAccionTexto = 'Habilitar versión'; mCerrarTexto = 'No habilitar'; mAccion = () => {
+        const hab = s.hab.map(h => h.especie === cx.especie ? { especie: h.especie, version: cx.nombre.split(' ').pop(), precision: cx.precision.toLocaleString('es-AR') + ' %', ambito: m.ambito, desde: '22/10/2026' } : h);
+        this.setState({ hab, cand: s.cand.map(c => c.id === cx.id ? Object.assign({}, c, { estado: 'Habilitada', metricas: metr + ' · ' + m.ambito }) : c), modelo: null });
+        app.aviso(cx.nombre + ' habilitada para ' + m.ambito + '. La versión anterior se conserva.');
+      }; }
+      if (m.paso === 'resultado' && !alcanza) { mErrorTexto = 'La precisión es ' + cx.precision.toLocaleString('es-AR') + ' %, menor al 80 % requerido para habilitar. La evaluación queda registrada (4a).'; mCerrarTexto = 'Cerrar'; }
+      if (m.paso === 'error') { mErrorTexto = m.error; mCerrarTexto = 'Cerrar'; }
+    }
+    const cerrarModelo = () => {
+      if (m && m.paso === 'resultado') { setCand(cx.id, { estado: 'Evaluada sin habilitar', metricas: metr }); if (alcanza) app.aviso('La evaluación quedó registrada sin habilitar la versión (3a).'); return; }
+      if (m && m.paso === 'error') { setCand(cx.id, { estado: 'Datos incompatibles', metricas: '' }); return; }
+      this.setState({ modelo: null });
+    };
+    const titulos = { fuentes: ['CUU24 · Administrador de datos', 'Fuentes de datos externas'], modelos: ['CUU25 · Responsable de modelos', 'Modelos predictivos'], ejecuciones: ['CUU33 · Temporizador diario', 'Seguimiento diario de campañas'] };
+    return {
+      estiloRaiz: 'display: flex; ' + (comp ? 'flex-direction: column' : 'flex-direction: row') + '; min-height: ' + (this.props.app ? 'calc(100vh - 46px)' : '100vh') + '; font-family: \'Source Sans 3\', Calibri, Arial, sans-serif; color: #1C2419; background: #F6F1E7',
+      estiloNav: comp ? 'display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 10px; background: #3A2A1C' : 'flex: 0 0 240px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 22px 14px 18px; background: #3A2A1C',
+      estiloLista: comp ? 'display: flex; gap: 6px; overflow-x: auto' : 'display: flex; flex-direction: column; gap: 4px',
+      estiloMain: 'flex: 1; min-width: 0; box-sizing: border-box; padding: ' + (comp ? '18px 14px 32px' : '28px 32px 48px') + '; display: flex; flex-direction: column; gap: 18px',
+      secciones, compacto: comp, noCompacto: !comp,
+      usuario: puedeModelos ? 'Tomás Ibarra' : 'Lucía Benítez', rolTexto: puedeModelos ? 'Responsable de modelos' : 'Administradora de datos',
+      salir: () => app.cerrarSesion(), volverCliente: () => app.demo({ rol: 'titular' }, 'inicio'),
+      cabeceraCu: titulos[s.sec][0], cabeceraTitulo: titulos[s.sec][1],
+      sinPermiso, permisoTitulo: s.sec === 'fuentes' ? 'Esta sección es del administrador de datos' : 'Esta sección es del responsable de modelos',
+      permisoTexto: s.sec === 'fuentes' ? 'Tu rol puede consultar el seguimiento diario, pero no incorporar datos de proveedores externos.' : 'Tu rol no puede evaluar ni habilitar versiones de modelos predictivos.',
+      vFuentes: s.sec === 'fuentes' && !sinPermiso, vModelos: s.sec === 'modelos' && !sinPermiso, vEjecuciones: s.sec === 'ejecuciones',
+      fuentes,
+      hayFuente: !!f, fNombre: fx ? fx.nombre : '', fDatos: fx ? fx.datos : '', fPeriodo: f ? f.periodo : '', onPeriodo: e => this.setState({ fuente: Object.assign({}, f, { periodo: e.target.value }) }),
+      fDemo: f ? f.demo : 'ok', onFDemo: e => this.setState({ fuente: Object.assign({}, f, { demo: e.target.value }) }),
+      fPaso1: !!f && f.paso === 1, fCargando: !!f && f.paso === 'cargando', fResumen: !!f && f.paso === 'resumen', fError: !!f && f.paso === 'error', fNada: !!f && f.paso === 'nada',
+      fErrorTexto: fx ? fx.nombre + ' no respondió (tiempo de espera agotado). Se conservan los últimos datos válidos, del ' + fx.ultimo + ', y la fuente queda pendiente (2a).' : '',
+      rValidos: '1.176', rObservados: '7', rRechazados: '12',
+      rDetalle: ['7 observados: lluvia diaria mayor a 120 mm, dentro del rango físico; se incorporan marcados.', '9 rechazados por fecha fuera del período pedido.', '3 rechazados por temperatura en grados Fahrenheit sin conversión.'],
+      fHayAccion: !!f && (f.paso === 1 || f.paso === 'resumen'), fAccionTexto: f && f.paso === 'resumen' ? 'Incorporar válidos' : 'Obtener datos', fAccion: f && f.paso === 'resumen' ? incorporar : obtener,
+      fCerrarTexto: f && (f.paso === 'error' || f.paso === 'nada') ? 'Cerrar' : 'Cancelar',
+      cerrarFuente: () => { if (f && f.paso === 'error') this.setState({ fuentes: s.fuentes.map((x, j) => j === f.i ? Object.assign({}, x, { estado: 'Pendiente', nota: 'Sin respuesta el 22/10/2026. Se usan los datos del ' + x.ultimo + '.' }) : x), fuente: null }); else this.setState({ fuente: null }); },
+      habilitadas: s.hab, candidatas,
+      hayModelo: !!m, mNombre: cx ? cx.nombre : '', mPaso1: !!m && m.paso === 1, mCargando: !!m && m.paso === 'cargando', mResultado: !!m && m.paso === 'resultado',
+      conjuntos: [{ id: 'ind', texto: 'Independiente · campañas 2024/25 y 2025/26 · 412 lotes' }, { id: 'ent', texto: 'Muestra de entrenamiento 2023/24 · 380 lotes' }],
+      mConjunto: m ? m.conjunto : 'ind', onConjunto: e => this.setState({ modelo: Object.assign({}, m, { conjunto: e.target.value }) }),
+      mAmbito: m ? m.ambito : '', onAmbito: e => this.setState({ modelo: Object.assign({}, m, { ambito: e.target.value }) }),
+      mPrecision: cx ? cx.precision.toLocaleString('es-AR') + ' %' + (alcanza ? ' · cumple el mínimo de 80 %' : ' · no alcanza el 80 %') : '', mMae: cx ? cx.mae : '', mCobertura: cx ? cx.cob + ' de los rindes reales quedaron entre P10 y P90' : '',
+      mPoblacion: '412 lotes de Santa Fe, Córdoba y Buenos Aires · campañas 2024/25 y 2025/26',
+      mAlcanza: !!alcanza, mHayError: !!mErrorTexto, mErrorTexto, mHayAccion, mAccionTexto, mAccion, mCerrarTexto, cerrarModelo,
+      ejecuciones: EJEC.map(x => Object.assign({}, x, { chip: chip(x.t) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

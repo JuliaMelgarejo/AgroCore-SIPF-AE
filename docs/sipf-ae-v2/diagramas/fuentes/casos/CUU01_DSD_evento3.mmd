@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorIniciarSesion
+    participant sv as sv:«Service»<br/>ServicioIniciarSesion
+    participant u as u:Usuario
+    participant s as s:Sesion
+    participant uDao as uDao:«Repository»<br/>UsuarioDao
+    Note over UI: UI recibe del actor: confirmación de<br/>cierre de la sesión anterior
+    UI->>+c: cerrarSesionAnterior()
+    c->>+sv: cerrarSesionAnterior()
+    sv->>u: cerrarSesionActiva()
+    sv->>+u: iniciarSesion()
+    u->>s: create()
+    u-->>-sv: «s : Sesion»
+    sv->>uDao: save(u : Usuario)
+    sv-->>-c: «respuesta : String»
+    c-->>-UI: «respuesta : String»
+    Note over UI: UI muestra al actor: respuesta +<br/>prestaciones del plan vigente

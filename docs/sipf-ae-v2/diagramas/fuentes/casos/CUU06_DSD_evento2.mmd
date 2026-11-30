@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorConsultarResultados
+    participant sv as sv:«Service»<br/>ServicioConsultarResultados
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    participant pl as pl:Planificacion
+    Note over UI: UI recibe del actor: idCampania
+    UI->>+c: seleccionarCampania(idCampania :<br/>Integer)
+    c->>+sv: seleccionarCampania(idCampania :<br/>Integer)
+    sv->>+caDao: getOne(idCampania : Integer)
+    caDao-->>-sv: «cp : Campania»
+    sv->>+cp: esAccesiblePara(usuarioLogueado :<br/>Usuario)
+    cp-->>-sv: «accesible : Boolean»
+    sv->>+cp: getEstado()
+    cp-->>-sv: «estado : String»
+    loop Para cada pl en las planificaciones de cp
+        sv->>+pl: getPredicciones()
+        pl-->>-sv: «predicciones : Prediccion[*]»
+        sv->>+pl: getEscenariosSimulados()
+        pl-->>-sv: «escenarios : EscenarioSimulado[*]»
+    end
+    sv-->>-c: «resultados : String»
+    c-->>-UI: «resultados : String»
+    Note over UI: UI muestra al actor: por lote:<br/>predicciones y escenarios simulados<br/>(nombre, P10/P50/P90, margen bruto,<br/>entradas, versión de modelo, fecha) +<br/>indicación de solo lectura si la campaña<br/>está congelada

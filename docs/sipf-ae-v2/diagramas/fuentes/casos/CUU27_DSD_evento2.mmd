@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorSimularEscenarios
+    participant sv as sv:«Service»<br/>ServicioSimularEscenarios
+    participant esDao as esDao:«Repository»<br/>EscenarioSimuladoDao
+    participant es as es:EscenarioSimulado
+    participant modeloActual as modeloActual:Modelo
+    Note over UI: UI recibe del actor: idEscenario +<br/>parámetros modificados
+    UI->>+c: modificarParametros(idEscenario :<br/>Integer, parametros : String)
+    c->>+sv: modificarParametros(idEscenario :<br/>Integer, parametros : String)
+    sv->>+esDao: getOne(idEscenario : Integer)
+    esDao-->>-sv: «es : EscenarioSimulado»
+    sv->>+es: requiereModelo(parametros : String)
+    es-->>-sv: «requiere : Boolean»
+    opt requiere == true: cambia fecha, densidad o cultivar
+        sv->>+es: reestimar(parametros : String)
+        es->>+modeloActual: estimar(entradas : String)
+        modeloActual-->>-es: «rendimientos : Real[3]»
+        es-->>-sv:  
+    end
+    sv->>+es: recalcularMargen(parametros : String)
+    es-->>-sv: «margenBrutoUsdHa : Real»
+    sv->>esDao: save(es : EscenarioSimulado)
+    sv-->>-c: «es : EscenarioSimulado»
+    c-->>-UI: «es : EscenarioSimulado»
+    Note over UI: UI muestra al actor: rendimiento<br/>P10/P50/P90 + margen bruto recalculados<br/>del escenario y de los demás escenarios<br/>lado a lado

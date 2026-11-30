@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorResponderConsulta
+    participant sv as sv:«Service»<br/>ServicioResponderConsulta
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant ccDao as ccDao:«Repository»<br/>ConsultaContactoDao
+    Note over UI: UI recibe del actor: solicitud de<br/>consultas
+    UI->>+c: consultarPendientes()
+    c->>+sv: consultarPendientes()
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+ccDao: buscarPendientesPorCuenta(cuenta :<br/>Cuenta)
+    ccDao-->>-sv: «consultas : ConsultaContacto[*]»
+    sv-->>-c: «consultas : ConsultaContacto[*]»
+    c-->>-UI: «consultas : ConsultaContacto[*]»
+    Note over UI: UI muestra al actor: aviso + mensaje +<br/>fecha de cada consulta pendiente (sin<br/>datos del interesado)

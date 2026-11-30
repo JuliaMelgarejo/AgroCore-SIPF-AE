@@ -1,0 +1,34 @@
+classDiagram
+    direction TB
+    class ControladorRegistrarObservacion {
+      +registrarObservacion(idCampania : Integer, idLote : Integer, tipo : String, fecha : Date, valor : Real, etapa : String) String
+    }
+    class ServicioRegistrarObservacion {
+      <<Service>>
+      +registrarObservacion(idCampania : Integer, idLote : Integer, tipo : String, fecha : Date, valor : Real, etapa : String) String
+    }
+    class PlanificacionDao {
+      <<Repository>>
+      +buscarPorCampaniaYLote(idCampania : Integer, idLote : Integer) Planificacion
+      +save(pl : Planificacion)
+    }
+    class Planificacion {
+      -idPlanificacion : Integer = QQ@Id @GeneratedValueQQ
+      +esAccesiblePara(usuarioLogueado : Usuario) Boolean
+      +getSeguimiento() Seguimiento
+    }
+    class Seguimiento {
+      -idSeguimiento : Integer = QQ@Id @GeneratedValueQQ
+      +admiteObservacion(tipo : String, fecha : Date, etapa : String) Boolean
+      +agregarObservacion(tipo : String, fecha : Date, valor : Real, etapa : String)
+      +recalcular()
+    }
+    class ObservacionCampo {
+      -idObservacion : Integer = QQ@Id @GeneratedValueQQ
+      +create(tipo : String, fecha : Date, valor : Real, etapa : String)
+    }
+    ControladorRegistrarObservacion "1" --> "1" ServicioRegistrarObservacion : -servicio
+    ServicioRegistrarObservacion "*" --> "0..1" PlanificacionDao : -plDao
+    ServicioRegistrarObservacion "*" --> "0..1" Planificacion : -pl
+    ServicioRegistrarObservacion "*" --> "0..1" Seguimiento : -seg
+    Seguimiento "*" --> "0..1" ObservacionCampo : -ob

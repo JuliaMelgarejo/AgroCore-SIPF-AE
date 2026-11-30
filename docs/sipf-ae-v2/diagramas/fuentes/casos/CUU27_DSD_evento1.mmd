@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant UI as :UI
+    participant c as c:ControladorSimularEscenarios
+    participant sv as sv:«Service»<br/>ServicioSimularEscenarios
+    participant caDao as caDao:«Repository»<br/>CampaniaDao
+    participant cp as cp:Campania
+    participant usuarioLogueado as usuarioLogueado:Usuario
+    participant cuenta as cuenta:Cuenta
+    participant planVigente as planVigente:Plan
+    participant pdDao as pdDao:«Repository»<br/>PrediccionDao
+    participant es as es:EscenarioSimulado
+    participant esDao as esDao:«Repository»<br/>EscenarioSimuladoDao
+    Note over UI: UI recibe del actor: idCampania + ids de<br/>predicciones
+    UI->>+c: elegirPredicciones(idCampania : Integer,<br/>ids : Integer[*])
+    c->>+sv: elegirPredicciones(idCampania : Integer,<br/>ids : Integer[*])
+    sv->>+caDao: getOne(idCampania : Integer)
+    caDao-->>-sv: «cp : Campania»
+    sv->>+cp: estaActiva()
+    cp-->>-sv: «activa : Boolean»
+    sv->>+usuarioLogueado: getCuenta()
+    usuarioLogueado-->>-sv: «cuenta : Cuenta»
+    sv->>+cuenta: admiteEscenarios(cp : Campania, cantidad<br/>: Integer)
+    cuenta->>+planVigente: getLimiteEscenariosPorCampania()
+    planVigente-->>-cuenta: «limiteEscenariosPorCampania : Integer»
+    cuenta->>+cp: contarEscenarios()
+    cp-->>-cuenta: «existentes : Integer»
+    cuenta-->>-sv: «admite : Boolean»
+    opt activa AND admite
+        loop Para cada id en ids
+            sv->>+pdDao: getOne(id : Integer)
+            pdDao-->>-sv: «base : Prediccion»
+            sv->>es: create(base : Prediccion)
+            sv->>esDao: save(es : EscenarioSimulado)
+        end
+    end
+    sv-->>-c: «escenarios : EscenarioSimulado[*]»
+    c-->>-UI: «escenarios : EscenarioSimulado[*]»
+    Note over UI: UI muestra al actor: escenarios con sus<br/>parámetros y resultados (lado a lado si<br/>son varios), o el cupo alcanzado (*t5)
