@@ -41,7 +41,7 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
     const { plan, rol } = estado;
     const capacidades = politicaPlan.capacidades(plan, rol);
     const campanias = politicaPlan.aplicarCupo(datos.campanias, plan, PRIORIDAD_CUPO_DEMO);
-    const nombre = rol === "miembro" ? CUENTA_DEMO.miembro : CUENTA_DEMO.titular;
+    const nombre = rol === "miembro" ? CUENTA_DEMO.miembro : datos.cuenta.titular;
     const notificaciones: Notificacion[] = capacidades.tieneSeguimiento
       ? ALERTAS_DEMO.filter((a) => campanias.some((c) => c.id === a.campaniaId && c.activa)).map((a) => ({
           id: a.id,

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FlaskConical } from "lucide-react";
+import { HAY_DEMO } from "@/components/comunes/demo";
 import { useSesion } from "@/components/comunes/sesion";
 import type { ModoDatos, NombrePlan, Rol } from "@/dominio/tipos";
 
@@ -27,7 +28,7 @@ export function BarraDemo() {
   const { plan, rol, modo, cambiar } = useSesion();
   const router = useRouter();
 
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_DEMO !== "true") return null;
+  if (!HAY_DEMO) return null;
 
   return (
     <details className="fixed bottom-20 right-3 z-40 flex max-w-[calc(100vw-1.5rem)] flex-col-reverse rounded-xl border border-dashed border-borde-control bg-superficie text-[13px] shadow-flotante md:bottom-3">

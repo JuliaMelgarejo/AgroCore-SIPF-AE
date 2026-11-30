@@ -96,8 +96,8 @@ export class PoliticaPlan {
 
   /**
    * Marca las campañas activas que superan el cupo (RN03, RN22).
-   * `prioridad` es el orden en que se conservan activas.
-   * TODO(CUU03): en el producto real el titular elige cuáles siguen activas (RN10).
+   * Las que el titular dejó afuera quedan congeladas; entre las demás, `prioridad` es el orden en que
+   * se conservan activas cuando la demostración cambia de plan sin pasar por la elección (RN10).
    */
   aplicarCupo(campanias: Campania[], nombrePlan: NombrePlan, prioridad: string[]): CampaniaConPlan[] {
     const limite = PLANES[nombrePlan].limiteCampaniasActivas;
@@ -106,7 +106,7 @@ export class PoliticaPlan {
       const i = prioridad.indexOf(id);
       return i < 0 ? prioridad.length : i;
     };
-    const candidatas = campanias.filter(esActiva).sort((a, b) => orden(a.id) - orden(b.id));
+    const candidatas = campanias.filter((c) => esActiva(c) && !c.congeladaPorEleccion).sort((a, b) => orden(a.id) - orden(b.id));
     const habilitadas = new Set(candidatas.slice(0, limite ?? candidatas.length).map((c) => c.id));
     return campanias
       .filter((c) => c.estado !== "Eliminada")

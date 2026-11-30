@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PantallaPendiente } from "@/components/comunes/pantalla-pendiente";
+import { PantallaPrediccionRapida } from "@/components/prediccion-rapida/pantalla-prediccion-rapida";
 
 export const metadata: Metadata = { title: "Predicción rápida" };
 
 export default function Pagina() {
-  return <PantallaPendiente titulo="Predicción rápida" casos="CUU28" archivo="PrediccionRapida.dc.html" />;
+  return <PantallaPrediccionRapida />;
 }

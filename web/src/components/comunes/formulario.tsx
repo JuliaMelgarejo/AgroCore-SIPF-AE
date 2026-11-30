@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 const control = "min-h-12 w-full rounded-lg border border-borde-control bg-superficie px-3 text-sm font-normal disabled:bg-superficie-hundida disabled:text-texto-secundario";
 const etiquetaClase = "flex min-w-0 flex-col gap-1.5 text-sm font-semibold";
 
-export function Entrada({ etiqueta, ayuda, className, ...props }: React.ComponentProps<"input"> & { etiqueta: string; ayuda?: string }) {
+export function Entrada({ etiqueta, ayuda, error, className, ...props }: React.ComponentProps<"input"> & { etiqueta: string; ayuda?: string; error?: string }) {
   return (
     <label className={cn(etiquetaClase, className)}>
       {etiqueta}
-      <input {...props} className={control} />
-      {ayuda && <span className="text-xs font-normal text-texto-secundario">{ayuda}</span>}
+      <input {...props} aria-invalid={error ? true : undefined} className={cn(control, error && "border-error-texto")} />
+      {error ? <span className="text-xs font-normal text-error-texto">{error}</span> : ayuda && <span className="text-xs font-normal text-texto-secundario">{ayuda}</span>}
     </label>
   );
 }

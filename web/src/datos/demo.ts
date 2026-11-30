@@ -1,11 +1,24 @@
 /** Datos ficticios tomados de docs/prototipo/Main.dc.html. */
-import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler } from "@/dominio/tipos";
+import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta } from "@/dominio/tipos";
 import { CONTORNOS_AMBIENTES, CONTORNOS_ESTABLECIMIENTOS, POLIGONOS_LOTES } from "./geo-demo";
 
 export const HOY_DEMO = "22/10/2026";
 export const CICLO_DEMO = "2026/27";
 
-export const CUENTA_DEMO = { titular: "Martina Sosa", miembro: "Diego Ferreyra" };
+export const CUENTA_DEMO: TitularCuenta & { miembro: string } = { titular: "Martina Sosa", miembro: "Diego Ferreyra", correo: "martina.sosa@ejemplo.com", telefono: "+54 341 555-0142", cuit: "27-•••••••-1" };
+
+export const USUARIOS_DEMO: UsuarioCuenta[] = [
+  { id: "u1", nombre: "Martina Sosa", correo: "martina.sosa@ejemplo.com", rol: "Titular", estado: "Activo" },
+  { id: "u2", nombre: "Diego Ferreyra", correo: "diego.ferreyra@ejemplo.com", rol: "Miembro", estado: "Activo" },
+  { id: "u3", nombre: "Ana Gómez", correo: "ana.gomez@ejemplo.com", rol: "Miembro", estado: "Invitación enviada" },
+];
+
+export const CREDENCIALES_DEMO: CredencialApi[] = [
+  { id: "k1", nombre: "Integración ERP", prefijo: "sipf_live_7Fh2", alta: "03/09/2026", ultimoUso: "21/10/2026", estado: "Activa" },
+  { id: "k2", nombre: "Pruebas", prefijo: "sipf_live_Qa91", alta: "12/08/2026", ultimoUso: "20/08/2026", estado: "Revocada" },
+];
+
+export const SUSCRIPCION_DEMO: Suscripcion = { desde: "01/10/2026", hasta: "31/10/2026", cambioProgramado: null, pagoPendiente: null };
 
 export const CAMPANIAS_DEMO: Campania[] = [
   { id: "c1", nombre: "Soja de primera 2026/27", especie: "Soja", cicloAgricola: "2026/27", estado: "En planificación", lotes: ["l1", "l2"] },

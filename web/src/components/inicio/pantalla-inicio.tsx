@@ -10,7 +10,7 @@ import { Cargando, ErrorEstado, Vacio } from "@/components/comunes/estados";
 import { useDatos } from "@/components/comunes/datos";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
-import { AVISOS_DEMO, CICLO_DEMO, CUENTA_DEMO, FUENTES_DEMO } from "@/datos/demo";
+import { AVISOS_DEMO, CICLO_DEMO, FUENTES_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { GraficoRindes } from "./grafico-rindes";
@@ -77,7 +77,7 @@ export function PantallaInicio() {
         foto="/fotos/soja.jpg"
         titulo="Mis"
         resaltado="campos"
-        texto={vacio ? "Registrá tu primer campo para empezar" : `${CUENTA_DEMO.titular} · ciclo ${CICLO_DEMO}`}
+        texto={vacio ? "Registrá tu primer campo para empezar" : `${datos.cuenta.titular} · ciclo ${CICLO_DEMO}`}
         acciones={
           <>
             <div role="group" aria-label="Cómo ver las campañas" className="flex rounded-full bg-superficie p-1 text-texto">
@@ -114,7 +114,7 @@ export function PantallaInicio() {
         <section className="sobre-oscuro flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-bosque px-5 py-4 text-superficie">
           <div className="max-w-[65ch]">
             <h2 className="text-lg">Estás en el plan {plan}</h2>
-            <p className="text-rocio">Tus campañas quedan en solo lectura. Usá tu predicción rápida o activá la capa de campos en alquiler en el mapa.</p>
+            <p className="text-rocio">{datos.campanias.length > 0 && "Tus campañas quedan en solo lectura. "}Usá tu predicción rápida o activá la capa de campos en alquiler en el mapa.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild className="bg-ambar text-texto hover:bg-ambar/90"><Link href="/prediccion-rapida">Predicción rápida</Link></Button>

@@ -10,6 +10,44 @@ export interface Campania {
   cicloAgricola: string;
   estado: EstadoCampania;
   lotes: string[];
+  /** RN10 y RN22: el titular no la eligió para seguir activa al cambiar de plan. */
+  congeladaPorEleccion?: boolean;
+}
+
+export interface TitularCuenta {
+  titular: string;
+  correo: string;
+  telefono: string;
+  /** Se muestra enmascarado. */
+  cuit: string;
+}
+
+export interface UsuarioCuenta {
+  id: string;
+  nombre: string;
+  correo: string;
+  rol: "Titular" | "Miembro";
+  estado: "Activo" | "Invitación enviada" | "Inhabilitado";
+}
+
+export interface CredencialApi {
+  id: string;
+  nombre: string;
+  /** Lo único que se conserva visible; de la clave completa solo se guarda el resumen (RN09). */
+  prefijo: string;
+  alta: string;
+  ultimoUso: string;
+  estado: "Activa" | "Revocada";
+}
+
+export interface Suscripcion {
+  /** Período abonado, dd/mm/aaaa. */
+  desde: string;
+  hasta: string;
+  /** Cambio que rige al terminar el período (RN10 y RN11). `activas`: campañas que siguen activas. */
+  cambioProgramado: { plan: NombrePlan; activas: string[] } | null;
+  /** CUU03 6b y CUU07 4b: cobro sin confirmación de la pasarela. No se inicia otro. */
+  pagoPendiente: { plan: NombrePlan; importe: number; tipo: "contratar" | "subir" } | null;
 }
 
 export interface Establecimiento {
