@@ -50,7 +50,7 @@ function DialogoExportar({ campania, abierto, alCerrar }: { campania: CampaniaVi
           <DialogDescription>Incluye resultados, unidades, fuentes, fechas, entradas y versión de modelo, y distingue datos observados de estimados.</DialogDescription>
         </DialogHeader>
         {habilitados.length === 0 ? (
-          <Limite tipo="limite" titulo={`El plan ${plan} no incluye exportación`} texto="Profesional exporta PDF; Empresarial, PDF, CSV y JSON (RN07).">
+          <Limite tipo="limite" titulo={`El plan ${plan} no incluye exportación`} texto="Profesional exporta PDF; Empresarial, PDF, CSV y JSON.">
             {capacidades.gestionaSuscripcion && <Button asChild><Link href="/cuenta">Ver planes</Link></Button>}
           </Limite>
         ) : (
@@ -174,7 +174,7 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
       </EncabezadoFoto>
 
       {c.congelada && (
-        <Limite tipo="congelada" titulo="Esta campaña está congelada" texto={plan === "Plano" ? "Se puede consultar, pero no editar, predecir, simular ni seguir. Se conserva durante dos años y se reactiva al contratar un plan pago con cupo (RN11 y RN22)." : `El plan ${plan} no tiene cupo para esta campaña. Se consulta, pero no se edita ni se sigue (RN22).`}>
+        <Limite tipo="congelada" titulo="Esta campaña está congelada" texto={plan === "Plano" ? "Se puede consultar, pero no editar, predecir, simular ni seguir. Se conserva durante dos años y se reactiva al contratar un plan pago con cupo." : `El plan ${plan} no tiene cupo para esta campaña. Se consulta, pero no se edita ni se sigue.`}>
           {capacidades.gestionaSuscripcion && <Button asChild><Link href="/cuenta">Ver planes</Link></Button>}
         </Limite>
       )}
@@ -212,7 +212,7 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
         consecuencias={[
           "La campaña, sus predicciones y sus escenarios dejan de estar disponibles.",
           "Se detiene el seguimiento y se libera el cupo de campaña activa.",
-          "El alta no se repone en el tope del ciclo agrícola (RN23).",
+          "El alta no se repone en el tope del ciclo agrícola.",
         ]}
         textoAccion="Eliminar campaña"
         irreversible

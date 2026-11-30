@@ -8,7 +8,7 @@ import type { Resultado } from "./resultado";
 
 const error = (texto: string): Resultado => ({ ok: false, error: texto });
 const hectareas = (anillo: LngLat[]) => Math.round(areaHa(anillo));
-const INVALIDO = "El polígono no cumple la validación (RN21).";
+const INVALIDO = "El polígono no cumple la validación.";
 
 export class ServicioRegistrarEstablecimiento {
   vecinos(datos: DatosDemo) {

@@ -187,7 +187,7 @@ export function PantallaCampos() {
         }
       />
 
-      {!capacidades.gestionaCampanias && <Mensaje tono="info">En el plan Plano, los establecimientos y lotes se registran para publicar avisos de alquiler (RN26). Ambientes y análisis de suelo están en los planes pagos.</Mensaje>}
+      {!capacidades.gestionaCampanias && <Mensaje tono="info">En el plan Plano, los establecimientos y lotes se registran para publicar avisos de alquiler. Ambientes y análisis de suelo están en los planes pagos.</Mensaje>}
 
       {paso.fase === "revision" && (
         <section aria-labelledby="t-revision" className={cn(tarjetaClase, "flex flex-col gap-3 ring-4 ring-ambar")}>

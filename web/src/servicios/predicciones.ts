@@ -20,7 +20,7 @@ export class ServicioGenerarPrediccion {
   /** TODO(CUU16): reemplazar por el servicio de predicción. La demostración repite la predicción vigente o usa valores fijos. */
   generar(datos: DatosDemo, plan: NombrePlan, planificacionId: string, nombre: string): Resultado {
     const p = datos.planificaciones.find((x) => x.id === planificacionId)!;
-    if (plan === "Plano") return { ok: false, error: "Las predicciones guardadas requieren un plan pago (RN02)." };
+    if (plan === "Plano") return { ok: false, error: "Las predicciones guardadas requieren un plan pago." };
     const falta = this.faltantes(datos, p);
     if (falta) return { ok: false, error: falta };
     const especie = especieDe(datos, p);
@@ -62,7 +62,7 @@ export class ServicioSimularEscenarios {
   }
 
   crear(datos: DatosDemo, plan: NombrePlan, campaniaId: string, prediccionId: string, nombre: string): Resultado {
-    if (this.cupo(datos, plan, campaniaId).lleno) return { ok: false, error: "Alcanzaste el cupo de escenarios del plan (RN05)." };
+    if (this.cupo(datos, plan, campaniaId).lleno) return { ok: false, error: "Alcanzaste el cupo de escenarios del plan." };
     if (!prediccionId) return { ok: false, error: "Elegí una predicción de partida." };
     const cantidad = datos.escenarios.length;
     const nuevo: Escenario = { id: `es${cantidad + 1}`, campaniaId, prediccionId, nombre: nombre.trim() || `Escenario ${this.cupo(datos, plan, campaniaId).usados + 1}`, cambios: {} };

@@ -60,7 +60,7 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
   const [error, setError] = useState("");
   const aceptada = aviso.consulta === "aceptada";
   const condiciones = [
-    ["Precio", `${aviso.precio} ${aviso.unidad}${aviso.unidad === "USD/ha" ? "" : ` · ${equivalente(aviso)} con el futuro de soja (RN13)`}`],
+    ["Precio", `${aviso.precio} ${aviso.unidad}${aviso.unidad === "USD/ha" ? "" : ` · ${equivalente(aviso)} con el futuro de soja`}`],
     ["Tipo de contrato", aviso.contrato], ["Plazo", aviso.plazo], ["Doble cultivo", aviso.dobleCultivo],
     ["Disponible desde", aviso.disponible], ["Acceso", aviso.acceso], ["Infraestructura", aviso.infraestructura],
   ];
@@ -91,7 +91,7 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
           <div className="relative h-72 overflow-hidden rounded-2xl bg-bosque"><Zona key={`${aviso.id}-${aceptada}`} aviso={aviso} /></div>
           <p><strong>{aceptada ? aviso.ubicacionExacta : aviso.zonaAproximada}</strong> · {aviso.zona}</p>
           {aceptada ? <Mensaje tono="exito">Consulta aceptada. Contacto: {aviso.contacto}</Mensaje>
-            : <p className="text-sm text-texto-secundario">La ubicación exacta y el contacto se comparten cuando el publicante acepta tu consulta (RN18).</p>}
+            : <p className="text-sm text-texto-secundario">La ubicación exacta y el contacto se comparten cuando el publicante acepta tu consulta.</p>}
           <p className="text-xs text-texto-secundario">Ubicaciones de ejemplo.</p>
         </section>
         <section aria-labelledby="t-condiciones" className={cn(tarjetaClase, "flex flex-col gap-2")}>
@@ -115,7 +115,7 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
             </li>
           ))}
         </ul>
-        <p className="text-xs text-texto-secundario">Aviso de ejemplo. AgroCore no es parte del contrato de alquiler (RN18).</p>
+        <p className="text-xs text-texto-secundario">Aviso de ejemplo. AgroCore no es parte del contrato de alquiler.</p>
       </section>
 
       {consultando && (
@@ -231,7 +231,7 @@ export function PantallaAlquileres({ avisoInicial }: { avisoInicial?: string }) 
         )}
 
       {borrador && (
-        <Ventana titulo="Filtros" descripcion="Los avisos en quintales se comparan por su equivalente en USD/ha (RN13)." alCerrar={() => setBorrador(null)}>
+        <Ventana titulo="Filtros" descripcion="Los avisos en quintales se comparan por su equivalente en USD/ha." alCerrar={() => setBorrador(null)}>
           <div className="grid grid-cols-2 gap-3">
             <Entrada etiqueta="Superficie mínima (ha)" inputMode="numeric" value={borrador.minimo} onChange={(e) => setBorrador({ ...borrador, minimo: digitos(e.target.value) })} />
             <Entrada etiqueta="Superficie máxima (ha)" inputMode="numeric" value={borrador.maximo} onChange={(e) => setBorrador({ ...borrador, maximo: digitos(e.target.value) })} />

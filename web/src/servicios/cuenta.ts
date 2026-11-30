@@ -12,7 +12,7 @@ export class ServicioGestionarMiembros {
   }
 
   invitar(datos: DatosDemo, plan: NombrePlan, f: { nombre: string; apellido: string; correo: string }): Resultado {
-    if (plan !== "Empresarial") return { ok: false, error: "Los miembros requieren el plan Empresarial (RN08)." };
+    if (plan !== "Empresarial") return { ok: false, error: "Los miembros requieren el plan Empresarial." };
     const maximo = PLANES[plan].maxUsuarios;
     if (this.usados(datos) >= maximo) return { ok: false, error: `Se alcanzó el máximo de ${maximo} usuarios.` };
     if (!f.nombre.trim() || !f.apellido.trim() || !correoValido(f.correo)) return { ok: false, error: "Completá el nombre, el apellido y un correo válido." };
@@ -35,7 +35,7 @@ const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 export class ServicioGestionarCredencialesApi {
   /** RN09: la clave completa se devuelve una sola vez; en los datos queda solo el prefijo. */
   generar(datos: DatosDemo, plan: NombrePlan, nombre: string): { ok: true; datos: DatosDemo; clave: string } | { ok: false; error: string } {
-    if (plan !== "Empresarial") return { ok: false, error: "El acceso por API requiere el plan Empresarial (RN09)." };
+    if (plan !== "Empresarial") return { ok: false, error: "El acceso por API requiere el plan Empresarial." };
     if (!nombre.trim()) return { ok: false, error: "Ingresá un nombre para reconocer la credencial." };
     const azar = crypto.getRandomValues(new Uint8Array(40));
     const clave = `sipf_demo_${Array.from(azar, (b) => ALFABETO[b % ALFABETO.length]).join("")}`;

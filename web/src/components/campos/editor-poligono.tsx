@@ -102,7 +102,7 @@ export function EditorPoligono({ titulo, instruccion, nombreContenedor, contened
 
         <div className="flex flex-col gap-4">
           <section aria-labelledby="t-validacion" aria-live="polite" className={cn(tarjetaClase, "flex flex-col gap-3")}>
-            <h2 id="t-validacion" className="text-lg text-titulo">Validación (RN21)</h2>
+            <h2 id="t-validacion" className="text-lg text-titulo">Validación</h2>
             <ul className="flex flex-col gap-3">
               {reglas.map((r) => (
                 <li key={r.texto} className="flex items-start gap-2.5">

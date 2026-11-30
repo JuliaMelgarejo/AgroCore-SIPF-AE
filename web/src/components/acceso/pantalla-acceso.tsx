@@ -25,10 +25,10 @@ const REGISTRO_EJEMPLO: FormularioRegistro = { nombre: "Julián", apellido: "Per
 
 const RESPUESTAS: { valor: RespuestaAcceso; texto: string }[] = [
   { valor: "correcta", texto: "Credenciales correctas" },
-  { valor: "no-coincide", texto: "No coinciden (2b)" },
-  { valor: "inhabilitado", texto: "Usuario inhabilitado (2c)" },
-  { valor: "otra-sesion", texto: "Sesión en otro dispositivo (2d)" },
-  { valor: "sin-empresarial", texto: "Miembro sin plan Empresarial (2e)" },
+  { valor: "no-coincide", texto: "No coinciden" },
+  { valor: "inhabilitado", texto: "Usuario inhabilitado" },
+  { valor: "otra-sesion", texto: "Sesión en otro dispositivo" },
+  { valor: "sin-empresarial", texto: "Miembro sin plan Empresarial" },
 ];
 
 const enlace = "inline-flex min-h-11 cursor-pointer items-center font-semibold text-accion underline underline-offset-4";

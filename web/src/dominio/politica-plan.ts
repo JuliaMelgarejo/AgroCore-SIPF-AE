@@ -64,11 +64,11 @@ export class PoliticaPlan {
     }
     const activas = this.aplicarCupo(campanias, nombrePlan, prioridad).filter((c) => c.activa).length;
     if (plan.limiteCampaniasActivas !== null && activas >= plan.limiteCampaniasActivas) {
-      return { titulo: `Alcanzaste las ${plan.limiteCampaniasActivas} campañas activas del plan ${nombrePlan}`, texto: "Finalizá o eliminá una campaña activa para liberar cupo, o pasá a Profesional, que no tiene límite de campañas activas (RN03)." };
+      return { titulo: `Alcanzaste las ${plan.limiteCampaniasActivas} campañas activas del plan ${nombrePlan}`, texto: "Finalizá o eliminá una campaña activa para liberar cupo, o pasá a Profesional, que no tiene límite de campañas activas." };
     }
     const altas = campanias.filter((c) => c.cicloAgricola === cicloAgricola).length;
     if (plan.limiteAltasPorCiclo !== null && altas >= plan.limiteAltasPorCiclo) {
-      return { titulo: `Alcanzaste las ${plan.limiteAltasPorCiclo} altas del ciclo ${cicloAgricola}`, texto: `El plan ${nombrePlan} permite ${plan.limiteAltasPorCiclo} altas por ciclo agrícola. Eliminar una campaña no devuelve el alta (RN04 y RN23).` };
+      return { titulo: `Alcanzaste las ${plan.limiteAltasPorCiclo} altas del ciclo ${cicloAgricola}`, texto: `El plan ${nombrePlan} permite ${plan.limiteAltasPorCiclo} altas por ciclo agrícola. Eliminar una campaña no devuelve el alta.` };
     }
     return null;
   }

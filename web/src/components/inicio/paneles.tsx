@@ -137,7 +137,7 @@ export function FichaCampania({ campania: c, conSeguimiento, alVolver }: { campa
         </div>
       </div>
 
-      {c.congelada && <Limite tipo="congelada" titulo="Campaña congelada" texto="Supera el cupo del plan vigente. Se consulta, pero no se edita ni se sigue (RN22)." />}
+      {c.congelada && <Limite tipo="congelada" titulo="Campaña congelada" texto="Supera el cupo del plan vigente. Se consulta, pero no se edita ni se sigue." />}
 
       {resumen.margen && <RangoMargen margen={resumen.margen} color={c.color} />}
 

@@ -59,7 +59,7 @@ function Formulario({ planificacion: p, prediccion, especie, editable }: { plani
         </fieldset>
         <p className="text-[13px] text-texto-secundario">
           {f.unidadAlquiler === "qq"
-            ? `${numero(alquiler)} qq/ha × 100 kg × USD ${PRECIO_SOJA_DEMO}/t (futuro de soja, A3 Mercados) = USD ${numero(interpretado.costoAlquiler)}/ha (RN13).`
+            ? `${numero(alquiler)} qq/ha × 100 kg × USD ${PRECIO_SOJA_DEMO}/t (futuro de soja, A3 Mercados) = USD ${numero(interpretado.costoAlquiler)}/ha.`
             : alquiler === 0 ? "Lote propio: sin costo de alquiler." : "El alquiler se usa en USD/ha."}
         </p>
         {error && <Mensaje tono="error">{error}</Mensaje>}

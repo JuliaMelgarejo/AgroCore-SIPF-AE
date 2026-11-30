@@ -107,7 +107,7 @@ function Indicadores({ planificacion: p, seguimiento: s }: { planificacion: Plan
         <h3 className="text-sm font-normal text-texto-secundario">Rinde reestimado</h3>
         <p className="text-3xl font-bold tabular-nums">{numero(s.rindeReestimadoKgHa)}</p>
         <p className="text-[13px]">kg/ha{inicial ? ` · al sembrar: P50 ${numero(inicial.p50)} (${porcentaje(((s.rindeReestimadoKgHa - inicial.p50) / inicial.p50) * 100)})` : ""}</p>
-        <p className="text-xs text-texto-secundario">Se reestima al cambiar la etapa (RN12).</p>
+        <p className="text-xs text-texto-secundario">Se reestima al cambiar la etapa.</p>
       </div>
       <div className={cn("flex flex-col gap-1.5 rounded-3xl bg-bosque p-5 text-superficie shadow-md md:p-6")}>
         <h3 className="text-sm font-normal text-rocio">Margen bruto actualizado</h3>
@@ -134,13 +134,13 @@ export function PestaniaSeguimiento({ campania, editable }: { campania: Campania
 
   if (!capacidades.tieneSeguimiento) {
     return (
-      <Limite tipo="limite" titulo="El seguimiento diario requiere un plan pago" texto="Con Básico, Profesional o Empresarial, las campañas en curso se actualizan todos los días y recibís alertas por correo (RN12).">
+      <Limite tipo="limite" titulo="El seguimiento diario requiere un plan pago" texto="Con Básico, Profesional o Empresarial, las campañas en curso se actualizan todos los días y recibís alertas por correo.">
         {capacidades.gestionaSuscripcion && <Button asChild><Link href="/cuenta">Ver planes</Link></Button>}
       </Limite>
     );
   }
   if (!editable) {
-    return <Mensaje tono="info">{campania.congelada ? "El seguimiento está detenido mientras la campaña esté congelada (RN22)." : "El seguimiento se detuvo al finalizar la campaña."}</Mensaje>;
+    return <Mensaje tono="info">{campania.congelada ? "El seguimiento está detenido mientras la campaña esté congelada." : "El seguimiento se detuvo al finalizar la campaña."}</Mensaje>;
   }
 
   const sembradas = campania.resumen.lotes.map((l) => l.planificacion).filter((p) => p.fechaSiembra);

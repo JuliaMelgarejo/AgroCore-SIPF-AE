@@ -129,16 +129,16 @@ export function PestaniaEscenarios({ campania, editable }: { campania: CampaniaV
       </div>
 
       {!capacidades.gestionaCampanias && (
-        <Limite tipo="limite" titulo="La simulación de escenarios requiere un plan pago" texto="Básico incluye 1 escenario por campaña; Profesional, 5; Empresarial, sin límite (RN05).">{verPlanes}</Limite>
+        <Limite tipo="limite" titulo="La simulación de escenarios requiere un plan pago" texto="Básico incluye 1 escenario por campaña; Profesional, 5; Empresarial, sin límite.">{verPlanes}</Limite>
       )}
       {/* Los avisos desaparecen si el plan deja de imponer el límite. */}
       {aviso === "tope" && cupo.lleno && (
-        <Limite tipo="limite" titulo={`Alcanzaste el cupo de escenarios del plan ${plan} en esta campaña`} texto="Podés seguir modificando los existentes: cambiar sus parámetros no consume cupo (RN05).">
+        <Limite tipo="limite" titulo={`Alcanzaste el cupo de escenarios del plan ${plan} en esta campaña`} texto="Podés seguir modificando los existentes: cambiar sus parámetros no consume cupo.">
           {verPlanes}<Button variant="outline" onClick={() => setAviso(null)}>Seguir con los existentes</Button>
         </Limite>
       )}
       {aviso === "comparar" && !capacidades.comparaEscenarios && (
-        <Limite tipo="limite" titulo="Comparar escenarios requiere Profesional o Empresarial" texto="Desde Básico podés comparar predicciones entre sí; la comparación de escenarios está en Profesional y Empresarial (RN06).">
+        <Limite tipo="limite" titulo="Comparar escenarios requiere Profesional o Empresarial" texto="Desde Básico podés comparar predicciones entre sí; la comparación de escenarios está en Profesional y Empresarial.">
           {verPlanes}<Button variant="outline" onClick={() => setAviso(null)}>Cerrar</Button>
         </Limite>
       )}

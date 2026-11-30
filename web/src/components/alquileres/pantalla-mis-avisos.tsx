@@ -63,7 +63,7 @@ function Publicar({ editado, alTerminar }: { editado: MiAviso | null; alTerminar
       <button type="button" onClick={alTerminar} className="flex min-h-11 cursor-pointer items-center gap-1.5 self-start font-semibold text-accion hover:underline"><ArrowLeft aria-hidden="true" className="size-4" />Mis avisos</button>
       <div className="-mt-2">
         <h1 className="text-3xl font-medium text-titulo">{publicado ? "Modificar el " : editado ? "Completar el " : "Publicar mi "}<strong className="font-bold">{publicado ? "aviso" : editado ? "borrador" : "campo"}</strong></h1>
-        <p className="text-texto-secundario">Los interesados ven una ubicación aproximada hasta que aceptes su consulta (RN18).</p>
+        <p className="text-texto-secundario">Los interesados ven una ubicación aproximada hasta que aceptes su consulta.</p>
       </div>
       <ol aria-label="Pasos" className="grid grid-cols-3 gap-2">
         {PASOS.map((texto, i) => (
@@ -119,7 +119,7 @@ function Publicar({ editado, alTerminar }: { editado: MiAviso | null; alTerminar
           <div className={cn(tarjetaClase, "flex flex-col gap-3")}>
             <label className="flex cursor-pointer items-start gap-3 text-sm">
               <input type="checkbox" checked={declaracion} onChange={(e) => { setDeclaracion(e.target.checked); setError(""); }} className="mt-0.5 size-5 shrink-0 accent-accion" />
-              Declaro bajo juramento que soy titular del establecimiento o que estoy autorizado por el titular para ofrecerlo en alquiler (RN18). AgroCore no es parte del contrato.
+              Declaro bajo juramento que soy titular del establecimiento o que estoy autorizado por el titular para ofrecerlo en alquiler. AgroCore no es parte del contrato.
             </label>
             {error && <Mensaje tono="error">{error}</Mensaje>}
             <div className="flex flex-wrap justify-between gap-2"><Button variant="outline" onClick={() => setPaso(2)}>Atrás</Button><Button onClick={publicar}>{publicado ? "Guardar cambios" : declaracion ? "Publicar aviso" : "Guardar como borrador"}</Button></div>
@@ -191,7 +191,7 @@ export function PantallaMisAvisos({ pestaniaInicial }: { pestaniaInicial?: strin
                 <li key={q.id} className={cn(tarjetaClase, "flex flex-col gap-2")}>
                   <div className="flex flex-wrap items-center justify-between gap-2"><strong>{datos.misAvisos.find((a) => a.id === q.avisoId)?.titulo}</strong><Insignia tono={q.estado === "aceptada" ? "exito" : q.estado === "pendiente" ? "advertencia" : "neutro"}>{q.estado === "pendiente" ? "Pendiente" : q.estado === "aceptada" ? "Aceptada" : "Rechazada"}</Insignia></div>
                   <p>«{q.mensaje}»</p>
-                  <p className="text-sm text-texto-secundario">Recibida el {q.fecha} · {q.estado === "aceptada" ? q.interesado : "Los datos del interesado se comparten al aceptar (RN18)."}</p>
+                  <p className="text-sm text-texto-secundario">Recibida el {q.fecha} · {q.estado === "aceptada" ? q.interesado : "Los datos del interesado se comparten al aceptar."}</p>
                   {q.estado === "pendiente" && <div className="flex flex-wrap gap-2"><Button onClick={() => setRespuesta({ id: q.id, estado: "aceptada" })}>Aceptar y compartir datos</Button><Button variant="outline" onClick={() => setRespuesta({ id: q.id, estado: "rechazada" })}>Rechazar</Button></div>}
                 </li>
               ))}

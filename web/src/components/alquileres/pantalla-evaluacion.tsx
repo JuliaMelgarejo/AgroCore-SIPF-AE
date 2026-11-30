@@ -137,13 +137,13 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
       </div>
 
       {bloqueado ? (
-        <Limite tipo="limite" titulo="Ya usaste tu predicción rápida" texto="En el plan Plano, evaluar un alquiler consume la única predicción rápida de la cuenta (RN25). Con un plan pago evaluás todos los campos y la evaluación se guarda en la campaña.">
+        <Limite tipo="limite" titulo="Ya usaste tu predicción rápida" texto="En el plan Plano, evaluar un alquiler consume la única predicción rápida de la cuenta. Con un plan pago evaluás todos los campos y la evaluación se guarda en la campaña.">
           {capacidades.gestionaSuscripcion && <Button asChild><Link href="/cuenta">Ver planes</Link></Button>}
         </Limite>
       ) : (
         <>
           <section aria-label="Campaña de destino" className={cn(tarjetaClase, "flex flex-col gap-3")}>
-            {esPlano ? <Mensaje tono="info">Plan Plano: la evaluación se hace sin campaña, no se guarda y consume tu única predicción rápida, aunque el campo tenga varios lotes (RN25).</Mensaje>
+            {esPlano ? <Mensaje tono="info">Plan Plano: la evaluación se hace sin campaña, no se guarda y consume tu única predicción rápida, aunque el campo tenga varios lotes.</Mensaje>
               : campania ? <Seleccion etiqueta="Campaña de destino" value={campania.id} onChange={(e) => { setCampania(e.target.value); alterar(); }} opciones={campanias.map((c) => ({ valor: c.id, texto: c.nombre }))} />
               : <Mensaje tono="advertencia">No tenés campañas activas: la evaluación se calcula con soja y no se guarda.</Mensaje>}
             {!candidato.externo && <Button variant="link" className="self-start px-0" onClick={() => setDibujando(true)}>¿El campo no está publicado? Delimitalo vos</Button>}
@@ -161,7 +161,7 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
               <strong>Alquiler: </strong>
               {!usaQuintales ? `USD ${numero(candidato.precio)}/ha.`
                 : !(precioSoja > 0) ? `${candidato.precio} qq de soja/ha: falta el precio de conversión.`
-                : `${candidato.precio} qq/ha × 100 kg × USD ${precioSoja}/t (${sinPrecioSoja ? "precio informado por vos" : "futuro de soja, A3 Mercados 12/10"}) = USD ${numero(alquilerUsd)}/ha (RN13).`}
+                : `${candidato.precio} qq/ha × 100 kg × USD ${precioSoja}/t (${sinPrecioSoja ? "precio informado por vos" : "futuro de soja, A3 Mercados 12/10"}) = USD ${numero(alquilerUsd)}/ha.`}
             </p>
             {usaQuintales && <Button variant="ghost" size="sm" className="self-start border border-dashed border-borde-control" onClick={() => { setSinPrecioSoja(!sinPrecioSoja); alterar(); }}>Demo: {sinPrecioSoja ? "con" : "sin"} precio de soja</Button>}
             {sinPrecioSoja && usaQuintales && <Entrada etiqueta="No hay precio de soja disponible: ingresá el de conversión (USD/t)" type="number" min="0" value={conversion} onChange={(e) => { setConversion(e.target.value); alterar(); }} />}
@@ -209,14 +209,14 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
                 ))}
               </ul>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p>{esPlano ? "No se guardó: el plan Plano no guarda evaluaciones (RN26)." : campania ? `Guardado en «${campania.nombre}» como establecimiento candidato.` : "No se guardó: no hay campaña de destino."}</p>
+                <p>{esPlano ? "No se guardó: el plan Plano no guarda evaluaciones." : campania ? `Guardado en «${campania.nombre}» como establecimiento candidato.` : "No se guardó: no hay campaña de destino."}</p>
                 {!esPlano && (
                   <Button variant="outline" disabled={incorporado} onClick={() => { guardar(servicioEvaluarAlquiler.incorporar(datos, candidato.titulo.replace("Campo agrícola en ", ""), candidato.zona, candidato.superficieHa)); setIncorporado(true); toast.success("El establecimiento pasó a tu cuenta. Delimitá sus lotes desde Campos."); }}>
                     {incorporado ? "Ya está en tu cuenta" : "Lo alquilé: pasarlo a mi cuenta"}
                   </Button>
                 )}
               </div>
-              <p className="text-[13px] text-texto-secundario">Rendimientos de demostración según el Índice de Productividad: todavía no se ejecuta un modelo. Márgenes con RN14 y RN15.</p>
+              <p className="text-[13px] text-texto-secundario">Rendimientos de demostración según el Índice de Productividad: todavía no se ejecuta un modelo. Los márgenes se calculan con tus costos y gastos de comercialización.</p>
             </section>
           )}
         </>

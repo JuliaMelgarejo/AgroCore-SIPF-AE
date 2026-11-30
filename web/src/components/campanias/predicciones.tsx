@@ -90,7 +90,8 @@ function Detalle({ prediccion: x, planificacion: p, especie, alCerrar }: { predi
         {s ? ` Con menos de ${kg(rindeIndiferencia(s))} el margen bruto sería negativo.` : ""}
       </p>
       <h3 className="text-base">Entradas usadas</h3>
-      {x.version < p.version && <Mensaje tono="advertencia">Es una predicción histórica. TODO(CUU16): la demostración no guarda la foto de sus entradas; abajo figuran las actuales.</Mensaje>}
+      {/* TODO(CUU16): guardar la foto de las entradas de cada predicción. */}
+      {x.version < p.version && <Mensaje tono="advertencia">Es una predicción histórica. La demostración no guarda las entradas con las que se calculó; abajo figuran las actuales.</Mensaje>}
       <dl className="divide-y divide-divisor text-sm">
         {entradas.map(([dato, valor, origen]) => (
           <div key={dato} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-3">
@@ -101,7 +102,7 @@ function Detalle({ prediccion: x, planificacion: p, especie, alCerrar }: { predi
         ))}
       </dl>
       <h3 className="text-base">Limitaciones del modelo</h3>
-      <p className="text-sm">Una versión se habilita para {especie.toLowerCase()} solo con una precisión mínima del 80 % (RN20). No contempla granizo, plagas ni manejo distinto del declarado.</p>
+      <p className="text-sm">Una versión se habilita para {especie.toLowerCase()} solo con una precisión mínima del 80 %. No contempla granizo, plagas ni manejo distinto del declarado.</p>
     </Ventana>
   );
 }
@@ -278,7 +279,7 @@ export function PestaniaPredicciones({ campania, editable }: { campania: Campani
       <p className="max-w-[75ch] text-sm text-texto-secundario">P50 es el valor central; P10 y P90, el rango probable bajo y alto. La línea roja punteada es el rinde de indiferencia (margen bruto cero).</p>
 
       {!capacidades.gestionaCampanias && (
-        <Limite tipo="limite" titulo="Las predicciones guardadas requieren un plan pago" texto={`En el plan ${plan} tenés una predicción rápida que se muestra en pantalla y no se guarda (RN02).`}>
+        <Limite tipo="limite" titulo="Las predicciones guardadas requieren un plan pago" texto={`En el plan ${plan} tenés una predicción rápida que se muestra en pantalla y no se guarda.`}>
           <Button asChild><Link href="/prediccion-rapida">Hacer predicción rápida</Link></Button>
           {capacidades.gestionaSuscripcion && <Button asChild variant="outline"><Link href="/cuenta">Ver planes</Link></Button>}
         </Limite>

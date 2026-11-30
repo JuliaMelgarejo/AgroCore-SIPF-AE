@@ -63,7 +63,7 @@ export function GraficoRindes({ abierto, alCerrar, campanias, inicial }: { abier
             <div aria-hidden="true" className="flex justify-between border-t border-divisor pt-1 text-xs tabular-nums text-texto-secundario">
               {marcas.map((m) => <span key={m}>{numero(m)} kg/ha</span>)}
             </div>
-            <p className="text-[13px] text-texto-secundario">Barra: rango probable de rinde (P10 a P90). Trazo oscuro: P50. Línea roja punteada: rinde de indiferencia de cada lote (RN15).</p>
+            <p className="text-[13px] text-texto-secundario">Barra: rango probable de rinde (P10 a P90). Trazo oscuro: P50. Línea roja punteada: rinde de indiferencia de cada lote.</p>
           </>
         )}
       </DialogContent>
