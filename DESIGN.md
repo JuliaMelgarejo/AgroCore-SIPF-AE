@@ -70,7 +70,7 @@ components:
 
 # Design System: AgroCore
 
-Describe el diseño implementado en `web/`. Los valores viven en `web/src/app/globals.css`; este archivo los explica. Reemplaza la paleta y la tipografía de la sección «Diseño visual» de `CLAUDE.md`, que quedaron anteriores al rediseño.
+Describe el diseño implementado en `web/`. Los valores viven en `web/src/app/globals.css`; este archivo los explica. La sección «Diseño visual» de `CLAUDE.md` resume estos mismos valores.
 
 ## Overview
 

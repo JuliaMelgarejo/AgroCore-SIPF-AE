@@ -41,20 +41,24 @@ Si un caso de uso o una regla no cubre algo, **no inventes la regla**: preguntá
 
 ## Diseño visual
 
+El sistema completo está en `DESIGN.md`. Los valores viven en `web/src/app/globals.css`. Este diseño (estética de nordheimer.com, verde pino y arena) reemplaza al del prototipo, cuyas pantallas siguen valiendo para el contenido, la navegación y los estados.
+
 - **Colores:**
 
-  | Rol | Valor |
-  |---|---|
-  | Verde bosque (barra lateral, encabezados oscuros) | `#133019` |
-  | Acción primaria | `#2E6B37` |
-  | Títulos h1 | `#24502B` |
-  | Acento ámbar | `#F2B53A` |
-  | Fondo de la app | `#F6F7F3` |
-  | Superficies | `#FFFFFF` |
-  | Texto | `#1C2419` |
-  | Texto secundario | `#5B6357` |
-  | Bordes de controles | `#BAC1B2` |
-  | Divisores | `#E2E6DC` |
+  | Rol | Token | Valor |
+  |---|---|---|
+  | Verde pino (barra lateral, bloques destacados) | `bosque` | `#10332F` |
+  | Acción primaria | `accion` | `#14544A` |
+  | Títulos | `titulo` | `#10332F` |
+  | Acento arena | `ambar` | `#E6CF9C` |
+  | Trigo (rangos y cupos completos) | `trigo` | `#D9A441` |
+  | Consola interna | `corteza` | `#3A2A1C` |
+  | Fondo de la app | `fondo` | `#F7F7F3` |
+  | Superficies | `superficie` | `#FFFFFF` |
+  | Texto | `texto` | `#212529` |
+  | Texto secundario | `texto-secundario` | `#555D55` |
+  | Bordes de controles | `borde-control` | `#BAC1B2` |
+  | Divisores | `divisor` | `#E2E6DC` |
 
 - **Estados:**
 
@@ -66,9 +70,10 @@ Si un caso de uso o una regla no cubre algo, **no inventes la regla**: preguntá
   | Información | `#DCE6EE` | `#3E5C76` |
 
 - **Colores por campaña en el mapa:** `#9BC53D`, `#F2B53A`, `#D9783F`, `#3FB5A9` y `#B9C2B3`.
-- **Tipografía:** Poppins 600 para títulos y Source Sans 3 para el texto, base de 15 px.
-- **Bordes y medidas:** radios de 10 px en controles, 12 a 16 px en tarjetas y 999 px en insignias. Ancho máximo del contenido: 1240 px.
-- Pasalos a tokens de Tailwind (`theme.extend`) al armar el proyecto. No hardcodees hex en los componentes.
+- **Tipografía:** Poppins para todo (400 a 700), base de 15 px.
+- **Bordes y medidas:** radios de 10 px en controles, 24 px en tarjetas y 999 px en insignias. Ancho máximo del contenido: 1240 px. Barra lateral flotante y angosta.
+- Los tokens se declaran con `@theme` (Tailwind 4). No hardcodees hex en los componentes.
+- La interfaz no muestra códigos de casos de uso ni de reglas: la trazabilidad va en los comentarios.
 
 ## Navegación
 

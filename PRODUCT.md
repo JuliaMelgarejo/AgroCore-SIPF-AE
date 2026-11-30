@@ -35,11 +35,11 @@ El trabajo sigue el orden campaña, lote, resultado. El mapa de campos es la pan
 
 ## Brand Commitments
 
-Nombre AgroCore (SIPF-AE). Paleta, tipografías y medidas de la sección «Diseño visual» de `CLAUDE.md`.
+Nombre AgroCore (SIPF-AE). Paleta, tipografías y medidas según `DESIGN.md`.
 
 ## Evidence on Hand
 
-Los datos de ejemplo son ficticios (cuenta de Martina Sosa, campos en Casilda, Firmat y Arequito). No hay fotos propias ni cartografía real: las imágenes del prototipo no se exportaron.
+Los datos de ejemplo son ficticios (cuenta de Martina Sosa, campos en Casilda, Firmat y Arequito). No hay fotos propias: las de la aplicación son de dominio público e ilustrativas (`web/public/fotos/CREDITOS.md`). El mapa satelital es de MapTiler y los límites de los campos son ficticios.
 
 ## Product Principles
 
