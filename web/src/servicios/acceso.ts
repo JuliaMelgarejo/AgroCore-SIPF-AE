@@ -68,7 +68,8 @@ export class ServicioRegistrarse {
         credenciales: [],
         suscripcion: SUSCRIPCION_DEMO,
         prediccionRapidaUsada: false,
-        // La cuenta nueva no hereda la actividad de la cuenta de ejemplo.
+        // La cuenta nueva no hereda los campos ni la actividad de la cuenta de ejemplo.
+        establecimientos: [], lotes: [], ambientes: [], analisis: [],
         campanias: [], planificaciones: [], predicciones: [], escenarios: [], seguimientos: [], observaciones: [], aplicaciones: [], recomendaciones: [],
         misAvisos: [], consultas: [], candidatos: [],
         avisos: datos.avisos.map((a) => ({ ...a, consulta: null, consultaEnviada: null, contacto: null })),

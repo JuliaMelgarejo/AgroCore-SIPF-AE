@@ -1,5 +1,6 @@
 "use client";
 
+import { botonDestacado } from "@/components/comunes/estilos";
 import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -43,7 +44,8 @@ export function PantallaInicio() {
 
   const { datos } = useDatos();
   const campanias = useMemo(() => armarCampanias(capacidades, datos), [capacidades, datos]);
-  const vacio = modo === "vacio";
+  const consultado = modo !== "cargando" && modo !== "error";
+  const vacio = modo === "vacio" || (consultado && datos.establecimientos.length === 0);
   const verAlquiler = alquilerElegido ?? esPlano;
   const cantidadAlertas = campanias.reduce((a, c) => a + c.alertas.length, 0);
   const totalHa = repositorioBaseProductiva.establecimientos().reduce((a, e) => a + e.superficieHa, 0);
@@ -88,7 +90,7 @@ export function PantallaInicio() {
                 </button>
               ))}
             </div>
-            <Button asChild size="lg" className="rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90">
+            <Button asChild size="lg" className={botonDestacado}>
               <Link href="/campanias/nueva"><Plus aria-hidden="true" />Nueva campaña</Link>
             </Button>
           </>

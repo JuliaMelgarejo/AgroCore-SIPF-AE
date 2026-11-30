@@ -28,7 +28,7 @@ function Publicar({ editado, alTerminar }: { editado: MiAviso | null; alTerminar
   const { datos, guardar } = useDatos();
   const publicado = editado?.estado === "Publicado" || editado?.estado === "Pausado";
   const [paso, setPaso] = useState(publicado ? 2 : 1);
-  const [establecimientoId, setEstablecimiento] = useState(editado?.establecimientoId ?? datos.establecimientos[0].id);
+  const [establecimientoId, setEstablecimiento] = useState(editado?.establecimientoId ?? datos.establecimientos[0]?.id ?? "");
   const [c, setC] = useState<CondicionesAviso>(editado?.condiciones ?? CONDICIONES_INICIALES);
   const [declaracion, setDeclaracion] = useState(publicado);
   const [error, setError] = useState("");
@@ -48,6 +48,15 @@ function Publicar({ editado, alTerminar }: { editado: MiAviso | null; alTerminar
     else toast.info("Se guardó como borrador: falta la declaración jurada.");
     alTerminar();
   };
+
+  if (datos.establecimientos.length === 0) {
+    return (
+      <Vacio titulo="Primero registrá tu campo" texto="Para publicar un aviso necesitás un establecimiento con sus lotes.">
+        <Button asChild><Link href="/campos">Ir a Campos</Link></Button>
+        <Button variant="outline" onClick={alTerminar}>Volver a mis avisos</Button>
+      </Vacio>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">

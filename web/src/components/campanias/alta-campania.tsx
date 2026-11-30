@@ -95,7 +95,7 @@ export function AltaCampania() {
             {capacidades.gestionaSuscripcion && <Button asChild><Link href="/cuenta">Ver planes</Link></Button>}
             <Button asChild variant="outline"><Link href="/inicio">Volver a mis campañas</Link></Button>
           </Limite>
-        ) : modo === "vacio" ? (
+        ) : modo === "vacio" || agricolas.length === 0 ? (
           <Limite tipo="limite" titulo="Primero registrá tus lotes" texto="Para planificar una campaña, la cuenta tiene que tener lotes agrícolas registrados.">
             <Button asChild><Link href="/campos">Ir a Campos</Link></Button>
           </Limite>

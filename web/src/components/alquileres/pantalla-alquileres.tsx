@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU19 (consultar avisos) y CUU30 (enviar una consulta). RN18: ubicación aproximada hasta la aceptación. */
+import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -74,8 +75,8 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
         texto={`${aviso.superficieUtilHa} ha agrícolas útiles · ${aviso.precio} ${aviso.unidad} ${equivalente(aviso)} · publicado el ${aviso.publicado}`}
         acciones={
           <>
-            <Button asChild variant="outline" className="rounded-full border-superficie/60 bg-bosque/40 text-superficie hover:bg-bosque hover:text-superficie"><Link href={`/alquileres/evaluar?aviso=${aviso.id}`}>Evaluar viabilidad</Link></Button>
-            <Button size="lg" className="rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90" onClick={() => { setError(""); setConsultando(true); }}>
+            <Button asChild variant="outline" className={botonSobreFoto}><Link href={`/alquileres/evaluar?aviso=${aviso.id}`}>Evaluar viabilidad</Link></Button>
+            <Button size="lg" className={botonDestacado} onClick={() => { setError(""); setConsultando(true); }}>
               <MessageSquare aria-hidden="true" />{aviso.consulta ? `Consulta ${aviso.consulta}` : "Consultar"}
             </Button>
           </>
@@ -177,8 +178,8 @@ export function PantallaAlquileres({ avisoInicial }: { avisoInicial?: string }) 
         texto="Buscá un campo, evaluá si conviene y consultá al publicante."
         acciones={
           <>
-            <Button asChild variant="outline" className="rounded-full border-superficie/60 bg-bosque/40 text-superficie hover:bg-bosque hover:text-superficie"><Link href="/avisos">Mis avisos y consultas{pendientes > 0 ? ` (${pendientes})` : ""}</Link></Button>
-            <Button asChild size="lg" className="rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90"><Link href="/avisos?tab=publicar"><Plus aria-hidden="true" />Publicar mi campo</Link></Button>
+            <Button asChild variant="outline" className={botonSobreFoto}><Link href="/avisos">Mis avisos y consultas{pendientes > 0 ? ` (${pendientes})` : ""}</Link></Button>
+            <Button asChild size="lg" className={botonDestacado}><Link href="/avisos?tab=publicar"><Plus aria-hidden="true" />Publicar mi campo</Link></Button>
           </>
         }
       />

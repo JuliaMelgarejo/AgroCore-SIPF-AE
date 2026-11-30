@@ -134,6 +134,8 @@ export default function MapaSatelital({ estilo, alFallar, ...props }: PropsMapa 
     const contornos = repositorioBaseProductiva.establecimientos().filter((e) => establecimiento === "todos" || e.id === establecimiento).flatMap((e) => e.contorno ?? []);
     const puntos: LngLat[] = [...lotes.flatMap(puntosDeLote), ...contornos];
     if (establecimiento === "todos" && verAlquiler) puntos.push(...Object.values(UBICACION_AVISOS).map((a) => a.punto));
+    // Sin campos ni avisos a la vista se mantiene el encuadre inicial.
+    if (puntos.length === 0) return;
     const [so, ne] = limites(puntos);
     const angosto = m.getContainer().clientWidth < 600;
     m.fitBounds(new LngLatBounds(so, ne), {

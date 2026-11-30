@@ -1,6 +1,7 @@
 "use client";
 
 /** Cabecera y pestañas de la campaña: exportar (CUU23), finalizar (CUU36) y eliminar (CUU37). */
+import { botonSobreFoto } from "@/components/comunes/estilos";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -146,7 +147,7 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
     );
   }
 
-  const accion = "rounded-full border-superficie/60 bg-bosque/40 text-superficie hover:bg-bosque hover:text-superficie";
+  const accion = botonSobreFoto;
   const [titulo, resaltado] = c.nombre.endsWith(c.cicloAgricola) ? [c.nombre.slice(0, -c.cicloAgricola.length).trim(), c.cicloAgricola] : [c.nombre, ""];
 
   return (

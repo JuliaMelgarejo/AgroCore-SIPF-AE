@@ -56,7 +56,7 @@ export function PantallaAcceso({ registro }: { registro: boolean }) {
   const entrar = () => {
     if (capacidades.esPersonalInterno) return router.push("/consola");
     // Una cuenta recién creada empieza en Plano y sin registros.
-    if (datos.cuenta.correo !== CUENTA_DEMO.correo) cambiar({ plan: "Plano", rol: "titular", modo: "vacio" });
+    if (datos.cuenta.correo !== CUENTA_DEMO.correo) cambiar({ plan: "Plano", rol: "titular", modo: "normal" });
     router.push("/inicio");
   };
 
@@ -111,7 +111,7 @@ export function PantallaAcceso({ registro }: { registro: boolean }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <section aria-label="AgroCore" className="sobre-oscuro relative isolate flex min-h-52 flex-col justify-between gap-8 overflow-hidden bg-bosque p-5 text-superficie lg:sticky lg:top-0 lg:h-dvh lg:p-12">
-        <Image src="/fotos/trigo-atardecer.jpg" alt="" fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover" />
+        <Image src="/fotos/trigo-atardecer.jpg" alt="" fill preload sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-bosque via-bosque/70 to-bosque/30" />
         <Link href="/" className="flex min-h-11 items-center gap-2.5 self-start text-lg font-bold"><Marca />AgroCore</Link>
         <div>
@@ -153,7 +153,7 @@ export function PantallaAcceso({ registro }: { registro: boolean }) {
                 <Entrada etiqueta="Nombre" autoComplete="given-name" {...campo("nombre")} />
                 <Entrada etiqueta="Apellido" autoComplete="family-name" {...campo("apellido")} />
               </div>
-              <Entrada etiqueta="CUIL o CUIT" inputMode="numeric" placeholder="20-12345678-3" autoComplete="off" {...campo("cuit")} />
+              <Entrada etiqueta="CUIL o CUIT" inputMode="numeric" placeholder="Ej.: 20-12345678-3" autoComplete="off" {...campo("cuit")} />
               <Entrada etiqueta="Correo electrónico" type="email" autoComplete="email" {...campo("correo")} />
               <Entrada etiqueta="Teléfono" type="tel" autoComplete="tel" {...campo("telefono")} />
               <Entrada etiqueta="Contraseña" type="password" autoComplete="new-password" ayuda={AYUDA_CLAVE} {...campo("clave")} />

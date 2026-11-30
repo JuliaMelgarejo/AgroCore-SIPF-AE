@@ -290,7 +290,7 @@ export function PestaniaPredicciones({ campania, editable }: { campania: Campani
           {puedeGenerar && <Button onClick={() => setVentana("nueva")}>Generar predicción</Button>}
         </Vacio>
       ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {planes.map((p) => {
             const lista = propias.filter((x) => x.planificacionId === p.id).sort((a, b) => b.version - a.version);
             return (

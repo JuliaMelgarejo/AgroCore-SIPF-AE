@@ -132,8 +132,8 @@ export function PantallaPrediccionRapida() {
               <Mensaje tono="info">El mapa satelital no está disponible. Escribí las coordenadas del lote.</Mensaje>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Entrada etiqueta="Latitud" inputMode="text" placeholder="-33.0440" {...texto("latitud")} />
-              <Entrada etiqueta="Longitud" inputMode="text" placeholder="-61.1680" {...texto("longitud")} />
+              <Entrada etiqueta="Latitud" inputMode="text" placeholder="Ej.: -33.0440" {...texto("latitud")} />
+              <Entrada etiqueta="Longitud" inputMode="text" placeholder="Ej.: -61.1680" {...texto("longitud")} />
             </div>
             {punto && <p className="text-sm">Suelo en el punto: <strong>Índice de Productividad {indiceDelPunto(lat, lon)}</strong> (cartas del INTA, simulado).</p>}
           </section>

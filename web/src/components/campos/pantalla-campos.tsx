@@ -1,5 +1,6 @@
 "use client";
 
+import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { Cargando, ErrorEstado, Limite, Vacio } from "@/components/comunes/estad
 import { Entrada, Mensaje, Seleccion, tarjetaClase } from "@/components/comunes/formulario";
 import { Insignia } from "@/components/comunes/insignias";
 import { useSesion } from "@/components/comunes/sesion";
-import { estaOfrecido } from "@/components/inicio/modelo";
+import { estaOfrecido, plural } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
 import { HOY_DEMO } from "@/datos/demo";
 import { DIBUJOS_DEMO } from "@/datos/geo-demo";
@@ -109,7 +110,7 @@ function Analisis({ lote, alCerrar }: { lote: Lote; alCerrar: () => void }) {
 export function PantallaCampos() {
   const { datos, guardar } = useDatos();
   const { modo, capacidades, cambiar } = useSesion();
-  const [estId, setEst] = useState(datos.establecimientos[0].id);
+  const [estId, setEst] = useState(datos.establecimientos[0]?.id ?? "");
   const [loteId, setLote] = useState("");
   const [paso, setPaso] = useState<Paso>({ fase: "lista" });
   const [analisis, setAnalisis] = useState(false);
@@ -119,7 +120,8 @@ export function PantallaCampos() {
   const [error, setError] = useState("");
 
   const est = datos.establecimientos.find((e) => e.id === estId) ?? datos.establecimientos[0];
-  const lotes = datos.lotes.filter((l) => l.establecimientoId === est.id);
+  const sinCampos = datos.establecimientos.length === 0;
+  const lotes = datos.lotes.filter((l) => l.establecimientoId === est?.id);
   const lote = lotes.find((l) => l.id === loteId) ?? lotes[0];
   const sau = (id: string) => datos.lotes.filter((l) => l.establecimientoId === id && l.aptitud === "Agrícola").reduce((a, l) => a + l.superficieHa, 0);
   const volver = () => { setPaso({ fase: "lista" }); setError(""); setCobertura(true); setDeclarado(""); };
@@ -129,7 +131,7 @@ export function PantallaCampos() {
     const comun = { alVolver: volver, alConfirmar: (contorno: LngLat[]) => setPaso({ fase: "revision", alta: a, contorno }) };
     if (a.tipo === "establecimiento") {
       const vecinos = servicioRegistrarEstablecimiento.vecinos(datos);
-      return <EditorPoligono {...comun} titulo={`Contorno de «${a.nombre}»`} instruccion="Marcá el contorno sin superponerte con otros establecimientos de tu cuenta." nombreContenedor={null} contenedor={null} vecinos={vecinos} encuadre={[...vecinos[0], ...DIBUJOS_DEMO.establecimiento.valido]} ejemplos={DIBUJOS_DEMO.establecimiento} />;
+      return <EditorPoligono {...comun} titulo={`Contorno de «${a.nombre}»`} instruccion="Marcá el contorno sin superponerte con otros establecimientos de tu cuenta." nombreContenedor={null} contenedor={null} vecinos={vecinos} encuadre={[...(vecinos[0] ?? []), ...DIBUJOS_DEMO.establecimiento.valido]} ejemplos={DIBUJOS_DEMO.establecimiento} />;
     }
     if (a.tipo === "lote") {
       const { contenedor, vecinos } = servicioRegistrarLote.contexto(datos, a.establecimientoId);
@@ -176,11 +178,11 @@ export function PantallaCampos() {
         foto="/fotos/cosecha.jpg"
         titulo="Tus"
         resaltado="campos"
-        texto={`${datos.establecimientos.length} establecimientos · ${numero(datos.establecimientos.reduce((a, e) => a + e.superficieHa, 0))} ha`}
+        texto={sinCampos ? "Registrá tu primer establecimiento y delimitá sus lotes." : `${datos.establecimientos.length === 1 ? "1 establecimiento" : `${datos.establecimientos.length} establecimientos`} · ${numero(datos.establecimientos.reduce((a, e) => a + e.superficieHa, 0))} ha`}
         acciones={
           <>
-            <Button variant="outline" className="rounded-full border-superficie/60 bg-bosque/40 text-superficie hover:bg-bosque hover:text-superficie" onClick={nuevoLote}><Plus aria-hidden="true" />Registrar lote</Button>
-            <Button size="lg" className="rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90" onClick={nuevoEstablecimiento}><Plus aria-hidden="true" />Registrar establecimiento</Button>
+            {!sinCampos && <Button variant="outline" className={botonSobreFoto} onClick={nuevoLote}><Plus aria-hidden="true" />Registrar lote</Button>}
+            <Button size="lg" className={botonDestacado} onClick={nuevoEstablecimiento}><Plus aria-hidden="true" />Registrar establecimiento</Button>
           </>
         }
       />
@@ -207,13 +209,13 @@ export function PantallaCampos() {
 
       {modo === "cargando" && <Cargando texto="Cargando establecimientos…" />}
       {modo === "error" && <ErrorEstado titulo="No pudimos cargar tus campos" texto="Los datos confirmados no se modificaron." alReintentar={() => cambiar({ modo: "normal" })} />}
-      {modo === "vacio" && (
+      {(modo === "vacio" || (modo === "normal" && sinCampos)) && paso.fase !== "revision" && (
         <Vacio Icono={MapPin} titulo="Todavía no registraste establecimientos" texto="Registrá el establecimiento con su nombre y localidad, y dibujá su contorno en el mapa o importalo desde un KML.">
           <Button onClick={nuevoEstablecimiento}>Registrar establecimiento</Button>
         </Vacio>
       )}
 
-      {modo === "normal" && (
+      {modo === "normal" && !sinCampos && (
         <>
           <ul aria-label="Establecimientos" className="grid gap-3 md:grid-cols-3">
             {datos.establecimientos.map((e) => {
@@ -223,7 +225,7 @@ export function PantallaCampos() {
                 <li key={e.id}>
                   <button type="button" aria-pressed={e.id === est.id} onClick={() => { setEst(e.id); setLote(""); setBloqueo(false); }} className={cn("flex size-full cursor-pointer flex-col items-start gap-1.5 rounded-3xl bg-superficie p-5 text-left shadow-md", e.id === est.id && "ring-4 ring-accion")}>
                     <span className="flex w-full items-baseline justify-between gap-2"><span className="text-lg font-semibold text-titulo">{e.nombre}</span><span className="text-2xl font-bold tabular-nums">{e.superficieHa} ha</span></span>
-                    <span className="text-[13px] text-texto-secundario">{e.localidad} · {cantidad} lotes · {sau(e.id)} ha agrícolas útiles</span>
+                    <span className="text-[13px] text-texto-secundario">{e.localidad} · {plural(cantidad, "lote", "lotes")} · {sau(e.id)} ha agrícolas útiles</span>
                     <Insignia tono={ofrecido ? "advertencia" : "exito"}>{ofrecido ? "Ofrecido en alquiler" : cantidad ? "Producción propia" : "Sin lotes"}</Insignia>
                   </button>
                 </li>

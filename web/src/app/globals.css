@@ -140,7 +140,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
@@ -168,12 +168,25 @@
   table {
     font-variant-numeric: tabular-nums;
   }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+  ::placeholder {
+    color: var(--texto-secundario);
+  }
+  input, textarea {
+    caret-color: var(--accion);
+  }
 }
 
+/* Se quitan desplazamientos y zooms, pero los indicadores de carga siguen informando. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.animate-spin, .animate-pulse), *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation-duration: 2s;
   }
 }

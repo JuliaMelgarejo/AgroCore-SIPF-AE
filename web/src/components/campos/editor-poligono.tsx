@@ -29,7 +29,9 @@ export interface PropsEditor {
   alVolver: () => void;
 }
 
-export function EditorPoligono({ titulo, instruccion, nombreContenedor, contenedor, vecinos, encuadre, ejemplos, alConfirmar, alVolver }: PropsEditor) {
+export function EditorPoligono({ titulo, instruccion, nombreContenedor, contenedor, vecinos, encuadre, ejemplos: dibujos, alConfirmar, alVolver }: PropsEditor) {
+  // Los dibujos de ejemplo corresponden a los campos de la demostración: en otros no se ofrecen.
+  const ejemplos = dibujos && validarPoligono(dibujos.valido, contenedor, vecinos).valido ? dibujos : undefined;
   const [puntos, setPuntos] = useState<LngLat[]>([]);
   const [importando, setImportando] = useState(false);
   const [opciones, setOpciones] = useState<ReturnType<typeof poligonosDeKml>>([]);

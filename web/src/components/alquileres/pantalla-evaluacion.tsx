@@ -7,7 +7,7 @@ import { ArrowLeft, LoaderCircle, MapPinned } from "lucide-react";
 import { toast } from "sonner";
 import { EditorPoligono } from "@/components/campos/editor-poligono";
 import { useDatos } from "@/components/comunes/datos";
-import { Confirmacion, Limite } from "@/components/comunes/estados";
+import { Confirmacion, Limite, Vacio } from "@/components/comunes/estados";
 import { Entrada, Mensaje, Seleccion, tarjetaClase } from "@/components/comunes/formulario";
 import { Insignia } from "@/components/comunes/insignias";
 import { useSesion } from "@/components/comunes/sesion";
@@ -48,6 +48,14 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
   const [incorporado, setIncorporado] = useState(false);
   const [error, setError] = useState("");
   const alterar = () => { setFase("datos"); setResultado(null); setError(""); };
+
+  if (avisoId && !publicado && !externo) {
+    return (
+      <Vacio titulo="Este aviso ya no está disponible" texto="Puede haber sido pausado o dado de baja.">
+        <Button asChild><Link href="/alquileres">Ver campos en alquiler</Link></Button>
+      </Vacio>
+    );
+  }
 
   if (dibujando) {
     const vecinos = datos.establecimientos.flatMap((e) => (e.contorno ? [e.contorno] : []));

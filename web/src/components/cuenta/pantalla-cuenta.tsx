@@ -32,14 +32,14 @@ function PestaniaPerfil() {
   ];
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <section aria-labelledby="t-datos" className={cn(tarjetaClase, "flex flex-col gap-3")}>
         <h2 id="t-datos" className="text-xl text-titulo">Datos del usuario</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5">
           {filas.map(([nombre, valor]) => (
             <div key={nombre} className="col-span-2 grid grid-cols-subgrid">
               <dt className="text-texto-secundario">{nombre}</dt>
-              <dd className="break-words">{valor}</dd>
+              <dd className="[overflow-wrap:anywhere]">{valor}</dd>
             </div>
           ))}
         </dl>

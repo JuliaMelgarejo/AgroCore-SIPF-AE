@@ -1,4 +1,5 @@
 /** Landing pública (docs/prototipo/Landing.dc.html). */
+import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -32,8 +33,6 @@ const PASOS = [
 
 const FOTOS_AVISOS = ["/fotos/maiz.jpg", "/fotos/soja.jpg", "/fotos/cosecha.jpg", "/fotos/trigo-atardecer.jpg"];
 const REGISTRO = "/acceso?modo=registro";
-const pildoraClara = "rounded-full border-superficie/60 bg-bosque/40 text-superficie hover:bg-bosque hover:text-superficie";
-const pildoraArena = "rounded-full bg-ambar px-6 font-semibold text-texto hover:bg-ambar/90";
 const tituloSeccion = "text-3xl font-medium leading-tight text-titulo md:text-4xl";
 
 export function Landing() {
@@ -43,16 +42,16 @@ export function Landing() {
       <a href="#que-hace" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-superficie focus:px-4 focus:py-3">Saltar al contenido</a>
 
       <div className="sobre-oscuro relative isolate flex min-h-[92dvh] flex-col overflow-hidden bg-bosque text-superficie">
-        <Image src="/fotos/soja.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-bosque via-bosque/75 to-bosque/20" />
+        <Image src="/fotos/soja.jpg" alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-bosque/80 lg:bg-transparent lg:bg-linear-to-r lg:from-bosque lg:via-bosque/75 lg:to-bosque/20" />
         <header className="mx-auto flex w-full max-w-contenido items-center gap-4 px-4 py-4 md:px-6">
           <span className="flex items-center gap-2.5 text-lg font-bold"><Marca />AgroCore</span>
           <nav aria-label="Secciones" className="mx-auto hidden items-center gap-1 lg:flex">
             {SECCIONES.map((s) => <a key={s.href} href={s.href} className="flex min-h-11 items-center rounded-full px-4 text-sm hover:bg-bosque-suave">{s.texto}</a>)}
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <Button asChild variant="outline" className={cn(pildoraClara, "hidden sm:inline-flex")}><Link href={REGISTRO}>Crear cuenta</Link></Button>
-            <Button asChild className={pildoraArena}><Link href="/acceso">Iniciar sesión</Link></Button>
+            <Button asChild variant="outline" className={cn(botonSobreFoto, "hidden sm:inline-flex")}><Link href={REGISTRO}>Crear cuenta</Link></Button>
+            <Button asChild className={botonDestacado}><Link href="/acceso">Iniciar sesión</Link></Button>
           </div>
         </header>
         <section aria-labelledby="t-portada" className="mx-auto grid w-full max-w-contenido flex-1 items-center gap-10 px-4 pb-12 pt-6 md:px-6 lg:grid-cols-[1.35fr_1fr]">
@@ -62,8 +61,8 @@ export function Landing() {
             </h1>
             <p className="max-w-[54ch] text-lg text-rocio">Rinde y margen probables por lote, escenarios de precio y costo, alertas diarias del clima y el mercado, y campos en alquiler evaluados lote por lote.</p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className={pildoraArena}><Link href={REGISTRO}>Empezar gratis</Link></Button>
-              <Button asChild size="lg" variant="outline" className={pildoraClara}><Link href="/acceso">Ya tengo cuenta</Link></Button>
+              <Button asChild size="lg" className={botonDestacado}><Link href={REGISTRO}>Empezar gratis</Link></Button>
+              <Button asChild size="lg" variant="outline" className={botonSobreFoto}><Link href="/acceso">Ya tengo cuenta</Link></Button>
             </div>
           </div>
           <div className="flex justify-center lg:justify-end"><TarjetasPortada /></div>
@@ -137,7 +136,7 @@ export function Landing() {
                     {RASGOS_PLAN[nombre].map((r) => <li key={r} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ambar" />{r}</li>)}
                   </ul>
                   {/* Todas las cuentas nacen en Plano (CUU02); el plan pago se contrata después (CUU07). */}
-                  <Button asChild variant="outline" className={nombre === "Plano" ? cn(pildoraArena, "border-0") : pildoraClara}><Link href={REGISTRO}>{nombre === "Plano" ? "Empezar gratis" : `Elegir ${nombre}`}</Link></Button>
+                  <Button asChild variant="outline" className={nombre === "Plano" ? cn(botonDestacado, "border-0") : botonSobreFoto}><Link href={REGISTRO}>{nombre === "Plano" ? "Empezar gratis" : `Elegir ${nombre}`}</Link></Button>
                 </li>
               ))}
             </ul>
