@@ -1,8 +1,14 @@
 /** Estado simulado en memoria: reemplaza al servidor y la base de datos. Se pierde al recargar. */
-import type { Ambiente, AnalisisSuelo, Establecimiento, Lote, Aplicacion, Campania, Escenario, Observacion, Planificacion, Prediccion, RecomendacionExterna, Seguimiento } from "@/dominio/tipos";
-import { AMBIENTES_DEMO, ANALISIS_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, APLICACIONES_DEMO, CAMPANIAS_DEMO, ESCENARIOS_DEMO, OBSERVACIONES_DEMO, PLANIFICACIONES_DEMO, PREDICCIONES_DEMO, SEGUIMIENTOS_DEMO } from "./demo";
+import type { AvisoAlquiler, CandidatoAlquiler, ConsultaRecibida, MiAviso, Ambiente, AnalisisSuelo, Establecimiento, Lote, Aplicacion, Campania, Escenario, Observacion, Planificacion, Prediccion, RecomendacionExterna, Seguimiento } from "@/dominio/tipos";
+import { AVISOS_DEMO, CANDIDATOS_DEMO, CONSULTAS_DEMO, MIS_AVISOS_DEMO, AMBIENTES_DEMO, ANALISIS_DEMO, ESTABLECIMIENTOS_DEMO, LOTES_DEMO, APLICACIONES_DEMO, CAMPANIAS_DEMO, ESCENARIOS_DEMO, OBSERVACIONES_DEMO, PLANIFICACIONES_DEMO, PREDICCIONES_DEMO, SEGUIMIENTOS_DEMO } from "./demo";
 
 export interface DatosDemo {
+  avisos: AvisoAlquiler[];
+  misAvisos: MiAviso[];
+  consultas: ConsultaRecibida[];
+  candidatos: CandidatoAlquiler[];
+  /** RN02: el plan Plano tiene una sola predicción rápida. */
+  prediccionRapidaUsada: boolean;
   establecimientos: Establecimiento[];
   lotes: Lote[];
   ambientes: Ambiente[];
@@ -18,6 +24,11 @@ export interface DatosDemo {
 }
 
 export const DATOS_INICIALES: DatosDemo = {
+  avisos: AVISOS_DEMO,
+  misAvisos: MIS_AVISOS_DEMO,
+  consultas: CONSULTAS_DEMO,
+  candidatos: CANDIDATOS_DEMO,
+  prediccionRapidaUsada: false,
   establecimientos: ESTABLECIMIENTOS_DEMO,
   lotes: LOTES_DEMO,
   ambientes: AMBIENTES_DEMO,

@@ -7,7 +7,6 @@ import { tarjetaClase } from "@/components/comunes/formulario";
 import { useSesion } from "@/components/comunes/sesion";
 import { lotePorId, plural, type CampaniaVista } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
-import { CANDIDATOS_DEMO } from "@/datos/catalogo-demo";
 import { numero, usd } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +16,7 @@ export function PestaniaResumen({ campania: c, editable }: { campania: CampaniaV
   const lotes = c.resumen.lotes;
   const ids = new Set(lotes.map((l) => l.planificacion.id));
   const predicciones = datos.predicciones.filter((p) => ids.has(p.planificacionId)).length;
-  const candidatos = CANDIDATOS_DEMO.filter((k) => k.campaniaId === c.id);
+  const candidatos = datos.candidatos.filter((k) => k.campaniaId === c.id);
 
   const todos = (condicion: (l: (typeof lotes)[number]) => boolean) => lotes.length > 0 && lotes.every(condicion);
   const conSupuestos = todos((l) => !!l.planificacion.supuestos);
@@ -102,7 +101,7 @@ export function PestaniaResumen({ campania: c, editable }: { campania: CampaniaV
               <p className="font-semibold">{k.nombre}</p>
               <p className="text-sm">Margen bruto total P50: <strong>{usd(k.margenTotal)}</strong> · {usd(k.margenHa)} por ha útil. Evaluado el {k.fecha}.</p>
               <p className="text-[13px] text-advertencia-texto">{k.lotesEnRiesgo} de {k.lotes} lotes con P10 por debajo del rinde de indiferencia.</p>
-              <Button asChild variant="outline"><Link href="/alquileres">Ver evaluación</Link></Button>
+              <Button asChild variant="outline"><Link href={`/alquileres/evaluar?aviso=${k.avisoId}`}>Ver evaluación</Link></Button>
             </section>
           ))}
         </div>

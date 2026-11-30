@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useState } from "react";
 import { useDatos } from "@/components/comunes/datos";
-import { ALERTAS_DEMO, CICLO_DEMO, CONSULTA_PENDIENTE_DEMO, CUENTA_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import { ALERTAS_DEMO, CICLO_DEMO, CUENTA_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { politicaPlan, type Capacidades, type Cupo } from "@/dominio/politica-plan";
 import type { ModoDatos, NombrePlan, Rol } from "@/dominio/tipos";
 
@@ -51,7 +51,10 @@ export function ProveedorSesion({ children }: { children: React.ReactNode }) {
           destino: `/campanias/${a.campaniaId}/seguimiento`,
         }))
       : [];
-    notificaciones.push({ id: "q1", ...CONSULTA_PENDIENTE_DEMO, tono: "info", destino: "/avisos" });
+    for (const q of datos.consultas.filter((x) => x.estado === "pendiente")) {
+      const aviso = datos.misAvisos.find((a) => a.id === q.avisoId);
+      notificaciones.push({ id: q.id, titulo: `Consulta nueva sobre ${aviso?.titulo.split(" · ")[0] ?? "tu aviso"}`, detalle: `Recibida el ${q.fecha}. Aceptala para compartir los datos de contacto.`, tono: "info", destino: "/avisos?tab=recibidas" });
+    }
 
     return {
       ...estado,

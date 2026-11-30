@@ -159,7 +159,67 @@ export interface FuenteDatos {
   pendiente: boolean;
 }
 
+export interface LoteAviso {
+  nombre: string;
+  superficieHa: number;
+  aptitud: string;
+  antecesor: string;
+  indiceProductividad: number;
+}
+
+export interface MiAviso {
+  id: string;
+  establecimientoId: string | null;
+  titulo: string;
+  estado: "Publicado" | "Pausado" | "Borrador" | "Dado de baja";
+  publicado: string | null;
+  condiciones: CondicionesAviso;
+}
+
+export interface CondicionesAviso {
+  precio: string;
+  unidad: "qq soja/ha" | "USD/ha";
+  formaPago: string;
+  contrato: string;
+  plazoCosechas: string;
+  disponible: string;
+  acceso: string;
+  kmAsfalto: string;
+  infraestructura: string;
+  dobleCultivo: boolean;
+  restricciones: string;
+}
+
+export interface ConsultaRecibida {
+  id: string;
+  avisoId: string;
+  fecha: string;
+  mensaje: string;
+  estado: "pendiente" | "aceptada" | "rechazada";
+  interesado: string;
+}
+
+export interface CandidatoAlquiler {
+  campaniaId: string;
+  avisoId: string;
+  nombre: string;
+  margenTotal: number;
+  margenHa: number;
+  lotesEnRiesgo: number;
+  lotes: number;
+  fecha: string;
+}
+
 export interface AvisoAlquiler {
+  publicado: string;
+  /** RN18: lo único que se muestra antes de aceptar la consulta. */
+  zonaAproximada: string;
+  ubicacionExacta: string;
+  acceso: string;
+  infraestructura: string;
+  lotes: LoteAviso[];
+  consultaEnviada: string | null;
+  contacto: string | null;
   id: string;
   titulo: string;
   zona: string;

@@ -42,10 +42,6 @@ export const REFERENCIAS_PRECIO: Record<Especie, ReferenciaPrecio[]> = {
 
 export const ADVERSIDADES = ["Sequía", "Golpe de calor", "Helada", "Granizo", "Plagas o enfermedades"];
 
-export const CANDIDATOS_DEMO = [
-  { campaniaId: "c1", avisoId: "a1", nombre: "Campo agrícola en Chañar Ladeado", margenTotal: 27698, margenHa: 161, lotesEnRiesgo: 2, lotes: 3, fecha: "21/10/2026" },
-];
-
 /** Versiones de modelo habilitadas (RN20). Ficticias; `null` si no hay una para el ámbito. */
 export const MODELOS: Record<Especie, { version: string; precision: string } | null> = {
   Soja: { version: "Soja · núcleo sur de Santa Fe · v3.2", precision: "84,1 %" },

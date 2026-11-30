@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PantallaPendiente } from "@/components/comunes/pantalla-pendiente";
+import { PantallaMisAvisos } from "@/components/alquileres/pantalla-mis-avisos";
 
 export const metadata: Metadata = { title: "Mis avisos" };
 
-export default function Pagina() {
-  return <PantallaPendiente titulo="Mis avisos" casos="CUU29, CUU39 y CUU40" archivo="MisAvisos.dc.html" />;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const p = await searchParams;
+  return <PantallaMisAvisos key={p.tab ?? "avisos"} pestaniaInicial={p.tab} />;
 }

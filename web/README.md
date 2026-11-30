@@ -17,6 +17,6 @@ El botón «Demo» cambia plan, rol y estado de los datos. En producción solo a
 - `src/datos/`: datos de ejemplo.
 - Tokens de diseño: `src/app/globals.css`.
 
-Hechos: layout, estados comunes, Inicio, hub de campaña completo, Campos con editor de polígonos (RN21, importación KML) y Cultivares. El modelo predictivo, el proceso diario y las fuentes externas son simulados. El resto muestra un marcador «en construcción».
+Hechos: layout, estados comunes, Inicio, hub de campaña completo, Campos con editor de polígonos, Cultivares y alquileres (búsqueda, consultas, evaluación y Mis avisos). El modelo predictivo, el proceso diario, los correos y las fuentes externas son simulados. Faltan landing, acceso, cuenta, predicción rápida y consola.
 
 Para el mapa satelital, creá `.env.local` con `NEXT_PUBLIC_MAPTILER_KEY=` seguido de tu clave de MapTiler. Sin clave se usa un mapa ilustrativo. Fotos y licencias: `public/fotos/CREDITOS.md`.

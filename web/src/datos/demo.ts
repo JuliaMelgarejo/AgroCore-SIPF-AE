@@ -1,5 +1,5 @@
 /** Datos ficticios tomados de docs/prototipo/Main.dc.html. */
-import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo } from "@/dominio/tipos";
+import type { Alerta, AvisoAlquiler, Campania, Establecimiento, FuenteDatos, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler } from "@/dominio/tipos";
 import { CONTORNOS_AMBIENTES, CONTORNOS_ESTABLECIMIENTOS, POLIGONOS_LOTES } from "./geo-demo";
 
 export const HOY_DEMO = "22/10/2026";
@@ -24,10 +24,6 @@ export const ALERTAS_DEMO: Alerta[] = [
   { id: "a3", tipo: "Precio bajo el de indiferencia", campaniaId: "c2", lote: "Norte", detalle: "Maíz pizarra USD 157/t; precio de indiferencia USD 160/t.", fecha: "19/10/2026", grave: false },
 ];
 
-export const CONSULTA_PENDIENTE_DEMO = {
-  titulo: "Consulta nueva sobre tu aviso El Tala",
-  detalle: "Recibida el 20/10/2026. Aceptala para compartir los datos de contacto.",
-};
 
 export const ESTABLECIMIENTOS_DEMO: Establecimiento[] = [
   { id: "e1", contorno: CONTORNOS_ESTABLECIMIENTOS.e1, nombre: "La Esperanza", localidad: "Casilda, Santa Fe", superficieHa: 368 },
@@ -84,14 +80,12 @@ export const FUENTES_DEMO: FuenteDatos[] = [
 export const PRECIO_SOJA_DEMO = 300;
 
 export const AVISOS_DEMO: AvisoAlquiler[] = [
-  { id: "a1", titulo: "Campo agrícola en Chañar Ladeado", zona: "Caseros, Santa Fe", superficieUtilHa: 172, precio: 12, unidad: "qq soja/ha", contrato: "Accidental por cosecha", plazo: "1 cosecha", dobleCultivo: "Sí", disponible: "01/05/2027", consulta: "pendiente" },
-  { id: "a2", titulo: "Lotes agrícolas en Arteaga", zona: "Caseros, Santa Fe", superficieUtilHa: 95, precio: 320, unidad: "USD/ha", contrato: "Accidental por cosecha", plazo: "2 cosechas", dobleCultivo: "No", disponible: "01/11/2026", consulta: null },
-  { id: "a3", titulo: "Fracción en Bigand", zona: "Caseros, Santa Fe", superficieUtilHa: 140, precio: 10, unidad: "qq soja/ha", contrato: "Accidental por cosecha", plazo: "1 cosecha", dobleCultivo: "Sí", disponible: "15/04/2027", consulta: "aceptada" },
-  { id: "a4", titulo: "Campo mixto en Los Molinos", zona: "Caseros, Santa Fe", superficieUtilHa: 160, precio: 11, unidad: "qq soja/ha", contrato: "Arrendamiento", plazo: "3 cosechas", dobleCultivo: "Sí", disponible: "01/06/2027", consulta: null },
+  { publicado: "14/10/2026", zonaAproximada: "Zona rural a unos 6 km de Chañar Ladeado", ubicacionExacta: "Camino rural 14, km 3,2", acceso: "Ripio, 4 km a ruta asfaltada", infraestructura: "Aguada, galpón", lotes: [{ nombre: "A", superficieHa: 64, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 78 }, { nombre: "B", superficieHa: 58, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 74 }, { nombre: "C", superficieHa: 50, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 66 }], consultaEnviada: "21/10/2026", contacto: null, id: "a1", titulo: "Campo agrícola en Chañar Ladeado", zona: "Caseros, Santa Fe", superficieUtilHa: 172, precio: 12, unidad: "qq soja/ha", contrato: "Accidental por cosecha", plazo: "1 cosecha", dobleCultivo: "Sí", disponible: "01/05/2027", consulta: "pendiente" },
+  { publicado: "18/10/2026", zonaAproximada: "Zona rural al norte de Arteaga", ubicacionExacta: "Ruta provincial 92, acceso por camino 7", acceso: "Tierra, 9 km a ruta asfaltada", infraestructura: "Sin mejoras", lotes: [{ nombre: "1", superficieHa: 55, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 70 }, { nombre: "2", superficieHa: 40, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 68 }], consultaEnviada: null, contacto: null, id: "a2", titulo: "Lotes agrícolas en Arteaga", zona: "Caseros, Santa Fe", superficieUtilHa: 95, precio: 320, unidad: "USD/ha", contrato: "Accidental por cosecha", plazo: "2 cosechas", dobleCultivo: "No", disponible: "01/11/2026", consulta: null },
+  { publicado: "02/10/2026", zonaAproximada: "Zona rural al este de Bigand", ubicacionExacta: "Camino a Bombal, km 5", acceso: "Mejorado, 2 km a ruta asfaltada", infraestructura: "Aguada", lotes: [{ nombre: "Norte", superficieHa: 80, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 72 }, { nombre: "Sur", superficieHa: 60, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 69 }], consultaEnviada: "05/10/2026", contacto: "Raúl Benítez · raul.benitez@ejemplo.com · +54 3464 555-0187", id: "a3", titulo: "Fracción en Bigand", zona: "Caseros, Santa Fe", superficieUtilHa: 140, precio: 10, unidad: "qq soja/ha", contrato: "Accidental por cosecha", plazo: "1 cosecha", dobleCultivo: "Sí", disponible: "15/04/2027", consulta: "aceptada" },
+  { publicado: "09/10/2026", zonaAproximada: "Zona rural al sur de Los Molinos", ubicacionExacta: "Camino vecinal 3, km 1,5", acceso: "Ripio, 6 km a ruta asfaltada", infraestructura: "Casa, galpón, manga", lotes: [{ nombre: "1", superficieHa: 70, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 71 }, { nombre: "2", superficieHa: 90, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 73 }], consultaEnviada: null, contacto: null, id: "a4", titulo: "Campo mixto en Los Molinos", zona: "Caseros, Santa Fe", superficieUtilHa: 160, precio: 11, unidad: "qq soja/ha", contrato: "Arrendamiento", plazo: "3 cosechas", dobleCultivo: "Sí", disponible: "01/06/2027", consulta: null },
 ];
 
-/** Establecimiento propio con un aviso publicado. */
-export const ESTABLECIMIENTO_OFRECIDO_DEMO = "e3";
 
 export const ESCENARIOS_DEMO: Escenario[] = [
   { id: "es1", campaniaId: "c1", prediccionId: "pr1", nombre: "Precio bajo", cambios: { precio: 270 } },
@@ -117,4 +111,18 @@ export const AMBIENTES_DEMO: Ambiente[] = [
 
 export const ANALISIS_DEMO: AnalisisSuelo[] = [
   { loteId: "l1", fecha: "15/08/2026", laboratorio: "Laboratorio de ejemplo", horizontes: [{ profundidad: "0-20", ph: 6.1, materiaOrganica: 3.4, fosforo: null }, { profundidad: "20-40", ph: 6.4, materiaOrganica: 2.1, fosforo: null }] },
+];
+
+export const MIS_AVISOS_DEMO: MiAviso[] = [
+  { id: "m1", establecimientoId: "e3", titulo: "El Tala · 170 ha agrícolas", estado: "Publicado", publicado: "10/10/2026", condiciones: { precio: "11", unidad: "qq soja/ha", formaPago: "50 % a la firma y 50 % a cosecha", contrato: "Accidental por cosecha", plazoCosechas: "1", disponible: "2027-05-01", acceso: "Ripio", kmAsfalto: "5", infraestructura: "Aguada", dobleCultivo: true, restricciones: "" } },
+  { id: "m2", establecimientoId: null, titulo: "La Querencia · 90 ha", estado: "Borrador", publicado: null, condiciones: { precio: "300", unidad: "USD/ha", formaPago: "50 % a la firma y 50 % a cosecha", contrato: "Accidental por cosecha", plazoCosechas: "1", disponible: "2027-06-01", acceso: "Ripio", kmAsfalto: "5", infraestructura: "Aguada", dobleCultivo: true, restricciones: "" } },
+];
+
+export const CONSULTAS_DEMO: ConsultaRecibida[] = [
+  { id: "q1", avisoId: "m1", fecha: "20/10/2026", mensaje: "¿Admiten doble cultivo trigo y soja de segunda? Me interesa para la campaña 2027/28.", estado: "pendiente", interesado: "Pablo Ríos · pablo.rios@ejemplo.com · +54 341 555-0170" },
+  { id: "q2", avisoId: "m1", fecha: "12/10/2026", mensaje: "Quisiera coordinar una visita al campo.", estado: "aceptada", interesado: "Laura Quiroga · laura.quiroga@ejemplo.com · +54 3465 555-0123" },
+];
+
+export const CANDIDATOS_DEMO: CandidatoAlquiler[] = [
+  { campaniaId: "c1", avisoId: "a1", nombre: "Campo agrícola en Chañar Ladeado", margenTotal: 27698, margenHa: 161, lotesEnRiesgo: 2, lotes: 3, fecha: "21/10/2026" },
 ];

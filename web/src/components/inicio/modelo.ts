@@ -1,7 +1,7 @@
 import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 /** Lo que Inicio necesita saber de campañas, lotes y alertas. Solo presentación: las reglas vienen del dominio. */
 import type { DatosDemo } from "@/datos/estado";
-import { ALERTAS_DEMO, CICLO_DEMO, ESTABLECIMIENTO_OFRECIDO_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
+import { ALERTAS_DEMO, CICLO_DEMO, PLANIFICACIONES_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { politicaPlan, type CampaniaConPlan, type Capacidades } from "@/dominio/politica-plan";
 import type { Alerta } from "@/dominio/tipos";
 import { servicioConsultarResultados, type ResumenCampania } from "@/servicios/consultar-resultados";
@@ -21,7 +21,7 @@ const COLORES: Record<string, string> = {
 
 export const lotePorId = (id: string) => repositorioBaseProductiva.lote(id);
 export const establecimientoPorId = (id: string) => repositorioBaseProductiva.establecimiento(id);
-export const estaOfrecido = (loteId: string) => lotePorId(loteId).establecimientoId === ESTABLECIMIENTO_OFRECIDO_DEMO;
+export const estaOfrecido = (loteId: string) => repositorioBaseProductiva.tieneAvisoPublicado(lotePorId(loteId).establecimientoId);
 
 export function armarCampanias(capacidades: Capacidades, datos: DatosDemo): CampaniaVista[] {
   return politicaPlan.aplicarCupo(datos.campanias, capacidades.plan.nombre, PRIORIDAD_CUPO_DEMO).map((c, i) => ({

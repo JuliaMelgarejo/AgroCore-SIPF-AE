@@ -7,7 +7,7 @@ import { InsigniaCampania, Insignia } from "@/components/comunes/insignias";
 import { Limite } from "@/components/comunes/estados";
 import { Button } from "@/components/ui/button";
 import { useDatos } from "@/components/comunes/datos";
-import { AVISOS_DEMO, CICLO_DEMO, PRECIO_SOJA_DEMO } from "@/datos/demo";
+import { CICLO_DEMO, PRECIO_SOJA_DEMO } from "@/datos/demo";
 import { numero, quintalesAUsd, usd } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
 import { campaniasDeLote, establecimientoPorId, estaOfrecido, lotePorId, proximoPaso, type CampaniaVista, type Seleccion } from "./modelo";
@@ -235,11 +235,13 @@ const EstadoConsulta = ({ consulta }: { consulta: "pendiente" | "aceptada" }) =>
 );
 
 export function CapaAlquileres({ alElegir }: { alElegir: Elegir }) {
+  const { datos } = useDatos();
+  const pendientes = datos.consultas.filter((q) => q.estado === "pendiente").length;
   return (
     <section aria-labelledby="t-alquileres" className={cn(tarjeta, "flex flex-col gap-2.5 p-4")}>
       <h2 id="t-alquileres" className="text-base text-titulo">Campos en alquiler en la zona</h2>
       <ul className="flex flex-col gap-3">
-        {AVISOS_DEMO.map((a, i) => (
+        {datos.avisos.map((a, i) => (
           <li key={a.id}>
             <button type="button" onClick={() => alElegir({ tipo: "aviso", id: a.id })} className="group relative isolate flex min-h-40 w-full cursor-pointer flex-col justify-end overflow-hidden rounded-2xl bg-bosque p-3.5 text-left text-superficie">
               <Image src={["/fotos/soja.jpg", "/fotos/maiz.jpg", "/fotos/cosecha.jpg", "/fotos/trigo-atardecer.jpg"][i % 4]} alt="" fill sizes="360px" className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -256,16 +258,17 @@ export function CapaAlquileres({ alElegir }: { alElegir: Elegir }) {
       </ul>
       <p className="text-xs text-texto-secundario">Fotos ilustrativas.</p>
       <div className="flex flex-wrap gap-2">
-        <Button asChild><Link href="/avisos"><Plus aria-hidden="true" />Publicar mi campo</Link></Button>
+        <Button asChild><Link href="/avisos?tab=publicar"><Plus aria-hidden="true" />Publicar mi campo</Link></Button>
         <Button asChild variant="outline"><Link href="/alquileres"><Search aria-hidden="true" />Buscar con filtros</Link></Button>
-        <Button asChild variant="link"><Link href="/avisos">Mis avisos y consultas (1)</Link></Button>
+        <Button asChild variant="link"><Link href="/avisos">Mis avisos y consultas{pendientes > 0 ? ` (${pendientes})` : ""}</Link></Button>
       </div>
     </section>
   );
 }
 
 export function FichaAviso({ avisoId, alVolver }: { avisoId: string; alVolver: () => void }) {
-  const a = AVISOS_DEMO.find((x) => x.id === avisoId)!;
+  const { datos } = useDatos();
+  const a = datos.avisos.find((x) => x.id === avisoId)!;
   return (
     <div className={cn(tarjeta, "flex flex-col gap-4 p-4")}>
       <Volver texto="Volver" alVolver={alVolver} />
@@ -283,8 +286,8 @@ export function FichaAviso({ avisoId, alVolver }: { avisoId: string; alVolver: (
         { dato: "Tu consulta", valor: a.consulta === "aceptada" ? "Aceptada: ya ves el contacto" : a.consulta === "pendiente" ? "Pendiente de respuesta" : "Sin consulta" },
       ]} />
       <div className="flex flex-wrap gap-2">
-        <Button asChild><Link href="/alquileres">Ver aviso completo</Link></Button>
-        <Button asChild variant="outline"><Link href="/alquileres">Evaluar viabilidad</Link></Button>
+        <Button asChild><Link href={`/alquileres?aviso=${a.id}`}>Ver aviso completo</Link></Button>
+        <Button asChild variant="outline"><Link href={`/alquileres/evaluar?aviso=${a.id}`}>Evaluar viabilidad</Link></Button>
       </div>
     </div>
   );

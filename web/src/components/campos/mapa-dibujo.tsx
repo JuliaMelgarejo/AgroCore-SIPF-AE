@@ -16,6 +16,8 @@ export interface PropsDibujo {
   valido: boolean;
   conError: number[];
   alAgregar: (p: LngLat) => void;
+  /** Nombre accesible cuando el mapa es solo de consulta. */
+  etiqueta?: string;
 }
 
 const token = (nombre: string) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
@@ -59,7 +61,7 @@ export default function MapaDibujo({ estilo, alFallar, ...props }: PropsDibujo &
       m.addLayer({ id: "dibujo", type: "fill", source: "dibujo", paint: { "fill-color": token("--ambar"), "fill-opacity": 0.4 } });
       m.addLayer({ id: "dibujo-borde", type: "line", source: "dibujo", paint: { "line-color": token("--ambar"), "line-width": 3 } });
       m.on("click", (e) => ultimas.current.alAgregar([e.lngLat.lng, e.lngLat.lat]));
-      m.getCanvas().style.cursor = "crosshair";
+      if (!ultimas.current.etiqueta) m.getCanvas().style.cursor = "crosshair";
       setListo(true);
     });
     m.on("error", () => {
@@ -96,7 +98,7 @@ export default function MapaDibujo({ estilo, alFallar, ...props }: PropsDibujo &
 
   return (
     <div className="absolute inset-0">
-      <div ref={contenedorDom} className="size-full" role="region" aria-label="Mapa satelital: tocá para agregar vértices del polígono" />
+      <div ref={contenedorDom} className="size-full" role="region" aria-label={props.etiqueta ?? "Mapa satelital: tocá para agregar vértices del polígono"} />
       {!listo && <p role="status" className="absolute inset-0 flex items-center justify-center bg-bosque text-superficie">Cargando el mapa satelital…</p>}
     </div>
   );
