@@ -211,7 +211,7 @@ export function PantallaMisAvisos({ pestaniaInicial }: { pestaniaInicial?: strin
                   {a.consulta === "aceptada" && <span className="text-sm">Contacto: {a.contacto} · {a.ubicacionExacta}</span>}
                   <Insignia tono={a.consulta === "aceptada" ? "exito" : "advertencia"}>{a.consulta === "aceptada" ? "Aceptada" : "Pendiente"}</Insignia>
                 </div>
-                <Button asChild variant="outline"><Link href={`/alquileres?aviso=${a.id}`}>Ver aviso</Link></Button>
+                <Button asChild variant="outline"><Link href={`/alquileres/${a.id}`}>Ver aviso</Link></Button>
               </li>
             ))}
           </ul>

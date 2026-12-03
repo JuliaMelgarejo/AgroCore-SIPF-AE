@@ -21,6 +21,7 @@ import { numero } from "@/dominio/calculos";
 import { aIso } from "@/dominio/fechas";
 import { areaHa, type LngLat } from "@/dominio/poligono";
 import type { Lote } from "@/dominio/tipos";
+import { tiene } from "@/dominio/perfil-uso";
 import { cn } from "@/lib/utils";
 import { servicioDefinirAmbientes, servicioRegistrarAnalisisSuelo, servicioRegistrarEstablecimiento, servicioRegistrarLote, type DatosLote, type FormularioHorizonte } from "@/servicios/base-productiva";
 import { EditorPoligono } from "./editor-poligono";
@@ -187,6 +188,12 @@ export function PantallaCampos() {
         }
       />
 
+      {tiene(datos.perfilUso, "alquilaFuera") && paso.fase === "lista" && (
+        <section aria-label="Campos alquilados por fuera de AgroCore" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-info-fondo px-4 py-3 text-info-texto">
+          <p className="min-w-0 flex-1 basis-64 text-sm">¿Te ofrecieron un campo por fuera de AgroCore? Delimitalo y evaluá si te conviene; si lo alquilás, pasa a tu cuenta.</p>
+          <Button asChild variant="outline"><Link href="/alquileres/evaluar">Evaluar un campo ofrecido</Link></Button>
+        </section>
+      )}
       {!capacidades.gestionaCampanias && <Mensaje tono="info">En el plan Plano, los establecimientos y lotes se registran para publicar avisos de alquiler. Ambientes y análisis de suelo están en los planes pagos.</Mensaje>}
 
       {paso.fase === "revision" && (

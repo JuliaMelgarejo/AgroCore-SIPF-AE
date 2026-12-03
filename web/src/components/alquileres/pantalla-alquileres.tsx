@@ -6,7 +6,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, MessageSquare, Plus, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, Calculator, MessageSquare, Plus, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { proveedorMapas } from "@/adaptadores/proveedor-mapas";
 import { Ventana } from "@/components/campanias/comunes";
@@ -52,8 +52,10 @@ function Zona({ aviso }: { aviso: AvisoAlquiler }) {
   return <MapaDibujo estilo={estilo} alFallar={() => setFallo(true)} puntos={[]} contenedor={zona} vecinos={[]} encuadre={zona} valido conError={[]} alAgregar={() => {}} etiqueta={aceptada ? "Mapa con la ubicación compartida del campo" : "Mapa con la zona aproximada del campo"} />;
 }
 
-function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => void }) {
+function Detalle({ aviso }: { aviso: AvisoAlquiler }) {
   const { datos, guardar } = useDatos();
+  const { capacidades } = useSesion();
+  const esPlano = capacidades.tienePrediccionRapida;
   const [consultando, setConsultando] = useState(false);
   const [mensaje, setMensaje] = useState("Hola, me interesa el campo para la campaña 2027/28. ¿Podemos coordinar una visita?");
   const [consiente, setConsiente] = useState(false);
@@ -68,15 +70,14 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
   return (
     <div className="flex flex-col gap-5">
       <EncabezadoFoto
-        volver={<button type="button" onClick={alVolver} className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-bosque/60 px-4 text-sm font-medium hover:bg-bosque"><ArrowLeft aria-hidden="true" className="size-4" />Avisos</button>}
+        volver={<Link href="/alquileres" className="flex min-h-11 items-center gap-1.5 rounded-full bg-bosque/60 px-4 text-sm font-medium hover:bg-bosque"><ArrowLeft aria-hidden="true" className="size-4" />Campos en alquiler</Link>}
         foto={fotoDeAviso(aviso.id)}
         titulo={aviso.titulo}
         resaltado=""
         texto={`${aviso.superficieUtilHa} ha agrícolas útiles · ${aviso.precio} ${aviso.unidad} ${equivalente(aviso)} · publicado el ${aviso.publicado}`}
         acciones={
           <>
-            <Button asChild variant="outline" className={botonSobreFoto}><Link href={`/alquileres/evaluar?aviso=${aviso.id}`}>Evaluar viabilidad</Link></Button>
-            <Button size="lg" className={botonDestacado} onClick={() => { setError(""); setConsultando(true); }}>
+            <Button variant="outline" className={botonSobreFoto} onClick={() => { setError(""); setConsultando(true); }}>
               <MessageSquare aria-hidden="true" />{aviso.consulta ? `Consulta ${aviso.consulta}` : "Consultar"}
             </Button>
           </>
@@ -84,6 +85,18 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
       >
         <Insignia tono="info">Foto ilustrativa</Insignia>
       </EncabezadoFoto>
+
+      {/* CUU20: la evaluación es la acción principal del aviso. En Plano consume la predicción rápida (RN25). */}
+      <section aria-labelledby="t-evaluar" className="sobre-oscuro flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-bosque p-5 text-superficie shadow-md md:p-6">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 id="t-evaluar" className="text-xl text-ambar">¿Te conviene este campo?</h2>
+          <p className="text-rocio">
+            Calculamos el rinde probable y el margen de cada lote con el alquiler pedido y tus costos.
+            {esPlano && (datos.prediccionRapidaUsada ? " Ya usaste tu predicción rápida: con un plan pago podés evaluar todos los campos." : " En el plan Plano usa tu única predicción rápida.")}
+          </p>
+        </div>
+        <Button asChild size="lg" className={botonDestacado}><Link href={`/alquileres/evaluar?aviso=${aviso.id}`}><Calculator aria-hidden="true" />Evaluar con una predicción</Link></Button>
+      </section>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <section aria-labelledby="t-ubicacion" className={cn(tarjetaClase, "flex flex-col gap-3")}>
@@ -106,6 +119,7 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
 
       <section aria-labelledby="t-loteo" className={cn(tarjetaClase, "flex flex-col gap-3")}>
         <h2 id="t-loteo" className="text-xl text-titulo">Loteo</h2>
+        {aviso.lotes.length === 1 && <Mensaje tono="info">Se publicó sin lotear, como un solo lote. Al evaluarlo te proponemos lotes estimados con el suelo de cada parte.</Mensaje>}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {aviso.lotes.map((l) => (
             <li key={l.nombre} className="rounded-2xl bg-superficie-hundida p-4">
@@ -149,14 +163,25 @@ function Detalle({ aviso, alVolver }: { aviso: AvisoAlquiler; alVolver: () => vo
   );
 }
 
-export function PantallaAlquileres({ avisoInicial }: { avisoInicial?: string }) {
+/** Página propia de cada aviso. */
+export function PantallaAviso({ avisoId }: { avisoId: string }) {
+  const { datos } = useDatos();
+  const aviso = datos.avisos.find((a) => a.id === avisoId);
+  if (!aviso) {
+    return (
+      <Vacio titulo="Este aviso ya no está disponible" texto="Puede haber sido pausado o dado de baja.">
+        <Button asChild><Link href="/alquileres">Ver campos en alquiler</Link></Button>
+      </Vacio>
+    );
+  }
+  return <Detalle aviso={aviso} />;
+}
+
+export function PantallaAlquileres() {
   const { datos } = useDatos();
   const { modo, cambiar } = useSesion();
-  const [elegido, setElegido] = useState(avisoInicial ?? "");
   const [filtros, setFiltros] = useState<Filtros>(SIN_FILTROS);
   const [borrador, setBorrador] = useState<Filtros | null>(null);
-  const aviso = datos.avisos.find((a) => a.id === elegido);
-  if (aviso) return <Detalle aviso={aviso} alVolver={() => { setElegido(""); window.scrollTo({ top: 0 }); }} />;
 
   const lista = servicioConsultarAvisos.buscar(datos.avisos, filtros, PRECIO_SOJA_DEMO);
   const pendientes = datos.consultas.filter((q) => q.estado === "pendiente").length;
@@ -214,7 +239,7 @@ export function PantallaAlquileres({ avisoInicial }: { avisoInicial?: string }) 
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {lista.map((a) => (
                 <li key={a.id}>
-                  <button type="button" onClick={() => { setElegido(a.id); window.scrollTo({ top: 0 }); }} className="group relative isolate flex h-80 w-full cursor-pointer flex-col justify-end overflow-hidden rounded-3xl bg-bosque p-5 text-left text-superficie shadow-md hover:shadow-xl">
+                  <Link href={`/alquileres/${a.id}`} className="group relative isolate flex h-80 w-full flex-col justify-end overflow-hidden rounded-3xl bg-bosque p-5 text-left text-superficie shadow-md hover:shadow-xl">
                     <Image src={fotoDeAviso(a.id)} alt="" fill sizes="(min-width: 1280px) 400px, 50vw" className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />
                     <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-bosque via-bosque/80 to-bosque/0" />
                     {a.consulta && <span className="absolute right-4 top-4"><EstadoConsulta consulta={a.consulta} /></span>}
@@ -223,7 +248,7 @@ export function PantallaAlquileres({ avisoInicial }: { avisoInicial?: string }) 
                     <span className="mt-2 text-2xl font-bold text-ambar">{a.precio} {a.unidad}</span>
                     <span className="text-sm">{equivalente(a)}{equivalente(a) && " · "}{a.superficieUtilHa} ha útiles</span>
                     <span className="text-[13px] text-rocio">{a.contrato} · disponible {a.disponible}</span>
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>

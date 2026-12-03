@@ -7,7 +7,10 @@ import { useDatos } from "@/components/comunes/datos";
 import { EncabezadoFoto } from "@/components/comunes/encabezado-foto";
 import { Cargando, ErrorEstado, Limite } from "@/components/comunes/estados";
 import { tarjetaClase } from "@/components/comunes/formulario";
+import { SelectorIntereses } from "@/components/comunes/perfil-uso";
 import { useSesion } from "@/components/comunes/sesion";
+import { toast } from "sonner";
+import { servicioDefinirPerfilUso } from "@/servicios/cuenta";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PestaniaApi, PestaniaMiembros } from "./empresarial";
@@ -21,7 +24,9 @@ const PESTANIAS = [
 ];
 
 function PestaniaPerfil() {
-  const { datos } = useDatos();
+  const { datos, guardar } = useDatos();
+  const [intereses, setIntereses] = useState(datos.perfilUso.intereses);
+  const sinCambios = [...intereses].sort().join() === [...datos.perfilUso.intereses].sort().join();
   const { capacidades, rol, usuario, plan } = useSesion();
   const miembro = rol === "miembro";
   const filas = [
@@ -44,7 +49,15 @@ function PestaniaPerfil() {
           ))}
         </dl>
       </section>
-      <div className="flex flex-col gap-5">
+      <section aria-labelledby="t-uso" className={cn(tarjetaClase, "flex flex-col gap-3 lg:col-span-2 lg:row-start-2")}>
+        <div>
+          <h2 id="t-uso" className="text-xl text-titulo">Cómo trabajás la tierra</h2>
+          <p className="text-sm text-texto-secundario">Solo cambia lo que te mostramos primero. Siempre podés usar todas las secciones.</p>
+        </div>
+        <SelectorIntereses elegidos={intereses} alCambiar={setIntereses} />
+        <Button className="self-start" disabled={sinCambios && datos.perfilUso.respondido} onClick={() => { guardar(servicioDefinirPerfilUso.guardar(datos, intereses)); toast.success("Perfil de uso guardado."); }}>Guardar</Button>
+      </section>
+      <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-1">
         <section aria-labelledby="t-sesion" className={cn(tarjetaClase, "flex flex-col items-start gap-3")}>
           <h2 id="t-sesion" className="text-xl text-titulo">Sesión</h2>
           <p>Sesión activa en este dispositivo desde hoy a las 08:12. Cada usuario puede tener una sola sesión a la vez.</p>

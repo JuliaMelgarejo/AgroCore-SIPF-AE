@@ -16,6 +16,10 @@ export interface PropsDibujo {
   valido: boolean;
   conError: number[];
   alAgregar: (p: LngLat) => void;
+  /** Rótulos sobre el mapa, por ejemplo el nombre de cada lote sugerido. */
+  rotulos?: { punto: LngLat; texto: string }[];
+  /** «sugerencia»: los vecinos se dibujan claros para que se vea la imagen satelital debajo. */
+  vecinosComo?: "registrados" | "sugerencia";
   /** Nombre accesible cuando el mapa es solo de consulta. */
   etiqueta?: string;
 }
@@ -33,6 +37,7 @@ export default function MapaDibujo({ estilo, alFallar, ...props }: PropsDibujo &
   const contenedorDom = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLibre | null>(null);
   const marcas = useRef<Marker[]>([]);
+  const carteles = useRef<Marker[]>([]);
   const ultimas = useRef(props);
   const fallar = useRef(alFallar);
   const [listo, setListo] = useState(false);
@@ -51,10 +56,11 @@ export default function MapaDibujo({ estilo, alFallar, ...props }: PropsDibujo &
     m.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
     m.on("load", () => {
       cargado = true;
-      const { contenedor, vecinos, puntos } = ultimas.current;
+      const { contenedor, vecinos, puntos, vecinosComo } = ultimas.current;
+      const sugerencia = vecinosComo === "sugerencia";
       m.addSource("vecinos", { type: "geojson", data: coleccion(vecinos.map(poligono)) });
-      m.addLayer({ id: "vecinos", type: "fill", source: "vecinos", paint: { "fill-color": token("--bosque"), "fill-opacity": 0.65 } });
-      m.addLayer({ id: "vecinos-borde", type: "line", source: "vecinos", paint: { "line-color": token("--superficie"), "line-width": 1 } });
+      m.addLayer({ id: "vecinos", type: "fill", source: "vecinos", paint: { "fill-color": token(sugerencia ? "--ambar" : "--bosque"), "fill-opacity": sugerencia ? 0.18 : 0.65 } });
+      m.addLayer({ id: "vecinos-borde", type: "line", source: "vecinos", paint: { "line-color": token(sugerencia ? "--ambar" : "--superficie"), "line-width": sugerencia ? 2.5 : 1 } });
       m.addSource("contenedor", { type: "geojson", data: coleccion(contenedor ? [poligono(contenedor)] : []) });
       m.addLayer({ id: "contenedor", type: "line", source: "contenedor", paint: { "line-color": token("--superficie"), "line-width": 3, "line-dasharray": [2, 2] } });
       m.addSource("dibujo", { type: "geojson", data: datosDibujo(puntos) });
@@ -95,6 +101,21 @@ export default function MapaDibujo({ estilo, alFallar, ...props }: PropsDibujo &
       return new Marker({ element: el }).setLngLat(p).addTo(m);
     });
   }, [puntos, valido, conError, listo]);
+
+  const { rotulos } = props;
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo) return;
+    carteles.current.forEach((x) => x.remove());
+    carteles.current = (rotulos ?? []).map(({ punto, texto }) => {
+      const el = document.createElement("span");
+      el.className = "rounded-full bg-superficie px-2.5 py-1 text-sm font-bold text-texto shadow-md";
+      el.textContent = texto;
+      el.setAttribute("aria-hidden", "true");
+      el.style.pointerEvents = "none";
+      return new Marker({ element: el }).setLngLat(punto).addTo(m);
+    });
+  }, [rotulos, listo]);
 
   return (
     <div className="absolute inset-0">

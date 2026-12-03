@@ -8,7 +8,8 @@ import { Marca } from "@/components/comunes/marca";
 import { useSesion } from "@/components/comunes/sesion";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { CAMPOS, CUENTA, CULTIVARES, estaActivo, INICIO, RAPIDA } from "./navegacion";
+import { useDatos } from "@/components/comunes/datos";
+import { estaActivo, pestaniasMoviles } from "./navegacion";
 import { Notificaciones } from "./notificaciones";
 
 export function EncabezadoMovil() {
@@ -35,12 +36,13 @@ export function PestaniasMoviles() {
   const ruta = usePathname();
   const { capacidades } = useSesion();
   const [abierto, setAbierto] = useState(false);
-  const enMas = [CUENTA, ...(capacidades.tienePrediccionRapida ? [RAPIDA] : [])];
+  const { datos } = useDatos();
+  const { visibles, enMas } = pestaniasMoviles(datos.perfilUso, capacidades.tienePrediccionRapida);
 
   return (
     <nav aria-label="Navegación principal" className="sobre-oscuro fixed inset-x-0 bottom-0 z-30 bg-bosque px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
       <ul className="grid grid-cols-4 gap-1">
-        {[INICIO, CAMPOS, CULTIVARES].map((d) => {
+        {visibles.map((d) => {
           const activo = estaActivo(ruta, d);
           return (
             <li key={d.href}>
@@ -60,7 +62,7 @@ export function PestaniasMoviles() {
             <SheetContent side="bottom" className="gap-2 rounded-t-2xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               <SheetHeader className="px-0">
                 <SheetTitle className="text-lg">Más</SheetTitle>
-                <SheetDescription className="sr-only">Cuenta, predicción rápida y sesión</SheetDescription>
+                <SheetDescription className="sr-only">Otras secciones y la sesión</SheetDescription>
               </SheetHeader>
               {enMas.map((d) => (
                 <Link key={d.href} href={d.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center gap-3 rounded-lg bg-fondo px-3">

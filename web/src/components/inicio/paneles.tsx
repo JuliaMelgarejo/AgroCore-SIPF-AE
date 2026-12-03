@@ -286,8 +286,8 @@ export function FichaAviso({ avisoId, alVolver }: { avisoId: string; alVolver: (
         { dato: "Tu consulta", valor: a.consulta === "aceptada" ? "Aceptada: ya ves el contacto" : a.consulta === "pendiente" ? "Pendiente de respuesta" : "Sin consulta" },
       ]} />
       <div className="flex flex-wrap gap-2">
-        <Button asChild><Link href={`/alquileres?aviso=${a.id}`}>Ver aviso completo</Link></Button>
-        <Button asChild variant="outline"><Link href={`/alquileres/evaluar?aviso=${a.id}`}>Evaluar viabilidad</Link></Button>
+        <Button asChild><Link href={`/alquileres/evaluar?aviso=${a.id}`}>Evaluar con una predicción</Link></Button>
+        <Button asChild variant="outline"><Link href={`/alquileres/${a.id}`}>Ver aviso completo</Link></Button>
       </div>
     </div>
   );

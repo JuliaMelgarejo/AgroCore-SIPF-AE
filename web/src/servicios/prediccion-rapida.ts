@@ -1,4 +1,5 @@
 /** CUU28: una predicción sin guardar para el plan Plano (RN02). El modelo y el suelo son simulados. */
+import { proveedorCartasSuelo } from "@/adaptadores/proveedor-cartas-suelo";
 import type { Especie } from "@/datos/catalogo-demo";
 import type { DatosDemo } from "@/datos/estado";
 import { margenBruto, rindeIndiferencia } from "@/dominio/calculos";
@@ -23,12 +24,8 @@ export interface ResultadoRapida {
 const numero = (t: string) => (t.trim() === "" ? NaN : Number(t.replace(",", ".")));
 const a50 = (v: number) => Math.round(v / 50) * 50;
 
-/** TODO(CUU28): el índice sale de las cartas del INTA para el punto; la demostración lo deriva de las coordenadas. */
-export function indiceDelPunto(latitud: number, longitud: number) {
-  const x = (longitud + 61.26) / 0.2;
-  const y = (-32.98 - latitud) / 0.12;
-  return Math.round(Math.min(95, Math.max(40, 62 + (1 - y) * 10 + x * 4)));
-}
+/** CUU28: índice de las cartas del INTA para el punto marcado. */
+export const indiceDelPunto = (latitud: number, longitud: number) => proveedorCartasSuelo.indiceEnPunto(longitud, latitud) ?? 0;
 
 function rindesDemo(especie: Especie, ip: number): [number, number, number] {
   if (especie === "Maíz") { const p = a50(4000 + 60 * ip); return [p - 1300, p, p + 1200]; }

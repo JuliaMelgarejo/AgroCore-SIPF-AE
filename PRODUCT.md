@@ -12,7 +12,7 @@ Next.js + TypeScript + Tailwind CSS 4, con shadcn/ui, Lucide React y Motion. La 
 
 ## Users
 
-Productor agrícola que planifica campañas en la computadora y hace el seguimiento desde el celular en el campo: las dos situaciones pesan igual. En el plan Empresarial se suman miembros de la cuenta. Hay dos roles internos: administrador de datos y responsable de modelos.
+Productor agrícola que planifica campañas en la computadora y hace el seguimiento desde el celular en el campo: las dos situaciones pesan igual. Hay propietarios, productores que alquilan por fuera de la app y productores que buscan o ofrecen campos en el mercado de alquileres; un mismo productor puede ser varios a la vez. En el plan Empresarial se suman miembros de la cuenta. Hay dos roles internos: administrador de datos y responsable de modelos.
 
 ## Product Purpose
 

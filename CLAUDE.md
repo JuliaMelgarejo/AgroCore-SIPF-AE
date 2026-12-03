@@ -78,10 +78,11 @@ El sistema completo está en `DESIGN.md`. Los valores viven en `web/src/app/glob
 ## Navegación
 
 - **Pública:** Landing → Acceso (ingresar, crear cuenta, restablecer contraseña).
-- **Cliente (escritorio):** barra lateral fija con Inicio (mapa de campos y campañas), Campos, Cultivares y Cuenta. El plan Plano suma Predicción rápida.
+- **Cliente (escritorio):** barra lateral fija con Inicio (mapa de campos y campañas), Campos, Cultivares, Alquileres y Cuenta. El plan Plano suma Predicción rápida.
 - **Cliente (móvil):** pestañas inferiores Inicio, Campos, Cultivares y «Más».
+- **Perfil de uso:** el productor indica si trabaja campos propios, alquila por fuera de la app, busca alquilar u ofrece su campo (pregunta en Inicio, editable en Cuenta > Perfil). Solo cambia lo que se destaca, nunca lo que se permite. Quien alquila u ofrece ve Alquileres segundo en el menú y como pestaña móvil en lugar de Cultivares.
 - **Hub de campaña:** pestañas Resumen, Planificación, Supuestos, Predicciones, Escenarios, Seguimiento y Cosecha e historial.
-- **Alquileres:** no tienen un menú propio. Son una capa del mapa de Inicio, más «Mis avisos».
+- **Alquileres:** destino propio del menú (búsqueda, «Mis avisos» y una página por aviso con «Evaluar con una predicción» como acción principal), además de la capa del mapa de Inicio.
 - **Consola interna:** para el administrador de datos y el responsable de modelos, con una barra marrón propia.
 
 ## Convenciones

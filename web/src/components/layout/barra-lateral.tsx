@@ -7,14 +7,16 @@ import { motion } from "motion/react";
 import { Marca } from "@/components/comunes/marca";
 import { useSesion } from "@/components/comunes/sesion";
 import { cn } from "@/lib/utils";
-import { CAMPOS, CUENTA, CULTIVARES, estaActivo, INICIO, RAPIDA } from "./navegacion";
+import { useDatos } from "@/components/comunes/datos";
+import { destinosPrincipales, estaActivo } from "./navegacion";
 import { PanelCuenta } from "./panel-cuenta";
 
 /** Barra lateral angosta y flotante. El plan, los cupos y la sesión se abren desde las iniciales. */
 export function BarraLateral() {
   const ruta = usePathname();
   const { capacidades } = useSesion();
-  const destinos = [INICIO, CAMPOS, CULTIVARES, ...(capacidades.tienePrediccionRapida ? [RAPIDA] : []), CUENTA];
+  const { datos } = useDatos();
+  const destinos = destinosPrincipales(datos.perfilUso, capacidades.tienePrediccionRapida);
   const [panelAbierto, setPanelAbierto] = useState(false);
 
   return (

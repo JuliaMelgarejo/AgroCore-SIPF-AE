@@ -2,6 +2,7 @@
 import { SUSCRIPCION_DEMO } from "@/datos/demo";
 import type { DatosDemo } from "@/datos/estado";
 import { cuitValido } from "@/dominio/cuit";
+import { PERFIL_SIN_RESPONDER } from "@/dominio/perfil-uso";
 import type { Resultado } from "./resultado";
 
 const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -68,6 +69,7 @@ export class ServicioRegistrarse {
         credenciales: [],
         suscripcion: SUSCRIPCION_DEMO,
         prediccionRapidaUsada: false,
+        perfilUso: PERFIL_SIN_RESPONDER,
         // La cuenta nueva no hereda los campos ni la actividad de la cuenta de ejemplo.
         establecimientos: [], lotes: [], ambientes: [], analisis: [],
         campanias: [], planificaciones: [], predicciones: [], escenarios: [], seguimientos: [], observaciones: [], aplicaciones: [], recomendaciones: [],

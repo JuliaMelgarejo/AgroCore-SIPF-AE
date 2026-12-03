@@ -17,10 +17,13 @@ import { CULTIVARES, DENSIDAD, type Especie } from "@/datos/catalogo-demo";
 import { PRECIO_SOJA_DEMO } from "@/datos/demo";
 import { DIBUJOS_DEMO } from "@/datos/geo-demo";
 import { margenBruto, numero, quintalesAUsd, usd } from "@/dominio/calculos";
-import { areaHa } from "@/dominio/poligono";
+import type { LngLat } from "@/dominio/poligono";
+import { LoteoManual } from "./loteo-manual";
 import type { LoteAviso, SupuestoEconomico } from "@/dominio/tipos";
 import { cn } from "@/lib/utils";
-import { servicioEvaluarAlquiler, servicioRegistrarCampoExterno } from "@/servicios/evaluacion-externa";
+import { servicioEstimarLotes, servicioEvaluarAlquiler, servicioRegistrarCampoExterno } from "@/servicios/evaluacion-externa";
+import { contornoAviso } from "@/datos/geo-demo";
+import { partesSugeridas } from "@/dominio/subdivision";
 
 interface Candidato { id: string; titulo: string; zona: string; superficieHa: number; precio: number; unidad: "qq soja/ha" | "USD/ha"; lotes: LoteAviso[]; externo: boolean }
 
@@ -30,8 +33,14 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
   const esPlano = capacidades.tienePrediccionRapida;
   const [externo, setExterno] = useState<Candidato | null>(null);
   const [dibujando, setDibujando] = useState(false);
+  // Contorno ya delimitado, a la espera de que el usuario delimite sus lotes (CUU20 1a.1).
+  const [contorno, setContorno] = useState<LngLat[] | null>(null);
   const publicado = datos.avisos.find((a) => a.id === avisoId);
-  const candidato: Candidato | null = externo ?? (publicado ? { id: publicado.id, titulo: publicado.titulo, zona: publicado.zona, superficieHa: publicado.superficieUtilHa, precio: publicado.precio, unidad: publicado.unidad, lotes: publicado.lotes, externo: false } : null);
+  // Aviso publicado sin lotear: se estiman lotes solo para esta evaluación; el loteo del aviso no cambia.
+  const sinLotear = !!publicado && servicioEstimarLotes.sinLotear(publicado);
+  const [partes, setPartes] = useState(() => (publicado && sinLotear ? partesSugeridas(publicado.lotes[0].superficieHa) : 1));
+  const lotesAviso = publicado && sinLotear ? servicioEstimarLotes.estimar(contornoAviso(publicado.id, publicado.superficieUtilHa), publicado.lotes[0], partes) : publicado?.lotes ?? [];
+  const candidato: Candidato | null = externo ?? (publicado ? { id: publicado.id, titulo: publicado.titulo, zona: publicado.zona, superficieHa: publicado.superficieUtilHa, precio: publicado.precio, unidad: publicado.unidad, lotes: lotesAviso, externo: false } : null);
 
   const campanias = useMemo(() => armarCampanias(capacidades, datos).filter((c) => c.activa && c.especie !== "Girasol"), [capacidades, datos]);
   const [campaniaId, setCampania] = useState("");
@@ -65,13 +74,28 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
         instruccion="Marcá el contorno del campo que te ofrecieron por fuera del sistema."
         nombreContenedor={null} contenedor={null} vecinos={vecinos} encuadre={[...(vecinos[0] ?? []), ...DIBUJOS_DEMO.establecimiento.valido]} ejemplos={DIBUJOS_DEMO.establecimiento}
         alVolver={() => setDibujando(false)}
-        alConfirmar={(anillo) => { setExterno(servicioRegistrarCampoExterno(Math.round(areaHa(anillo)))); setDibujando(false); alterar(); }}
+        alConfirmar={(anillo) => { setContorno(anillo); setDibujando(false); window.scrollTo({ top: 0 }); }}
       />
     );
   }
 
+  if (contorno) {
+    return (
+      <div className="flex flex-col gap-4">
+        <button type="button" onClick={() => setContorno(null)} className="flex min-h-11 cursor-pointer items-center gap-1.5 self-start font-semibold text-accion hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" />Volver sin guardar
+        </button>
+        <LoteoManual
+          contorno={contorno}
+          alRedibujar={() => { setContorno(null); setDibujando(true); }}
+          alConfirmar={(lotes) => { setExterno(servicioRegistrarCampoExterno.registrar(contorno, lotes)); setContorno(null); alterar(); window.scrollTo({ top: 0 }); }}
+        />
+      </div>
+    );
+  }
+
   const volver = (
-    <Link href={candidato && !candidato.externo ? `/alquileres?aviso=${candidato.id}` : "/alquileres"} className="flex min-h-11 items-center gap-1.5 self-start font-semibold text-accion hover:underline">
+    <Link href={candidato && !candidato.externo ? `/alquileres/${candidato.id}` : "/alquileres"} className="flex min-h-11 items-center gap-1.5 self-start font-semibold text-accion hover:underline">
       <ArrowLeft aria-hidden="true" className="size-4" />Volver
     </Link>
   );
@@ -81,9 +105,14 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
       <div className="flex flex-col gap-4">
         {volver}
         <h1 className="text-3xl font-medium text-titulo">Evaluar un <strong className="font-bold">campo no publicado</strong></h1>
-        <section className={cn(tarjetaClase, "flex flex-col items-start gap-3")}>
-          <p>Delimitá el campo en el mapa o importá su contorno. Después cargás el precio que te pidieron.</p>
-          <Button onClick={() => setDibujando(true)}><MapPinned aria-hidden="true" />Delimitar el campo</Button>
+        <section aria-labelledby="t-como" className={cn(tarjetaClase, "flex flex-col items-start gap-4")}>
+          <h2 id="t-como" className="text-xl text-titulo">Te ofrecieron un campo por fuera de AgroCore</h2>
+          <ol className="flex max-w-[70ch] list-decimal flex-col gap-2 pl-5">
+            <li>Marcá el contorno sobre el mapa satelital o importalo desde un archivo KML.</li>
+            <li>Delimitá sus lotes, o evaluálo como un solo lote si no está loteado. Cada lote toma su Índice de Productividad de las cartas de suelo.</li>
+            <li>Cargás el alquiler pedido y tus costos, y obtenés el rinde y el margen de cada lote.</li>
+          </ol>
+          <Button size="lg" onClick={() => setDibujando(true)}><MapPinned aria-hidden="true" />Delimitar el campo</Button>
         </section>
       </div>
     );
@@ -133,7 +162,7 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
       {volver}
       <div className="-mt-2 pr-14">
         <h1 className="text-3xl font-medium text-titulo">¿Conviene alquilar <strong className="font-bold">«{candidato.titulo}»</strong>?</h1>
-        <p className="text-texto-secundario">{candidato.superficieHa} ha útiles · {candidato.externo ? "contorno delimitado por vos" : `${candidato.precio} ${candidato.unidad} · ${candidato.zona}`}</p>
+        <p className="text-texto-secundario">{candidato.superficieHa} ha · {candidato.externo ? `${candidato.lotes.length === 1 ? "1 lote delimitado" : `${candidato.lotes.length} lotes delimitados`} por vos` : `${candidato.precio} ${candidato.unidad} · ${candidato.zona}`}</p>
       </div>
 
       {bloqueado ? (
@@ -169,6 +198,19 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
 
           <section aria-labelledby="t-lotes-eval" className={cn(tarjetaClase, "flex flex-col gap-3")}>
             <h2 id="t-lotes-eval" className="text-xl text-titulo">Planificación de los lotes agrícolas</h2>
+            {sinLotear && publicado && (
+              <div className="flex flex-col gap-3 rounded-2xl bg-info-fondo p-4 text-info-texto">
+                <p><strong>Este campo se publicó sin lotear</strong>: un solo lote de {publicado.lotes[0].superficieHa} ha. Para predecir mejor, lo dividimos en lotes estimados de superficie pareja, cada uno con el Índice de Productividad de su suelo. El loteo del aviso no cambia.</p>
+                <div role="group" aria-label="Cantidad de lotes estimados" className="flex flex-wrap gap-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <button key={n} type="button" aria-pressed={partes === n} onClick={() => { setPartes(n); setPlanificacion({}); alterar(); }} className={cn("min-h-11 min-w-11 cursor-pointer rounded-full border px-4 text-sm font-semibold", partes === n ? "border-accion bg-accion text-superficie" : "border-borde-control bg-superficie text-texto hover:bg-superficie-hundida")}>
+                      {n === 1 ? "Sin dividir" : `${n} lotes`}{n === partesSugeridas(publicado.lotes[0].superficieHa) && n !== 1 ? " (sugerido)" : ""}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[13px]">Estimación de demostración. Cuando el publicante acepte tu consulta vas a ver el campo y podés ajustar los lotes.</p>
+              </div>
+            )}
             {candidato.lotes.filter((l) => l.aptitud === "Agrícola").map((l) => {
               const x = planificacion[l.nombre] ?? {};
               const cambiar = (c: typeof x) => { setPlanificacion({ ...planificacion, [l.nombre]: { ...x, ...c } }); alterar(); };

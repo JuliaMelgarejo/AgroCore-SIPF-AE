@@ -1,6 +1,9 @@
 "use client";
 
 import { botonDestacado } from "@/components/comunes/estilos";
+import { PreguntaPerfil } from "@/components/comunes/perfil-uso";
+import { tiene } from "@/dominio/perfil-uso";
+import { AccesosAlquiler } from "./accesos-alquiler";
 import { repositorioBaseProductiva } from "@/repositorios/base-productiva";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -46,7 +49,7 @@ export function PantallaInicio() {
   const campanias = useMemo(() => armarCampanias(capacidades, datos), [capacidades, datos]);
   const consultado = modo !== "cargando" && modo !== "error";
   const vacio = modo === "vacio" || (consultado && datos.establecimientos.length === 0);
-  const verAlquiler = alquilerElegido ?? esPlano;
+  const verAlquiler = alquilerElegido ?? (esPlano || tiene(datos.perfilUso, "buscaAlquilar"));
   const cantidadAlertas = campanias.reduce((a, c) => a + c.alertas.length, 0);
   const totalHa = repositorioBaseProductiva.establecimientos().reduce((a, e) => a + e.superficieHa, 0);
 
@@ -111,6 +114,9 @@ export function PantallaInicio() {
           </dl>
         )}
       </EncabezadoFoto>
+
+      <PreguntaPerfil />
+      <AccesosAlquiler />
 
       {esPlano && (
         <section className="sobre-oscuro flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-bosque px-5 py-4 text-superficie">

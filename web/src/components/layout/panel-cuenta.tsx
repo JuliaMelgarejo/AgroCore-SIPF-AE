@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
 import { useSesion } from "@/components/comunes/sesion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -24,10 +24,13 @@ export function PanelCuenta({ abierto, alCambiar }: { abierto: boolean; alCambia
         <span className={cn("text-xs leading-tight", cupoLleno && "font-semibold text-ambar")}>{cupoLleno ? "Cupo lleno" : plan}</span>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" sideOffset={16} className="w-72 gap-3 rounded-2xl p-4 shadow-flotante">
-        <div>
-          <p className="font-semibold">{usuario.nombre}</p>
-          <p className="text-[13px] text-texto-secundario">{usuario.rolTexto}</p>
-        </div>
+        <Link href="/cuenta?tab=perfil" onClick={() => alCambiar(false)} className="-m-2 flex min-h-12 items-center gap-3 rounded-xl p-2 hover:bg-superficie-hundida">
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{usuario.nombre}</span>
+            <span className="block text-[13px] text-texto-secundario">{usuario.rolTexto} · Ver mi cuenta</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="size-4.5 shrink-0 text-texto-secundario" />
+        </Link>
         <section aria-label="Cupos del plan" className="flex flex-col gap-2.5 rounded-xl bg-superficie-hundida p-3">
           <h2 className="text-base text-titulo">Plan {plan}</h2>
           {capacidades.tienePrediccionRapida ? (

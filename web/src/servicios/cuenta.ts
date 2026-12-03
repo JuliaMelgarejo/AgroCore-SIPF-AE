@@ -2,6 +2,7 @@
 import { HOY_DEMO } from "@/datos/demo";
 import type { DatosDemo } from "@/datos/estado";
 import { PLANES } from "@/dominio/politica-plan";
+import type { Interes } from "@/dominio/perfil-uso";
 import type { NombrePlan } from "@/dominio/tipos";
 import { correoValido } from "./acceso";
 import type { Resultado } from "./resultado";
@@ -51,5 +52,18 @@ export class ServicioGestionarCredencialesApi {
   }
 }
 
+/** Perfil de uso: solo cambia qué se destaca en la interfaz. */
+export class ServicioDefinirPerfilUso {
+  guardar(datos: DatosDemo, intereses: Interes[]): DatosDemo {
+    return { ...datos, perfilUso: { intereses: [...new Set(intereses)], respondido: true } };
+  }
+
+  /** «Ahora no»: no se vuelve a preguntar; se puede completar desde Perfil. */
+  saltear(datos: DatosDemo): DatosDemo {
+    return { ...datos, perfilUso: { ...datos.perfilUso, respondido: true } };
+  }
+}
+
 export const servicioGestionarMiembros = new ServicioGestionarMiembros();
+export const servicioDefinirPerfilUso = new ServicioDefinirPerfilUso();
 export const servicioGestionarCredencialesApi = new ServicioGestionarCredencialesApi();

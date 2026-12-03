@@ -60,6 +60,19 @@ export const UBICACION_AVISOS: Record<string, { punto: LngLat; rotulo: string }>
   a4: { punto: [-61.28, -33.235], rotulo: "Los Molinos" },
 };
 
+/**
+ * Contorno ficticio de cada aviso: un rectángulo de la superficie publicada alrededor de su punto.
+ * Solo lo usa el sistema para estimar lotes; al interesado no se le muestra antes de aceptar la consulta (RN18).
+ */
+export function contornoAviso(id: string, superficieHa: number): LngLat[] {
+  const [lng, lat] = UBICACION_AVISOS[id].punto;
+  const alto = Math.sqrt((superficieHa * 10_000) / 1.6);
+  const ancho = alto * 1.6;
+  const dx = ancho / 2 / METROS_POR_GRADO_LNG;
+  const dy = alto / 2 / METROS_POR_GRADO_LAT;
+  return [[lng - dx, lat + dy], [lng + dx, lat + dy], [lng + dx, lat - dy], [lng - dx, lat - dy]];
+}
+
 export function limites(puntos: LngLat[]): [LngLat, LngLat] {
   const x = puntos.map((p) => p[0]);
   const y = puntos.map((p) => p[1]);
