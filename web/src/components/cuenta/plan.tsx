@@ -5,10 +5,11 @@ import { useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { pasarelaPago, type EstadoPago } from "@/adaptadores/pasarela-pago";
+import { PasarelaSimulada, RedireccionPago } from "./pasarela-simulada";
 import { Ventana } from "@/components/campanias/comunes";
 import { useDatos } from "@/components/comunes/datos";
 import { ControlDemo } from "@/components/comunes/demo";
-import { Mensaje, Seleccion, tarjetaClase } from "@/components/comunes/formulario";
+import { Mensaje, tarjetaClase } from "@/components/comunes/formulario";
 import { Insignia } from "@/components/comunes/insignias";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import { campaniasSegunPlan, servicioCambiarPlan, servicioCancelarSuscripcion, s
 import { cn } from "@/lib/utils";
 
 type Paso =
-  | { fase: "pago" | "procesando"; destino: NombrePlan; tipo: "contratar" | "subir" }
+  | { fase: "pago" | "redirigiendo" | "pasarela" | "procesando"; destino: NombrePlan; tipo: "contratar" | "subir" }
   | { fase: "bajar"; destino: NombrePlan }
   | { fase: "cancelar" }
   | { fase: "reactivar"; destino: NombrePlan };
@@ -46,7 +47,6 @@ export function PestaniaPlan() {
   const { plan, cambiar } = useSesion();
   const [paso, setPaso] = useState<Paso | null>(null);
   const [acepta, setAcepta] = useState(false);
-  const [respuesta, setRespuesta] = useState<EstadoPago>("aprobado");
   const [errorPago, setErrorPago] = useState("");
   const [elegidas, setElegidas] = useState<string[]>([]);
 
@@ -62,7 +62,6 @@ export function PestaniaPlan() {
   const elegir = (destino: NombrePlan, tipo: TipoCambio) => {
     setAcepta(false);
     setErrorPago("");
-    setRespuesta("aprobado");
     if (tipo === "cancelar") return setPaso({ fase: "cancelar" });
     if (tipo === "bajar") {
       const cupo = PLANES[destino].limiteCampaniasActivas ?? Infinity;
@@ -88,12 +87,21 @@ export function PestaniaPlan() {
     setPaso({ fase: "reactivar", destino });
   };
 
-  const pagar = async () => {
+  /** Primero se «sale» hacia la pasarela; el resultado lo elige la pantalla simulada. */
+  const irAPasarela = () => {
     if (paso?.fase !== "pago") return;
     if (!acepta) return setErrorPago("Aceptá las condiciones para continuar.");
     const { destino, tipo } = paso;
-    const importe = importeDe(destino, tipo);
     setErrorPago("");
+    setPaso({ fase: "redirigiendo", destino, tipo });
+    window.setTimeout(() => setPaso({ fase: "pasarela", destino, tipo }), 900);
+  };
+
+  /** Al volver, AgroCore espera la confirmación de la pasarela (en el producto real, el webhook). */
+  const pagar = async (respuesta: EstadoPago) => {
+    if (paso?.fase !== "pasarela") return;
+    const { destino, tipo } = paso;
+    const importe = importeDe(destino, tipo);
     setPaso({ fase: "procesando", destino, tipo });
     const { estado } = await pasarelaPago.solicitarPago(importe, respuesta);
     if (estado === "aprobado") return activar(datos, destino);
@@ -194,6 +202,15 @@ export function PestaniaPlan() {
       </ul>
       <p className="max-w-[80ch] text-[13px] text-texto-secundario">Precios mensuales en dólares, sin impuestos. Se cobran por adelantado con Mercado Pago y se renuevan automáticamente. Subir de plan es inmediato y se cobra la diferencia proporcional; bajar rige al terminar el período.</p>
 
+      {paso?.fase === "redirigiendo" && <RedireccionPago texto="Te llevamos a Mercado Pago para pagar. AgroCore no ve los datos de tu tarjeta." />}
+      {paso?.fase === "pasarela" && (
+        <PasarelaSimulada
+          importe={`${dolares(importeDe(paso.destino, paso.tipo))} + impuestos`}
+          concepto={paso.tipo === "contratar" ? `AgroCore · plan ${paso.destino}, primer mes` : `AgroCore · paso a ${paso.destino}, ajuste del período`}
+          alElegir={pagar}
+          alVolver={() => { setPaso({ fase: "pago", destino: paso.destino, tipo: paso.tipo }); setErrorPago(""); toast.info("Volviste sin pagar: no se hizo ningún cobro."); }}
+        />
+      )}
       {(paso?.fase === "pago" || paso?.fase === "procesando") && (() => {
         const { destino, tipo } = paso;
         const a = servicioCambiarPlan.ajuste(s, plan, destino);
@@ -204,20 +221,17 @@ export function PestaniaPlan() {
               <dt className="text-texto-secundario">{tipo === "contratar" ? "Primer mes" : "A pagar hoy"}</dt>
               <dd className="text-right text-lg font-bold tabular-nums">{dolares(importeDe(destino, tipo))} + impuestos</dd>
               {tipo === "subir" && <><dt className="text-texto-secundario">Cálculo</dt><dd className="text-right">{dolares(a.diferencia)} × {a.restantes} días restantes ÷ {a.total} del período</dd></>}
-              <dt className="text-texto-secundario">Medio de pago</dt><dd className="text-right">Se carga en Mercado Pago</dd>
+              <dt className="text-texto-secundario">Medio de pago</dt><dd className="text-right">Tarjeta de crédito, débito u otro medio, en Mercado Pago</dd>
             </dl>
             {procesando ? (
-              <p role="status" className="flex items-center gap-2.5 rounded-xl bg-info-fondo p-4 text-info-texto"><LoaderCircle aria-hidden="true" className="size-5 shrink-0 animate-spin" />Esperando la confirmación de Mercado Pago. No cierres esta ventana.</p>
+              <p role="status" className="flex items-center gap-2.5 rounded-xl bg-info-fondo p-4 text-info-texto"><LoaderCircle aria-hidden="true" className="size-5 shrink-0 animate-spin" />Volviste a AgroCore. Esperando que Mercado Pago confirme el pago…</p>
             ) : (
               <>
                 <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="size-5 shrink-0 accent-accion" checked={acepta} onChange={(e) => { setAcepta(e.target.checked); setErrorPago(""); }} />Acepto las condiciones de la suscripción y la renovación automática.</label>
-                <ControlDemo titulo="el cobro es simulado">
-                  <Seleccion etiqueta="Respuesta de la pasarela" className="w-full" value={respuesta} onChange={(e) => { setRespuesta(e.target.value as EstadoPago); setErrorPago(""); }} opciones={[{ valor: "aprobado", texto: "Pago aprobado" }, { valor: "rechazado", texto: "Pago rechazado" }, { valor: "pendiente", texto: "Sin confirmación" }]} />
-                </ControlDemo>
                 {errorPago && <Mensaje tono="error">{errorPago}</Mensaje>}
                 <div className="flex flex-wrap justify-end gap-2.5">
                   <Button variant="outline" onClick={cerrar}>Cancelar</Button>
-                  <Button onClick={pagar}>Pagar con Mercado Pago</Button>
+                  <Button onClick={irAPasarela}>Ir a Mercado Pago para pagar</Button>
                 </div>
               </>
             )}
