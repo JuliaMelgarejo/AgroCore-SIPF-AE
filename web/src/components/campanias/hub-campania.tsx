@@ -179,7 +179,13 @@ export function HubCampania({ id, children }: { id: string; children: React.Reac
       )}
       {c.estado === "Finalizada" && <Mensaje tono="info">Campaña finalizada: se consulta en solo lectura. Sus cosechas alimentan el historial productivo.</Mensaje>}
 
-      <nav aria-label="Secciones de la campaña" className="-mx-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold md:hidden">
+        Sección de la campaña
+        <select value={PESTANIAS.find(([slug]) => ruta === `/campanias/${id}/${slug}`)?.[0] ?? ""} onChange={(e) => router.push(`/campanias/${id}/${e.target.value}`)} className="min-h-12 w-full rounded-full border border-borde-control bg-superficie px-4 text-base font-semibold shadow-sm">
+          {PESTANIAS.map(([slug, texto]) => <option key={slug} value={slug}>{texto}</option>)}
+        </select>
+      </label>
+      <nav aria-label="Secciones de la campaña" className="-mx-1 hidden overflow-x-auto px-1 py-1 [scrollbar-width:none] md:block">
         <ul className="flex min-w-max gap-2">
           {PESTANIAS.map(([slug, texto]) => {
             const activa = ruta === `/campanias/${id}/${slug}`;

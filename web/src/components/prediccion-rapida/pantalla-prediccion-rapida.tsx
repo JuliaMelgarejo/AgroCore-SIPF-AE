@@ -13,7 +13,7 @@ import { Cargando, ErrorEstado, Limite } from "@/components/comunes/estados";
 import { Entrada, Mensaje, Seleccion, tarjetaClase } from "@/components/comunes/formulario";
 import { useSesion } from "@/components/comunes/sesion";
 import { Button } from "@/components/ui/button";
-import { CULTIVARES, DENSIDAD, ESPECIES, type Especie } from "@/datos/catalogo-demo";
+import { CULTIVARES, DENSIDAD, ESPECIES, esEspecie, type Especie } from "@/datos/catalogo-demo";
 import { aIso, aTextoFecha } from "@/dominio/fechas";
 import { PLANES } from "@/dominio/politica-plan";
 import { indiceDelPunto, servicioPrediccionRapida, type FormularioRapida, type ResultadoRapida } from "@/servicios/prediccion-rapida";
@@ -36,10 +36,15 @@ const EJEMPLO: FormularioRapida = { latitud: "-33.0256", longitud: "-61.1760", e
 
 const opciones = (valores: string[], vacio: string) => [{ valor: "", texto: vacio }, ...valores.map((v) => ({ valor: v, texto: v }))];
 
-export function PantallaPrediccionRapida() {
+export function PantallaPrediccionRapida({ especieInicial, cultivarInicial }: { especieInicial?: string; cultivarInicial?: string }) {
   const { datos, guardar } = useDatos();
   const { plan, capacidades, modo, cambiar } = useSesion();
-  const [f, setF] = useState(VACIO);
+  const [f, setF] = useState<FormularioRapida>(() => {
+    if (!esEspecie(especieInicial)) return VACIO;
+    const [precio, gastoPct, gastoPorTonelada, costosDirectos] = SUPUESTOS_SUGERIDOS[especieInicial];
+    const cultivar = cultivarInicial && CULTIVARES[especieInicial].includes(cultivarInicial) ? cultivarInicial : "";
+    return { ...VACIO, especie: especieInicial, cultivar, densidad: String(DENSIDAD[especieInicial].sugerida), precio, gastoPct, gastoPorTonelada, costosDirectos };
+  });
   const [faltas, setFaltas] = useState<string[]>([]);
   const [fallo, setFallo] = useState("");
   const [simularFallo, setSimularFallo] = useState(false);

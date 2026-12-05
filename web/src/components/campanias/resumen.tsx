@@ -1,5 +1,6 @@
 "use client";
 
+import { Ayuda, ConAyuda } from "@/components/comunes/ayuda";
 import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 import { useDatos } from "@/components/comunes/datos";
@@ -44,7 +45,7 @@ export function PestaniaResumen({ campania: c, editable }: { campania: CampaniaV
     <div className="flex flex-col gap-5">
       <section aria-label="Indicadores" className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="flex flex-col justify-center gap-1 rounded-3xl bg-bosque p-6 text-superficie shadow-md">
-          <h2 className="text-sm font-normal text-rocio">Margen bruto P50 por hectárea</h2>
+          <h2 className="text-sm font-normal text-rocio">Margen bruto P50 por hectárea<Ayuda termino="margen" /></h2>
           <p className="text-4xl font-bold tabular-nums text-ambar">{margen ? usd(margen.p50) : "—"}</p>
           <p className="text-[13px] text-rocio">
             {margen ? `Entre ${usd(margen.p10)} (P10) y ${usd(margen.p90)} (P90)${c.resumen.lotesConResultado < lotes.length ? " · parcial" : ""}` : "Sin predicciones vigentes"}
@@ -52,7 +53,7 @@ export function PestaniaResumen({ campania: c, editable }: { campania: CampaniaV
         </div>
         {indicadores.map((k) => (
           <div key={k.etiqueta} className={cn(tarjetaClase, "flex flex-col justify-center gap-1")}>
-            <h2 className="text-sm font-normal text-texto-secundario">{k.etiqueta}</h2>
+            <h2 className="text-sm font-normal text-texto-secundario"><ConAyuda rotulo={k.etiqueta} /></h2>
             <p className="text-3xl font-bold tabular-nums">{k.valor}</p>
             <p className="text-xs text-texto-secundario">{k.nota}</p>
           </div>

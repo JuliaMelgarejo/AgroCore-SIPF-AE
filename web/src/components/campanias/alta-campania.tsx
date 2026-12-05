@@ -14,7 +14,7 @@ import { Entrada, Mensaje, Seleccion, tarjetaClase } from "@/components/comunes/
 import { useSesion } from "@/components/comunes/sesion";
 import { establecimientoPorId, plural } from "@/components/inicio/modelo";
 import { Button } from "@/components/ui/button";
-import { CICLOS, CULTIVARES, DENSIDAD, ESPECIES, type Especie } from "@/datos/catalogo-demo";
+import { CICLOS, CULTIVARES, DENSIDAD, ESPECIES, esEspecie, type Especie } from "@/datos/catalogo-demo";
 import { CICLO_DEMO, PRIORIDAD_CUPO_DEMO } from "@/datos/demo";
 import { numero } from "@/dominio/calculos";
 import { aTextoFecha } from "@/dominio/fechas";
@@ -25,12 +25,14 @@ import { servicioRegistrarCampania, type LotePlanificado } from "@/servicios/reg
 const FOTOS: Partial<Record<Especie, string>> = { Soja: "/fotos/soja.jpg", "Maíz": "/fotos/maiz.jpg", Trigo: "/fotos/cosecha.jpg" };
 const PASOS = ["Datos de la campaña", "Lotes y planificación", "Resumen"];
 
-export function AltaCampania() {
+export function AltaCampania({ especieInicial, cultivarInicial }: { especieInicial?: string; cultivarInicial?: string }) {
   const router = useRouter();
   const { datos, guardar } = useDatos();
   const { plan, modo, capacidades, cambiar } = useSesion();
   const [paso, setPaso] = useState(1);
-  const [especie, setEspecie] = useState<Especie | "">("");
+  const [especie, setEspecie] = useState<Especie | "">(esEspecie(especieInicial) ? especieInicial : "");
+  // Cultivar elegido desde la ficha: se propone en cada lote mientras no se cambie la especie.
+  const cultivarPropuesto = especie && cultivarInicial && especie === especieInicial && CULTIVARES[especie].includes(cultivarInicial) ? cultivarInicial : null;
   const [ciclo, setCiclo] = useState(CICLO_DEMO);
   const [nombre, setNombre] = useState("");
   const [lotes, setLotes] = useState<Record<string, LotePlanificado>>({});
@@ -55,7 +57,7 @@ export function AltaCampania() {
       if (copia[id]) delete copia[id];
       else {
         const lote = repositorioBaseProductiva.lotes().find((l) => l.id === id)!;
-        copia[id] = { cultivar: CULTIVARES[especie as Especie][0], fecha: "", densidad: String(DENSIDAD[especie as Especie].sugerida), superficie: String(lote.superficieHa), antecesor: lote.antecesor };
+        copia[id] = { cultivar: cultivarPropuesto ?? CULTIVARES[especie as Especie][0], fecha: "", densidad: String(DENSIDAD[especie as Especie].sugerida), superficie: String(lote.superficieHa), antecesor: lote.antecesor };
       }
       return copia;
     });

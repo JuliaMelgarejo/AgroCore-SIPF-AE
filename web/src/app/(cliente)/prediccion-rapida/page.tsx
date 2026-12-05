@@ -3,6 +3,7 @@ import { PantallaPrediccionRapida } from "@/components/prediccion-rapida/pantall
 
 export const metadata: Metadata = { title: "Predicción rápida" };
 
-export default function Pagina() {
-  return <PantallaPrediccionRapida />;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ especie?: string; cultivar?: string }> }) {
+  const { especie, cultivar } = await searchParams;
+  return <PantallaPrediccionRapida key={`${especie}-${cultivar}`} especieInicial={especie} cultivarInicial={cultivar} />;
 }

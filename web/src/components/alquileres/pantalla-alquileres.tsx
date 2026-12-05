@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU19 (consultar avisos) y CUU30 (enviar una consulta). RN18: ubicación aproximada hasta la aceptación. */
+import { Ayuda } from "@/components/comunes/ayuda";
 import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -125,7 +126,7 @@ function Detalle({ aviso }: { aviso: AvisoAlquiler }) {
             <li key={l.nombre} className="rounded-2xl bg-superficie-hundida p-4">
               <p className="flex justify-between gap-2"><strong>Lote {l.nombre}</strong><strong>{l.superficieHa} ha</strong></p>
               <p className="text-sm text-texto-secundario">{l.aptitud} · antecesor {l.antecesor}</p>
-              <p className="text-sm">Índice de Productividad <strong>{l.indiceProductividad}</strong></p>
+              <p className="text-sm">Índice de Productividad<Ayuda termino="indiceProductividad" /> <strong>{l.indiceProductividad}</strong></p>
             </li>
           ))}
         </ul>

@@ -10,6 +10,14 @@ export const CULTIVARES: Record<Especie, string[]> = {
   Girasol: ["Sol 220"],
 };
 
+/** Nombre del cultivar en la planificación a partir del nombre de su ficha (por ejemplo, «Pampa 52» → «Pampa 52 (GM V)»). */
+export function cultivarDePlanificacion(especie: string, nombre: string): string | null {
+  const lista = (CULTIVARES as Record<string, string[]>)[especie];
+  return lista?.find((c) => c === nombre || c.startsWith(`${nombre} `)) ?? null;
+}
+
+export const esEspecie = (x: string | undefined): x is Especie => !!x && (ESPECIES as string[]).includes(x);
+
 export const DENSIDAD: Record<Especie, { unidad: "pl/ha" | "pl/m²"; sugerida: number }> = {
   Soja: { unidad: "pl/ha", sugerida: 320000 },
   "Maíz": { unidad: "pl/ha", sugerida: 75000 },

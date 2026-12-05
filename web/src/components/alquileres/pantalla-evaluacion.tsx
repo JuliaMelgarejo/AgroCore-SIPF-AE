@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU20: evaluar la viabilidad de un alquiler. En Plano consume la predicción rápida (RN25). */
+import { ConAyuda } from "@/components/comunes/ayuda";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, LoaderCircle, MapPinned } from "lucide-react";
@@ -235,7 +236,7 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
                 <h2 id="t-resultado" className="text-2xl">{conclusion}</h2>
                 <dl className="mt-4 grid gap-4 sm:grid-cols-3">
                   {([["Margen bruto total P50", usd(resultado.total)], ["Por ha útil", usd(resultado.porHa)], ["Rinde de indiferencia", `${numero(resultado.indiferencia)} kg/ha`]] as const).map(([dato, valor]) => (
-                    <div key={dato}><dt className="text-sm text-rocio">{dato}</dt><dd className="text-3xl font-bold tabular-nums text-ambar">{valor}</dd></div>
+                    <div key={dato}><dt className="text-sm text-rocio"><ConAyuda rotulo={dato} /></dt><dd className="text-3xl font-bold tabular-nums text-ambar">{valor}</dd></div>
                   ))}
                 </dl>
                 <p className="mt-3 text-sm text-rocio">{resultado.total < 0 ? "Es un resultado válido: con estos supuestos el alquiler no cubre los costos." : resultado.enRiesgo ? "En los lotes marcados, el P10 no alcanza la indiferencia: en un año malo el margen sería negativo." : "Incluso en el escenario bajo (P10) el margen es positivo."}</p>

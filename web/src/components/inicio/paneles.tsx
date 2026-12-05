@@ -1,5 +1,6 @@
 "use client";
 
+import { ConAyuda } from "@/components/comunes/ayuda";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Plus, Search, TriangleAlert } from "lucide-react";
 import Image from "next/image";
@@ -34,7 +35,7 @@ function Filas({ filas }: { filas: { dato: string; valor: React.ReactNode; orige
       {filas.map((f) => (
         <div key={f.dato} className="flex items-baseline justify-between gap-3 border-b border-divisor py-1.5 last:border-0">
           <dt className="text-texto-secundario">
-            {f.dato}
+            <ConAyuda rotulo={f.dato} />
             {f.origen && <span className="block text-xs">{f.origen}</span>}
           </dt>
           <dd className="text-right font-semibold tabular-nums">{f.valor}</dd>

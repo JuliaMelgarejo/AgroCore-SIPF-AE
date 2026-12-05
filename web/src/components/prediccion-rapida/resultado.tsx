@@ -1,4 +1,5 @@
 /** Resultado de CUU28. Vive solo en pantalla: no se guarda ni se exporta (RN02). */
+import { Ayuda } from "@/components/comunes/ayuda";
 import { HOY_DEMO } from "@/datos/demo";
 import { tarjetaClase, Mensaje } from "@/components/comunes/formulario";
 import { numero, usd } from "@/dominio/calculos";
@@ -47,7 +48,7 @@ export function ResultadoPrediccion({ r }: { r: ResultadoRapida }) {
         </ul>
 
         <figure className="flex flex-col gap-2">
-          <figcaption className="text-sm font-semibold">Rango probable de rinde y rinde de indiferencia</figcaption>
+          <figcaption className="text-sm font-semibold">Rango probable de rinde<Ayuda termino="percentiles" /> y rinde de indiferencia<Ayuda termino="rindeIndiferencia" /></figcaption>
           <div aria-hidden="true" className="relative h-10 rounded-lg bg-superficie-hundida">
             <span className="absolute inset-y-2 rounded-md bg-accion/70" style={{ left: posicion(p10), width: `${((p90 - p10) / (maximo - minimo)) * 100}%` }} />
             <span className="absolute inset-y-1 w-1 -translate-x-1/2 rounded bg-texto" style={{ left: posicion(p50) }} />

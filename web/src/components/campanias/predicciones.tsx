@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU16 (generar), CUU17 (comparar) y CUU26 (recomendación externa). */
+import { Ayuda } from "@/components/comunes/ayuda";
 import { useState } from "react";
 import Link from "next/link";
 import { Check, CircleAlert, GitCompareArrows, LoaderCircle, MessageSquareQuote, Plus, TriangleAlert } from "lucide-react";
@@ -54,7 +55,7 @@ function TarjetaPrediccion({ prediccion: x, planificacion: p, escala, marcada, a
       </p>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span>Margen bruto P50: <strong>{s ? `${usd(margenBruto(x.p50, s))}/ha` : "—"}</strong></span>
-        <span className="text-texto-secundario">Indiferencia: {indiferencia === null ? "—" : kg(indiferencia)}</span>
+        <span className="text-texto-secundario">Indiferencia<Ayuda termino="rindeIndiferencia" />: {indiferencia === null ? "—" : kg(indiferencia)}</span>
         {indiferencia !== null && x.p10 < indiferencia && <Insignia tono="error"><TriangleAlert aria-hidden="true" className="size-3" />P10 bajo la indiferencia</Insignia>}
       </p>
     </li>
@@ -276,7 +277,7 @@ export function PestaniaPredicciones({ campania, editable }: { campania: Campani
           {puedeGenerar && <Button onClick={() => setVentana("nueva")}><Plus aria-hidden="true" />Nueva predicción</Button>}
         </div>
       </div>
-      <p className="max-w-[75ch] text-sm text-texto-secundario">P50 es el valor central; P10 y P90, el rango probable bajo y alto. La línea roja punteada es el rinde de indiferencia (margen bruto cero).</p>
+      <p className="max-w-[75ch] text-sm text-texto-secundario"><Ayuda termino="percentiles" className="ml-0 mr-1" />P50 es el valor central; P10 y P90, el rango probable bajo y alto. La línea roja punteada es el rinde de indiferencia (margen bruto cero).</p>
 
       {!capacidades.gestionaCampanias && (
         <Limite tipo="limite" titulo="Las predicciones guardadas requieren un plan pago" texto={`En el plan ${plan} tenés una predicción rápida que se muestra en pantalla y no se guarda.`}>

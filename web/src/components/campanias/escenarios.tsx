@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU27 (simular escenarios) y CUU17 (compararlos). Cupo según RN05; comparación según RN06. */
+import { Ayuda } from "@/components/comunes/ayuda";
 import { useState } from "react";
 import Link from "next/link";
 import { GitCompareArrows, Plus } from "lucide-react";
@@ -59,7 +60,7 @@ function Tarjeta({ calculado: c, editable }: { calculado: EscenarioCalculado; ed
           <span className="text-sm">{Math.round(delta) === 0 ? "igual a la predicción" : `${delta > 0 ? "+" : "−"}${usd(Math.abs(delta))} vs. predicción`}</span>
         </p>
         <p className="text-[13px] text-rocio">P10 {usd(margenBruto(base.p10, s))} · P90 {usd(margenBruto(base.p90, s))} · total {usd(margen * p.superficieHa)}</p>
-        <p className="text-[13px] text-rocio">Rinde de indiferencia: {s.precio * (1 - s.gastoProporcional) > s.gastoPorTonelada ? `${numero(rindeIndiferencia(s))} kg/ha` : "no existe"}</p>
+        <p className="text-[13px] text-rocio">Rinde de indiferencia<Ayuda termino="rindeIndiferencia" />: {s.precio * (1 - s.gastoProporcional) > s.gastoPorTonelada ? `${numero(rindeIndiferencia(s))} kg/ha` : "no existe"}</p>
       </div>
 
       <Deslizador etiqueta="Precio de venta" texto={`USD ${s.precio}/t`} valor={s.precio} minimo={Math.round(p.supuestos.precio * 0.6)} maximo={Math.round(p.supuestos.precio * 1.4)} paso={1} bloqueado={!editable} alCambiar={(v) => cambiar({ precio: v })} />

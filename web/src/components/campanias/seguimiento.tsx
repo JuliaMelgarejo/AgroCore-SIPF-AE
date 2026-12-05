@@ -1,6 +1,7 @@
 "use client";
 
 /** CUU34 (consultar el seguimiento), CUU35 (observaciones) y CUU14 (aplicaciones). */
+import { Ayuda } from "@/components/comunes/ayuda";
 import { useState } from "react";
 import Link from "next/link";
 import { Check, CloudRain, Eye, SprayCan, TriangleAlert } from "lucide-react";
@@ -110,12 +111,12 @@ function Indicadores({ planificacion: p, seguimiento: s }: { planificacion: Plan
         <p className="text-xs text-texto-secundario">Se reestima al cambiar la etapa.</p>
       </div>
       <div className={cn("flex flex-col gap-1.5 rounded-3xl bg-bosque p-5 text-superficie shadow-md md:p-6")}>
-        <h3 className="text-sm font-normal text-rocio">Margen bruto actualizado</h3>
+        <h3 className="text-sm font-normal text-rocio">Margen bruto actualizado<Ayuda termino="margen" /></h3>
         <p className="text-3xl font-bold tabular-nums text-ambar">{margen === null ? "—" : usd(margen)}</p>
         <p className="text-[13px] text-rocio">Por ha, con {s.fuenteMercado} (USD {s.precioMercado}/t).</p>
       </div>
       <div className={cn(caja, debajo && "bg-error-fondo")}>
-        <h3 className="text-sm font-normal text-texto-secundario">Precio de indiferencia</h3>
+        <h3 className="text-sm font-normal text-texto-secundario">Precio de indiferencia<Ayuda termino="precioIndiferencia" /></h3>
         <p className="text-3xl font-bold tabular-nums">{indiferencia === null ? "—" : `USD ${numero(indiferencia)}/t`}</p>
         {indiferencia !== null && (
           <p className="text-[13px]">{debajo ? `El mercado (USD ${s.precioMercado}/t) está por debajo: el margen es negativo.` : `El mercado (USD ${s.precioMercado}/t) lo supera en USD ${numero(s.precioMercado - indiferencia)}/t.`}</p>

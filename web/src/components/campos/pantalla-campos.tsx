@@ -1,5 +1,6 @@
 "use client";
 
+import { ConAyuda } from "@/components/comunes/ayuda";
 import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -268,7 +269,7 @@ export function PantallaCampos() {
                 <dl className="grid grid-cols-2 gap-2.5">
                   {filasLote.map(([dato, valor, origen]) => (
                     <div key={String(dato)} className="rounded-2xl bg-superficie-hundida p-3">
-                      <dt className="text-xs text-texto-secundario">{dato}</dt>
+                      <dt className="text-xs text-texto-secundario"><ConAyuda rotulo={String(dato)} /></dt>
                       <dd className="text-xl font-bold">{valor}</dd>
                       <dd><Insignia tono={origen === "Declarado" || origen === "Sin cobertura" ? "advertencia" : "info"}>{origen}</Insignia></dd>
                     </div>

@@ -3,7 +3,10 @@
 /** CUU12: consultar cultivares y sus ensayos. */
 import { useState } from "react";
 import Image from "next/image";
-import { Search, Sprout } from "lucide-react";
+import Link from "next/link";
+import { CalendarPlus, Search, Sprout, Zap } from "lucide-react";
+import { useDatos } from "@/components/comunes/datos";
+import { modeloHabilitado } from "@/dominio/modelos";
 import { Ventana } from "@/components/campanias/comunes";
 import { EncabezadoFoto } from "@/components/comunes/encabezado-foto";
 import { Cargando, ErrorEstado, Vacio } from "@/components/comunes/estados";
@@ -12,7 +15,7 @@ import { Insignia } from "@/components/comunes/insignias";
 import { useSesion } from "@/components/comunes/sesion";
 import { fotoDeEspecie } from "@/components/inicio/tarjetas-campania";
 import { Button } from "@/components/ui/button";
-import { ESPECIES } from "@/datos/catalogo-demo";
+import { ESPECIES, cultivarDePlanificacion } from "@/datos/catalogo-demo";
 import { CATALOGO_CULTIVARES, type FichaCultivar } from "@/datos/cultivares-demo";
 import { numero } from "@/dominio/calculos";
 import { cn } from "@/lib/utils";
@@ -20,7 +23,8 @@ import { cn } from "@/lib/utils";
 const SIN_FILTROS = { especie: "", texto: "", localidad: "" };
 
 export function PantallaCultivares() {
-  const { modo, cambiar } = useSesion();
+  const { modo, capacidades, cambiar } = useSesion();
+  const { datos } = useDatos();
   const [filtros, setFiltros] = useState(SIN_FILTROS);
   const [aplicados, setAplicados] = useState(SIN_FILTROS);
   const [ficha, setFicha] = useState<FichaCultivar | null>(null);
@@ -96,6 +100,22 @@ export function PantallaCultivares() {
               ))}
             </ul>
           )}
+          {(() => {
+            const cultivar = cultivarDePlanificacion(ficha.especie, ficha.nombre);
+            const consulta = `especie=${encodeURIComponent(ficha.especie)}${cultivar ? `&cultivar=${encodeURIComponent(cultivar)}` : ""}`;
+            const conModelo = !!modeloHabilitado(datos.modelos, ficha.especie);
+            if (capacidades.tienePrediccionRapida) {
+              if (!conModelo) return <p className="rounded-xl bg-info-fondo p-3 text-sm text-info-texto">Todavía no hay un modelo habilitado para {ficha.especie.toLowerCase()}: no se puede predecir con este cultivar.</p>;
+              if (datos.prediccionRapidaUsada) return <p className="rounded-xl bg-advertencia-fondo p-3 text-sm text-advertencia-texto">Ya usaste tu predicción rápida. Con un plan pago planificás campañas con este cultivar.</p>;
+              return <Button asChild size="lg"><Link href={`/prediccion-rapida?${consulta}`}><Zap aria-hidden="true" />Usar en mi predicción rápida</Link></Button>;
+            }
+            return (
+              <div className="flex flex-col gap-2">
+                <Button asChild size="lg"><Link href={`/campanias/nueva?${consulta}`}><CalendarPlus aria-hidden="true" />Planificar una campaña con este cultivar</Link></Button>
+                {!conModelo && <p className="text-[13px] text-texto-secundario">Todavía no hay un modelo habilitado para {ficha.especie.toLowerCase()}: vas a poder planificar, pero no predecir.</p>}
+              </div>
+            );
+          })()}
         </Ventana>
       )}
     </div>
