@@ -26,7 +26,8 @@ import { servicioEstimarLotes, servicioEvaluarAlquiler, servicioRegistrarCampoEx
 import { contornoAviso } from "@/datos/geo-demo";
 import { partesSugeridas } from "@/dominio/subdivision";
 
-interface Candidato { id: string; titulo: string; zona: string; superficieHa: number; precio: number; unidad: "qq soja/ha" | "USD/ha"; lotes: LoteAviso[]; externo: boolean }
+/** `contorno` y `contornosLotes` se usan al pasar el campo a la cuenta (CUU20 6c). */
+interface Candidato { id: string; titulo: string; zona: string; superficieHa: number; precio: number; unidad: "qq soja/ha" | "USD/ha"; lotes: LoteAviso[]; externo: boolean; contorno?: LngLat[]; contornosLotes?: (LngLat[] | null)[] }
 
 export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
   const { datos, guardar } = useDatos();
@@ -254,9 +255,28 @@ export function PantallaEvaluacion({ avisoId }: { avisoId?: string }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>{esPlano ? "No se guardó: el plan Plano no guarda evaluaciones." : campania ? `Guardado en «${campania.nombre}» como establecimiento candidato.` : "No se guardó: no hay campaña de destino."}</p>
                 {!esPlano && (
-                  <Button variant="outline" disabled={incorporado} onClick={() => { guardar(servicioEvaluarAlquiler.incorporar(datos, candidato.titulo.replace("Campo agrícola en ", ""), candidato.zona, candidato.superficieHa)); setIncorporado(true); toast.success("El establecimiento pasó a tu cuenta. Delimitá sus lotes desde Campos."); }}>
-                    {incorporado ? "Ya está en tu cuenta" : "Lo alquilé: pasarlo a mi cuenta"}
-                  </Button>
+                  incorporado ? (
+                    <Button asChild variant="outline"><Link href="/campos">Ver en Campos</Link></Button>
+                  ) : (
+                    <Button variant="outline" onClick={() => {
+                      // Un aviso pasa con el loteo del publicante, no con los lotes estimados para evaluarlo.
+                      const lotes = publicado && !candidato.externo
+                        ? publicado.lotes.map((l) => ({ ...l, contorno: null }))
+                        : candidato.lotes.map((l, i) => ({ ...l, contorno: candidato.contornosLotes?.[i] ?? null }));
+                      const r = servicioEvaluarAlquiler.incorporar(datos, {
+                        nombre: candidato.externo ? "Campo ofrecido por fuera" : candidato.titulo,
+                        localidad: candidato.externo ? "Localidad sin informar" : candidato.zona,
+                        superficieHa: candidato.superficieHa,
+                        contorno: candidato.externo ? candidato.contorno ?? null : contornoAviso(candidato.id, candidato.superficieHa),
+                        lotes,
+                      });
+                      guardar(r.datos);
+                      setIncorporado(true);
+                      toast.success(`El campo pasó a tu cuenta con ${lotes.length === 1 ? "1 lote" : `${lotes.length} lotes`}.`);
+                    }}>
+                      Lo alquilé: pasarlo a mi cuenta
+                    </Button>
+                  )
                 )}
               </div>
               <p className="text-[13px] text-texto-secundario">Rendimientos de demostración según el Índice de Productividad: todavía no se ejecuta un modelo. Los márgenes se calculan con tus costos y gastos de comercialización.</p>

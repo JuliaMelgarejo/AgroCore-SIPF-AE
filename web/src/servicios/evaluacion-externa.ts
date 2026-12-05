@@ -62,6 +62,8 @@ export class ServicioRegistrarCampoExterno {
       precio: 0,
       unidad: "USD/ha" as const,
       lotes: lotes.map(sinContorno),
+      contorno,
+      contornosLotes: lotes.map((l) => ("anillo" in l ? (l as LoteConContorno).anillo : null)),
       externo: true,
     };
   }

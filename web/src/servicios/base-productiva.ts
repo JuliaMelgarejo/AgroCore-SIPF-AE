@@ -1,5 +1,6 @@
 /** CUU08 (establecimiento), CUU09 (lote), CUU10 (ambientes) y CUU11 (análisis de suelo). */
 import { HOY_DEMO } from "@/datos/demo";
+import { proveedorCartasSuelo } from "@/adaptadores/proveedor-cartas-suelo";
 import type { DatosDemo } from "@/datos/estado";
 import { aIso, aTextoFecha } from "@/dominio/fechas";
 import { areaHa, validarPoligono, type LngLat } from "@/dominio/poligono";
@@ -38,11 +39,15 @@ export class ServicioRegistrarLote {
     if (!d.nombre.trim()) return error("Indicá el nombre del lote.");
     const { contenedor, vecinos } = this.contexto(datos, d.establecimientoId);
     if (!validarPoligono(contorno, contenedor, vecinos).valido) return error(INVALIDO);
+    // Los lotes sin contorno (por ejemplo, los de un aviso alquilado) no se validan por geometría: se controla la suma.
+    const establecimiento = datos.establecimientos.find((e) => e.id === d.establecimientoId)!;
+    const ocupada = datos.lotes.filter((l) => l.establecimientoId === d.establecimientoId).reduce((a, l) => a + l.superficieHa, 0);
+    const suma = ocupada + hectareas(contorno);
+    if (suma > establecimiento.superficieHa + 1) return error(`Con este lote, los lotes sumarían ${suma} ha y el establecimiento tiene ${establecimiento.superficieHa} ha. Revisá el contorno o los lotes cargados.`);
     const declarado = indice.declarado === "" ? null : Number(indice.declarado);
     if (!indice.conCobertura && declarado !== null && !(declarado >= 0 && declarado <= 100)) return error("El Índice de Productividad debe estar entre 0 y 100.");
     const id = `l${datos.lotes.length + 1}`;
-    // TODO(CUU09): ProveedorCartasSuelo calcula el índice; la demostración usa un valor fijo.
-    const ip = indice.conCobertura ? 69 : declarado;
+    const ip = indice.conCobertura ? proveedorCartasSuelo.indiceDelPoligono(contorno) : declarado;
     return {
       ok: true, id,
       datos: {

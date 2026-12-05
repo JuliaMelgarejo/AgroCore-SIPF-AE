@@ -1,6 +1,11 @@
 /** Datos ficticios tomados de docs/prototipo/Main.dc.html. */
 import type { Alerta, AvisoAlquiler, Campania, Establecimiento, Lote, Planificacion, Prediccion, Seguimiento, Escenario, Aplicacion, Observacion, Ambiente, AnalisisSuelo, MiAviso, ConsultaRecibida, CandidatoAlquiler, CredencialApi, Suscripcion, TitularCuenta, UsuarioCuenta } from "@/dominio/tipos";
 import { CONTORNOS_AMBIENTES, CONTORNOS_ESTABLECIMIENTOS, POLIGONOS_LOTES } from "./geo-demo";
+import { areaHa, type LngLat } from "@/dominio/poligono";
+
+/** Glosario: la superficie se calcula a partir del polígono. Los valores escritos solo valen sin contorno. */
+const conSuperficieDelContorno = <T extends { contorno: LngLat[] | null; superficieHa: number }>(xs: T[]) =>
+  xs.map((x) => (x.contorno ? { ...x, superficieHa: Math.round(areaHa(x.contorno)) } : x));
 
 export const HOY_DEMO = "22/10/2026";
 export const CICLO_DEMO = "2026/27";
@@ -38,13 +43,13 @@ export const ALERTAS_DEMO: Alerta[] = [
 ];
 
 
-export const ESTABLECIMIENTOS_DEMO: Establecimiento[] = [
+export const ESTABLECIMIENTOS_DEMO: Establecimiento[] = conSuperficieDelContorno([
   { id: "e1", contorno: CONTORNOS_ESTABLECIMIENTOS.e1, nombre: "La Esperanza", localidad: "Casilda, Santa Fe", superficieHa: 368 },
   { id: "e2", contorno: CONTORNOS_ESTABLECIMIENTOS.e2, nombre: "San José", localidad: "Firmat, Santa Fe", superficieHa: 236 },
   { id: "e3", contorno: CONTORNOS_ESTABLECIMIENTOS.e3, nombre: "El Tala", localidad: "Arequito, Santa Fe", superficieHa: 182 },
-];
+]);
 
-export const LOTES_DEMO: Lote[] = [
+export const LOTES_DEMO: Lote[] = conSuperficieDelContorno([
   { id: "l1", contorno: POLIGONOS_LOTES.l1.slice(0, -1), establecimientoId: "e1", nombre: "El Bajo", superficieHa: 96, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 72, origenIndice: "INTA", ambientes: 2, analisisSuelo: 1 },
   { id: "l2", contorno: POLIGONOS_LOTES.l2.slice(0, -1), establecimientoId: "e1", nombre: "Molino", superficieHa: 118, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 68, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
   { id: "l3", contorno: POLIGONOS_LOTES.l3.slice(0, -1), establecimientoId: "e1", nombre: "Ruta 33", superficieHa: 84, aptitud: "Agrícola", antecesor: "Trigo / Soja de segunda", indiceProductividad: 61, origenIndice: "Declarado", ambientes: 0, analisisSuelo: 0 },
@@ -53,16 +58,16 @@ export const LOTES_DEMO: Lote[] = [
   { id: "l6", contorno: POLIGONOS_LOTES.l6.slice(0, -1), establecimientoId: "e2", nombre: "Sur", superficieHa: 110, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 70, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
   { id: "l7", contorno: POLIGONOS_LOTES.l7.slice(0, -1), establecimientoId: "e3", nombre: "Lote A", superficieHa: 92, aptitud: "Agrícola", antecesor: "Maíz", indiceProductividad: 77, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
   { id: "l8", contorno: POLIGONOS_LOTES.l8.slice(0, -1), establecimientoId: "e3", nombre: "Lote B", superficieHa: 78, aptitud: "Agrícola", antecesor: "Soja", indiceProductividad: 71, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0 },
-];
+]);
 
 export const PLANIFICACIONES_DEMO: Planificacion[] = [
-  { id: "p1", campaniaId: "c1", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "05/11/2026", fechaSiembra: null, superficieHa: 96, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: null, version: 2, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p1", campaniaId: "c1", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "05/11/2026", fechaSiembra: null, superficieHa: 89, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: null, version: 2, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
   { id: "p2", campaniaId: "c1", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "10/11/2026", fechaSiembra: null, superficieHa: 118, densidad: 300000, unidadDensidad: "pl/ha", antecesor: "Soja", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 300, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 430, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
   { id: "p3", campaniaId: "c2", loteId: "l3", cultivar: "Litoral 125", fechaPrevista: "18/09/2026", fechaSiembra: "18/09/2026", superficieHa: 84, densidad: 75000, unidadDensidad: "pl/ha", antecesor: "Trigo / Soja de segunda", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
-  { id: "p4", campaniaId: "c2", loteId: "l5", cultivar: "Litoral 125", fechaPrevista: "20/09/2026", fechaSiembra: "20/09/2026", superficieHa: 120, densidad: 78000, unidadDensidad: "pl/ha", antecesor: "Soja", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 380, fuentePrecio: "A3 Mercados" } },
+  { id: "p4", campaniaId: "c2", loteId: "l5", cultivar: "Litoral 125", fechaPrevista: "20/09/2026", fechaSiembra: "20/09/2026", superficieHa: 118, densidad: 78000, unidadDensidad: "pl/ha", antecesor: "Soja", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: { precio: 175, gastoProporcional: 0.1, gastoPorTonelada: 15, costosDirectos: 690, costoAlquiler: 380, fuentePrecio: "A3 Mercados" } },
   { id: "p5", campaniaId: "c3", loteId: "l6", cultivar: "Austral 7", fechaPrevista: "05/06/2026", fechaSiembra: "05/06/2026", superficieHa: 110, densidad: 280, unidadDensidad: "pl/m²", antecesor: "Maíz", fechaCosechaPrevista: "10/12/2026", cosecha: null, version: 1, supuestos: { precio: 205, gastoProporcional: 0.09, gastoPorTonelada: 12, costosDirectos: 360, costoAlquiler: 0, fuentePrecio: "BCR" } },
   { id: "p6", campaniaId: "c4", loteId: "l6", cultivar: "Pampa 62 STS (GM VI)", fechaPrevista: "15/12/2026", fechaSiembra: null, superficieHa: 110, densidad: 360000, unidadDensidad: "pl/ha", antecesor: "Trigo", fechaCosechaPrevista: null, cosecha: null, version: 1, supuestos: null },
-  { id: "p7", campaniaId: "c5", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "02/11/2025", fechaSiembra: "02/11/2025", superficieHa: 96, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: { fecha: "18/04/2026", superficieHa: 96, rindeBaseKgHa: 3420, humedad: 13.5, final: true, adversidades: [] }, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 410, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
+  { id: "p7", campaniaId: "c5", loteId: "l1", cultivar: "Pampa 46 (GM IV corto)", fechaPrevista: "02/11/2025", fechaSiembra: "02/11/2025", superficieHa: 89, densidad: 320000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: { fecha: "18/04/2026", superficieHa: 96, rindeBaseKgHa: 3420, humedad: 13.5, final: true, adversidades: [] }, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 410, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
   { id: "p8", campaniaId: "c5", loteId: "l2", cultivar: "Pampa 52 (GM V)", fechaPrevista: "08/11/2025", fechaSiembra: "08/11/2025", superficieHa: 118, densidad: 300000, unidadDensidad: "pl/ha", antecesor: "Maíz", fechaCosechaPrevista: null, cosecha: { fecha: "24/04/2026", superficieHa: 118, rindeBaseKgHa: 3150, humedad: 13.5, final: true, adversidades: [] }, version: 1, supuestos: { precio: 290, gastoProporcional: 0.08, gastoPorTonelada: 12, costosDirectos: 420, costoAlquiler: 0, fuentePrecio: "A3 Mercados" } },
 ];
 

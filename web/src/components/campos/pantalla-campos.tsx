@@ -1,6 +1,7 @@
 "use client";
 
 import { ConAyuda } from "@/components/comunes/ayuda";
+import { proveedorCartasSuelo } from "@/adaptadores/proveedor-cartas-suelo";
 import { botonDestacado, botonSobreFoto } from "@/components/comunes/estilos";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -125,6 +126,7 @@ export function PantallaCampos() {
   const sinCampos = datos.establecimientos.length === 0;
   const lotes = datos.lotes.filter((l) => l.establecimientoId === est?.id);
   const lote = lotes.find((l) => l.id === loteId) ?? lotes[0];
+  const loteada = (id: string) => datos.lotes.filter((l) => l.establecimientoId === id).reduce((a, l) => a + l.superficieHa, 0);
   const sau = (id: string) => datos.lotes.filter((l) => l.establecimientoId === id && l.aptitud === "Agrícola").reduce((a, l) => a + l.superficieHa, 0);
   const volver = () => { setPaso({ fase: "lista" }); setError(""); setCobertura(true); setDeclarado(""); };
 
@@ -205,7 +207,7 @@ export function PantallaCampos() {
             <>
               <p className="text-sm">{paso.alta.aptitud} · antecesor {paso.alta.antecesor || "sin informar"} (declarado)</p>
               {cobertura
-                ? <p className="text-sm">Índice de Productividad <strong>69</strong> <Insignia tono="exito">Cartas de suelo INTA (simulado)</Insignia></p>
+                ? <p className="text-sm">Índice de Productividad <strong>{proveedorCartasSuelo.indiceDelPoligono(paso.contorno)}</strong> <Insignia tono="exito">Cartas de suelo INTA (simulado)</Insignia></p>
                 : <Entrada etiqueta="Sin cobertura de cartas de suelo. Índice de Productividad declarado (0 a 100, opcional)" type="number" min="0" max="100" value={declarado} onChange={(e) => { setDeclarado(e.target.value); setError(""); }} />}
               <Button variant="ghost" className="self-start border border-dashed border-borde-control" onClick={() => setCobertura(!cobertura)}>Demo: {cobertura ? "sin cobertura de cartas" : "con cobertura de cartas"}</Button>
             </>
@@ -233,7 +235,7 @@ export function PantallaCampos() {
                 <li key={e.id}>
                   <button type="button" aria-pressed={e.id === est.id} onClick={() => { setEst(e.id); setLote(""); setBloqueo(false); }} className={cn("flex size-full cursor-pointer flex-col items-start gap-1.5 rounded-3xl bg-superficie p-5 text-left shadow-md", e.id === est.id && "ring-4 ring-accion")}>
                     <span className="flex w-full items-baseline justify-between gap-2"><span className="text-lg font-semibold text-titulo">{e.nombre}</span><span className="text-2xl font-bold tabular-nums">{e.superficieHa} ha</span></span>
-                    <span className="text-[13px] text-texto-secundario">{e.localidad} · {plural(cantidad, "lote", "lotes")} · {sau(e.id)} ha agrícolas útiles</span>
+                    <span className="text-[13px] text-texto-secundario">{e.localidad} · {plural(cantidad, "lote", "lotes")} en {loteada(e.id)} de {e.superficieHa} ha · {sau(e.id)} ha agrícolas útiles</span>
                     <Insignia tono={ofrecido ? "advertencia" : "exito"}>{ofrecido ? "Ofrecido en alquiler" : cantidad ? "Producción propia" : "Sin lotes"}</Insignia>
                   </button>
                 </li>

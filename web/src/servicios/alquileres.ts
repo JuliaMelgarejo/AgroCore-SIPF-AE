@@ -3,7 +3,8 @@ import { HOY_DEMO } from "@/datos/demo";
 import type { DatosDemo } from "@/datos/estado";
 import { margenBruto, quintalesAUsd, rindeIndiferencia } from "@/dominio/calculos";
 import { aIso } from "@/dominio/fechas";
-import type { AvisoAlquiler, CondicionesAviso, LoteAviso, MiAviso, SupuestoEconomico } from "@/dominio/tipos";
+import type { AvisoAlquiler, CondicionesAviso, Lote, LoteAviso, MiAviso, SupuestoEconomico } from "@/dominio/tipos";
+import type { LngLat } from "@/dominio/poligono";
 import type { Resultado } from "./resultado";
 
 const error = (texto: string): Resultado => ({ ok: false, error: texto });
@@ -66,9 +67,20 @@ export class ServicioEvaluarAlquiler {
     return { ...datos, candidatos: [...otros, { campaniaId, avisoId, nombre, margenTotal: Math.round(r.total), margenHa: Math.round(r.porHa), lotesEnRiesgo: r.enRiesgo, lotes: r.filas.length, fecha: HOY_DEMO }] };
   }
 
-  /** CUU20 6c: el establecimiento alquilado pasa a la cuenta. */
-  incorporar(datos: DatosDemo, nombre: string, localidad: string, superficieHa: number): DatosDemo {
-    return { ...datos, establecimientos: [...datos.establecimientos, { id: `e${datos.establecimientos.length + 1}`, nombre: `${nombre} (alquilado)`, localidad, superficieHa, contorno: null }] };
+  /**
+   * CUU20 6c: el establecimiento alquilado pasa a la cuenta con su contorno y su loteo.
+   * Los lotes estimados para evaluar un aviso sin lotear no se copian: el loteo es manual.
+   */
+  incorporar(datos: DatosDemo, c: { nombre: string; localidad: string; superficieHa: number; contorno: LngLat[] | null; lotes: (LoteAviso & { contorno: LngLat[] | null })[] }): { datos: DatosDemo; id: string } {
+    const id = `e${datos.establecimientos.length + 1}`;
+    const lotes: Lote[] = c.lotes.map((l, i) => ({
+      id: `l${datos.lotes.length + i + 1}`, establecimientoId: id, nombre: l.nombre, superficieHa: l.superficieHa, aptitud: l.aptitud,
+      antecesor: l.antecesor, indiceProductividad: l.indiceProductividad, origenIndice: "INTA", ambientes: 0, analisisSuelo: 0, contorno: l.contorno,
+    }));
+    return {
+      id,
+      datos: { ...datos, establecimientos: [...datos.establecimientos, { id, nombre: `${c.nombre} (alquilado)`, localidad: c.localidad, superficieHa: c.superficieHa, contorno: c.contorno }], lotes: [...datos.lotes, ...lotes] },
+    };
   }
 }
 
