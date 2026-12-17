@@ -94,6 +94,8 @@ Estas tablas se llenan desde la app, con los formularios que ya existen en el pr
 | Cosecha, ObservacionCampo | El usuario las registra durante y al final de la campaña. | Unidad canónica kg/ha; humedad de base de la especie para el rinde base. |
 | AvisoAlquiler, ConsultaContacto | Publicación y consultas del mercado de alquileres. | Declaración de titularidad obligatoria; ubicación exacta oculta hasta aceptar la consulta (RN18). |
 
+**Decisión del equipo:** no se scrapean portales de alquiler (Agroads, Agrofy, Argenprop, Zonaprop, MercadoLibre, etc.). Los avisos solo los publica el productor dentro de la app (CUU29). El scraper de Agroads que estaba en la raíz del repo se quitó.
+
 **Para desarrollo y pruebas:** los datos de demostración del prototipo (`web/src/datos/demo.ts` y `geo-demo.ts`) ya tienen establecimientos, lotes con polígonos, campañas y avisos coherentes. Se pueden convertir en un **script de semilla** (`seed`) que llene la base local. Así todos trabajan con los mismos datos.
 
 ### 2.2 Grupo B: catálogos de referencia

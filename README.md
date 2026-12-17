@@ -38,27 +38,31 @@ Control de errores: a definir.
 
 - Node.js (versión LTS)
 - Docker y Docker Compose
-- Un gestor de paquetes (npm, pnpm o yarn)
+- Python 3 (para el pipeline de datos de `prediccion/`)
 
 ## Instalación
 
-1. Clonar el repositorio.
-2. Instalar las dependencias con `npm install`.
-3. Levantar los servicios de base de datos con `docker compose up -d`.
-4. Copiar `.env.example` a `.env` y completar las variables de entorno (conexión a la base de datos, claves de Better Auth, credenciales de las APIs externas de datos climáticos y agronómicos, entre otras).
-5. Aplicar las migraciones de Drizzle con `npm run db:migrate`.
-6. Levantar el entorno de desarrollo con `npm run dev`.
+**Base de datos:** seguí [infra/README.md](infra/README.md). Tiene la guía paso a paso para levantar PostgreSQL + PostGIS con Docker, crear las tablas y cargar los catálogos, y una tabla de problemas comunes.
 
-La aplicación queda disponible por defecto en `http://localhost:3000`.
+**Aplicación web** (carpeta `web/`):
 
-## Scripts disponibles
+1. `cd web`
+2. `npm install`
+3. Copiar `.env.example` a `.env.local` y completar las variables.
+4. `npm run dev`
+
+La aplicación queda disponible en `http://localhost:3000`.
+
+## Scripts disponibles (dentro de `web/`)
 
 - `npm run dev`: levanta el entorno de desarrollo.
 - `npm run build`: genera el build de producción.
 - `npm run start`: ejecuta la aplicación en modo producción.
-- `npm run db:generate`: genera las migraciones de Drizzle a partir del esquema.
-- `npm run db:migrate`: aplica las migraciones pendientes a la base de datos.
-- `npm run lint`: corre el linter sobre el proyecto.
+- `npm run lint`: corre el linter.
+- `npm run db:generar`: genera una migración de Drizzle a partir del esquema.
+- `npm run db:migrar`: aplica las migraciones pendientes.
+- `npm run db:verificar`: revisa que las migraciones sean consistentes.
+- `npm run db:estudio`: abre Drizzle Studio.
 
 ## Estructura del proyecto
 

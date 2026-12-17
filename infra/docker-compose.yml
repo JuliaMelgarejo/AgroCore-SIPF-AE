@@ -1,0 +1,28 @@
+# Base de datos local de AgroCore: PostgreSQL + PostGIS (tarea A-01).
+# Uso, desde la raíz del repo:
+#   copiar infra/.env.example a infra/.env y completar los valores
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env up -d
+name: agrocore
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: agrocore-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en infra/.env}
+    ports:
+      # Solo en la propia máquina: la base no queda expuesta a la red local.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datos-db:
